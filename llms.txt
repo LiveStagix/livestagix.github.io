@@ -17,7 +17,7 @@ This file is an orientation guide to the official LiveStagix website and project
 - Android application ID: `com.livewp.app`.
 - Photos can use configurable motion controls.
 - Videos use a dedicated wallpaper playback path and can offer additional enhancements on supported devices.
-- The Android layer uses Java-based components for wallpaper services, rendering, and system integration.
+- The Android layer uses Java and Kotlin components for wallpaper services, rendering, media preparation, and system integration.
 - The app interface is built with HTML, CSS, and JavaScript in a WebView, connected to Android capabilities through Capacitor.
 - The WebView is the app interface; it is not the wallpaper renderer.
 
@@ -28,7 +28,8 @@ See the [About page](https://livestagix.github.io/about/) for the project archit
 - [Latest official APK release](https://github.com/LiveStagix/LiveWP-Releases/releases/latest): Open the latest published Stable release and download its APK asset. The website's download links follow the asset filename published in release metadata.
 - [Official release repository](https://github.com/LiveStagix/LiveWP-Releases): APK releases and release notes. This is a distribution repository, not the public source-code repository.
 - [All releases](https://github.com/LiveStagix/LiveWP-Releases/releases).
-- [Google Play closed test](https://play.google.com/apps/testing/com.livewp.app): This link is for the closed-testing track, not a public production listing.
+- [Google Play listing](https://play.google.com/store/apps/details?id=com.livewp.app): Public production listing for installing LiveStagix from Google Play.
+- [Google Play closed test](https://play.google.com/apps/testing/com.livewp.app): This separate link is for the closed-testing track, not the public production listing.
 - [LiveStagix GitHub project](https://github.com/LiveStagix).
 - [Maintainer's public GitHub profile](https://github.com/devdas74).
 - Support: [livestagix.contact@gmail.com](mailto:livestagix.contact@gmail.com).

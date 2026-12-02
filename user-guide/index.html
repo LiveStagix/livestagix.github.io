@@ -716,6 +716,13 @@ active_nav: "user-guide"
                 <strong>Already prepared this media?</strong> Open Prepared Media from Controls to
                 reuse a prepared version instead of preparing the source again.
               </div>
+              <div class="guide-note">
+                <strong>Floating Island permission:</strong> Floating Island is an optional Android
+                overlay. To show it over other apps, Android requires the
+                <strong>Display over other apps</strong> permission. LiveStagix checks this
+                permission and prompts you to grant it through Android Settings when the Island is
+                enabled and permission is missing. The setting's name or location may vary by device.
+              </div>
             </section>
 
             <section class="guide-section" id="photo-motion">
@@ -829,7 +836,8 @@ active_nav: "user-guide"
                   <p>
                     Select <strong>Auto</strong> to let the device profile choose a suitable path,
                     or choose an available method such as <strong>Snapdragon GSR (SGSR)</strong>,
-                    <strong>AMD RCAS</strong> or <strong>Linear Sharpener</strong>.
+                    <strong>AMD RCAS</strong> or <strong>Linear Sharpener</strong>. The Adreno
+                    implementation is an SGSR-inspired edge-aware reconstruction.
                   </p>
                 </article>
               </div>
@@ -1004,10 +1012,10 @@ active_nav: "user-guide"
               </p>
               <ul>
                 <li>
-                  <strong>Restore:</strong> checks the selected backup location, restores verified
-                  prepared copies that are missing or fail integrity checks, and can rebuild missing
-                  library entries from healthy files already stored privately. It also checks for a
-                  valid configuration backup.
+                  <strong>Restore:</strong> with Local backup enabled, checks the selected
+                  backup location, restores verified prepared copies that are missing or fail
+                  integrity checks, and can rebuild missing library entries from healthy files
+                  already stored privately. It also checks for a valid configuration backup.
                 </li>
                 <li>
                   <strong>Clear all:</strong> after confirmation, removes LiveStagix-managed
@@ -1038,12 +1046,13 @@ active_nav: "user-guide"
                 enabled. Keep the selected folder accessible when you want to restore from it.
               </p>
               <p>
-                When Local backup is off, LiveStagix keeps its working data in private app storage.
-                Turning Local backup off stops future shared-storage reads and writes; backup files
-                already created in the selected folder are left untouched. Restore remains in the
-                three-dot menu and checks the selected backup location when you tap it. Use
-                <strong>Change folder</strong> to select a different destination; copies in the
-                previous location are not automatically removed.
+                When Local backup is off, LiveStagix keeps its working data in private app
+                storage and stops automatic backup activity. Existing backup files remain untouched.
+                Restore remains in the three-dot menu, but it cannot check or restore backup files
+                until Local backup is enabled. Hide from Gallery is independent and can still read,
+                create or remove its <code>.nomedia</code> marker while the selected folder is
+                accessible. Use <strong>Change folder</strong> to select a different destination;
+                copies in the previous location are not automatically removed.
               </p>
               <h3>Hide from Gallery</h3>
               <p>
@@ -1129,15 +1138,16 @@ active_nav: "user-guide"
                 while a reminder shortcut remains available in the app.
               </p>
               <p>
-                On GitHub-distributed builds that support direct updates, choose
-                <strong>Update now</strong> to download the APK and its matching SHA-256 checksum
-                from the official public GitHub release repository. LiveStagix verifies the
-                checksum, confirms that the APK belongs to the app and rejects a version older than
-                the one installed before saving it. On Android 10 and newer, the verified APK is
-                saved to Downloads. On older supported Android versions, Android's system file
-                picker asks where to save it. Open the saved APK from Files or Downloads to start
-                installation. Android displays the installation confirmation; LiveStagix does not
-                install updates silently.
+                On Stable GitHub builds, <strong>Update now</strong> downloads the APK and its
+                matching SHA-256 checksum from the
+                <code>LiveStagix/LiveWP-Releases</code> repository. Development GitHub builds use
+                the separate <code>LiveStagix/LiveWP-dev-release</code> repository. LiveStagix
+                verifies the checksum, confirms that the APK belongs to the app and rejects a
+                version older than the one installed before saving it. On Android 10 and newer, the
+                verified APK is saved to Downloads. On older supported Android versions, Android's
+                system file picker asks where to save it. Open the saved APK from Files or Downloads
+                to start installation. Android displays the installation confirmation; LiveStagix
+                does not install updates silently.
               </p>
               <h3>Install a GitHub update</h3>
               <p>

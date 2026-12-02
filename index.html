@@ -313,10 +313,11 @@ active_nav: "home"
               </div>
               <h3>Smart Upscale</h3>
               <p>
-                Video-only enhancement uses Qualcomm Snapdragon GSR 1 (SGSR1), AMD RCAS
-                (FidelityFX), or a generic Linear Sharpener. Auto selects the most suitable backend
-                based on GPU and renderer capabilities. Under sustained load, enhancement can switch
-                to a lighter processing path or temporarily pause to protect rendering performance.
+                Video-only enhancement uses an Adreno-optimized, SGSR-inspired edge-aware
+                reconstruction, AMD RCAS (FidelityFX), or a generic Linear Sharpener. Auto selects
+                the most suitable backend based on GPU and renderer capabilities. Under sustained
+                load, enhancement can switch to a lighter processing path or temporarily pause to
+                protect rendering performance.
               </p>
               <div class="feature-tags"><span>VIDEO</span><span>DEVICE-DEPENDENT</span></div>
             </article>
@@ -368,8 +369,11 @@ active_nav: "home"
               </div>
               <h3>Floating Island + status LED</h3>
               <p>
-                A compact status LED gives a quick health cue. Tap it to open the dashboard for
-                wallpaper state, FPS and enhancement status; the LED fades when idle.
+                Floating Island is an optional Android overlay. Showing it over other apps
+                requires the Display over other apps permission; LiveStagix prompts you to grant it
+                when the Island is enabled and the permission is missing. A compact status LED gives
+                a quick health cue. Tap it to open the dashboard for wallpaper state, FPS and
+                enhancement status; the LED fades when idle.
               </p>
               <div class="feature-tags"><span>NATIVE OVERLAY</span><span>LIVE STATUS</span></div>
             </article>
@@ -590,9 +594,10 @@ active_nav: "home"
                 Your phone matters.<br /><span class="muted-heading">And the engine knows it.</span>
               </h2>
               <p>
-                Live wallpaper support and enhancement availability vary by Android version, device
-                hardware and manufacturer software. Some Xiaomi, POCO and HyperOS devices may
-                present third-party live wallpapers differently or restrict parts of the workflow.
+                Live wallpaper support and enhancement availability vary by Android version,
+                device hardware and manufacturer software. Manufacturer-specific background limits
+                or overlay behaviour can affect parts of the workflow, so compatibility may differ
+                between devices and system versions.
               </p>
             </div>
             <a class="button button-quiet compatibility-link" href="#faq"
@@ -610,8 +615,8 @@ active_nav: "home"
               <p class="section-kicker"><span>06</span> / GET THE APP</p>
               <h2>Choose how to get<br /><span class="gradient-word">LiveStagix.</span></h2>
               <p class="download-intro">
-                Get notified about the public release on Google Play, or install the latest official
-                APK directly from this website.
+                Install LiveStagix directly from Google Play, or use the APK link below to
+                download the latest official release from GitHub.
               </p>
               <div class="download-options" aria-label="Choose how to get LiveStagix">
                 <article class="download-option download-option-play">
@@ -803,12 +808,16 @@ active_nav: "home"
                 ><span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <p>
-                Yes. Open Prepared Media, tap the three-dot menu, then enable Local backup and
-                choose a folder or Downloads. Restore verifies prepared files and restores copies
-                that are missing or fail integrity checks; it can also rebuild missing library
-                entries from healthy files already in private storage. Turning Local backup off
-                stops future shared-storage reads and writes, but leaves backup files already
-                created untouched.
+                Yes. Open Prepared Media and enable Local backup. The first time, Android's
+                folder picker asks you to choose a destination; use <strong>Change folder</strong>
+                later to select another. To restore, open the three-dot menu and tap
+                <strong>Restore</strong>. Restore verifies prepared files and restores copies that
+                are missing or fail integrity checks; it can also rebuild missing library entries
+                from healthy files already in private storage. Local backup must be enabled before
+                Restore can check or restore backups. Turning Local backup off stops future backup
+                activity but leaves existing backup files untouched. Hide from Gallery is
+                independent and can still manage its .nomedia marker while the selected folder is
+                accessible.
               </p>
             </details>
             <details class="faq-item reveal">
