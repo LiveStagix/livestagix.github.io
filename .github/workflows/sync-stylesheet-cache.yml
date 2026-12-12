@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - styles.css
+      - '**/*.html'
+      - scripts/site_pages.py
       - .github/workflows/sync-stylesheet-cache.yml
   workflow_dispatch:
 
@@ -33,6 +35,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [[ "${GITHUB_REF_NAME}" != "main" ]]; then
+            echo "::error::This maintenance workflow may only run against main."
+            exit 1
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -41,88 +48,50 @@ jobs:
           for attempt in $(seq 1 "$max_attempts"); do
             echo "Stylesheet cache sync attempt $attempt/$max_attempts"
 
-            # Always start from the latest remote main. The cache references are
-            # generated files, so regenerate them instead of rebasing stale output.
             git fetch origin main
             git reset --hard origin/main
 
             python3 - <<'PY'
           from hashlib import sha256
           from pathlib import Path
-          import re
 
-          css_path = Path("styles.css")
+          from scripts.site_pages import discover_pages, update_stylesheet_references
+
+          root = Path(".").resolve()
+          css_path = root / "styles.css"
           if not css_path.is_file():
               raise SystemExit("styles.css was not found.")
 
           version = "sha256-" + sha256(css_path.read_bytes()).hexdigest()[:12]
-
-          pages = {
-              "index.html": ("styles.css", 2),
-              "about/index.html": ("../styles.css", 1),
-              "privacy-policy/index.html": ("../styles.css", 1),
-              "security/index.html": ("../styles.css", 1),
-              "user-guide/index.html": ("../styles.css", 1),
-          }
-
-          stylesheet_link = re.compile(
-              r"""href=(?P<quote>["'])(?P<path>(?:[.][.]/)?styles[.]css)[?]v=[^"']+(?P=quote)"""
-          )
-
+          pages = discover_pages(root)
           changed = []
-          for filename, (expected_path, expected_count) in pages.items():
-              page = Path(filename)
-              if not page.is_file():
-                  raise SystemExit(f"Required page is missing: {filename}")
 
-              source = page.read_text(encoding="utf-8")
-              matches = list(stylesheet_link.finditer(source))
-
-              if len(matches) != expected_count:
-                  raise SystemExit(
-                      f"{filename}: expected {expected_count} stylesheet references, "
-                      f"found {len(matches)}. No files were committed."
-                  )
-
-              wrong_paths = [
-                  match.group("path")
-                  for match in matches
-                  if match.group("path") != expected_path
-              ]
-              if wrong_paths:
-                  raise SystemExit(
-                      f"{filename}: unexpected stylesheet path(s): {wrong_paths}"
-                  )
-
-              updated = stylesheet_link.sub(
-                  lambda match: (
-                      "href="
-                      + match.group("quote")
-                      + match.group("path")
-                      + "?v="
-                      + version
-                      + match.group("quote")
-                  ),
-                  source,
+          for page in pages:
+              source_path = root / page.source
+              original = source_path.read_text(encoding="utf-8")
+              updated = update_stylesheet_references(
+                  root,
+                  page,
+                  original,
+                  version,
               )
-
-              if updated != source:
-                  page.write_text(updated, encoding="utf-8", newline="")
-                  changed.append(filename)
+              if updated != original:
+                  source_path.write_text(updated, encoding="utf-8", newline="")
+                  changed.append(page.source)
 
           print(f"Stylesheet content version: {version}")
           if changed:
-              print("Updated pages:")
+              print("Updated discovered pages:")
               for filename in changed:
                   print(f" - {filename}")
           else:
-              print("All published pages already use the current stylesheet version.")
+              print("All discovered pages already use the current stylesheet version.")
           PY
 
-            git add index.html user-guide/index.html about/index.html privacy-policy/index.html security/index.html
+            git add -u -- '*.html'
 
             if git diff --cached --quiet; then
-              echo "All published pages already use the current stylesheet version."
+              echo "All discovered pages already use the current stylesheet version."
               exit 0
             fi
 
