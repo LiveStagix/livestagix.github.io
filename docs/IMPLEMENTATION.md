@@ -122,7 +122,7 @@ The existence of these files does not independently establish indexing, ranking,
 **Implemented workflows**
 
 - Read-only source-formatting and whitespace validation.
-- Manual, read-only repository verification.
+- Manual, read-only repository verification, including Python syntax/tests, generated-resource consistency, and technical SEO validation.
 - A separate manual auto-format workflow that writes only to `Development`.
 - IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
 - Stylesheet content-hash version synchronization.
@@ -239,7 +239,7 @@ The SEO initiative has two complementary capabilities.
 - Keep the validator separate from sitemap/feed generation and other maintenance. It validates the generated/current sitemap; it does not write it.
 - Report errors and warnings separately. Errors fail the workflow; warnings do not.
 - Provide readable Actions logs and a GitHub Actions step summary.
-- The workflow uses a five-minute timeout for this deterministic local validator. This does not apply to manual audience research.
+- The dedicated SEO workflow and manual repository-verification workflow use ten-minute job timeouts. This does not apply to manual audience research.
 
 **Blocking checks implemented:**
 
