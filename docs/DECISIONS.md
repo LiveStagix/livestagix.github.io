@@ -88,14 +88,20 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 **Problem addressed:** Technical correctness alone does not help the website consistently reach the people whose needs match LiveStagix. The project needs both reliable technical checks and evidence-based audience/search opportunity recommendations.
 
-### Technical validator constraints
+### Technical validator and automatic discovery constraints
 
 - Keep validation read-only: it must not modify website files, submit URLs, or change repository state.
 - Prefer Python's standard library; do not add third-party dependencies without a demonstrated need and approval.
 - Do not make network requests from the validator.
+- Discover published HTML pages automatically from repository page-source conventions. Do not maintain a hardcoded list of published page paths.
+- Discovery must distinguish publishable page sources from Jekyll internals, shared includes, assets, search-engine verification files, drafts, and other non-page HTML. Derive public URLs from source paths and applicable Jekyll front matter/permalink rules.
+- Use the automatically discovered page set as the basis for page validation and sitemap consistency checks. The sitemap must not be the sole discovery source, because an omitted new page must still be detected.
+- Keep discovery rules centralized and covered by tests for root pages, nested pages, newly added pages, excluded files, and renamed or removed pages.
+- Automatically maintain sitemap entries from the same discovered page set. Remove the existing hardcoded page-path, title, and summary mappings from sitemap maintenance when implementing this change. Preserve page-specific last-modified date behavior where it can be derived reliably from Git history.
+- Keep the technical validator read-only and separate from sitemap/feed maintenance: it validates the resulting sitemap but does not generate or edit it. Update the existing sitemap-maintenance workflow rather than creating a duplicate maintenance workflow.
 - Separate blocking errors from non-blocking warnings. Errors fail the validation workflow; warnings are reported but do not fail it.
 - Missing Open Graph or Twitter/X sharing metadata is a warning, not a blocking error.
-- Keep this validator separate from existing formatting, auto-formatting, sitemap/last-modified, stylesheet-cache, and IndexNow maintenance behavior. Do not duplicate or alter those workflows as part of the validator.
+- Keep the validator separate from existing formatting, auto-formatting, stylesheet-cache, and IndexNow behavior. Do not duplicate or alter those workflows as part of validator implementation.
 
 ### Audience research constraints
 
