@@ -134,10 +134,9 @@ See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and re
 
 The following are maintenance observations from the repository review, not claims about user-facing runtime failures:
 
-- The sitemap-maintenance workflow currently uses hardcoded page-path, title, and summary mappings. The stylesheet-cache workflow also hardcodes the five page paths and their stylesheet-link expectations. Both can become stale when pages are added, renamed, or removed; shared discovery should serve both page-aware maintenance tasks.
+- Sitemap/feed maintenance and stylesheet-cache synchronization now use shared page discovery rather than separate page inventories. The formatting and IndexNow workflow still use explicit page-specific paths; review those separately before changing their scope.
 - The source-format and auto-format workflows also enumerate page paths, and the IndexNow step maps page paths to public URLs. These are adjacent workflow concerns, not part of the read-only SEO validator; assess them separately rather than silently expanding the validator change.
 - The `pages-map.xml` file duplicates the current sitemap URL set with older dates. It is not referenced by `robots.txt`, and repository search found no in-repository consumer. Preserve it until its intended external consumer or compatibility role is understood.
-- The current `llms.txt` lists four official website pages and omits the User Guide, although other repository resources include it. Its update should be handled as a separately scoped public-discovery change.
 - `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
 
 ## 8. Automatic page-discovery investigation
@@ -208,9 +207,9 @@ Use Python's standard library and `unittest` with temporary fixtures. Verify dis
 
 **Status:** Discovery-rule finalization and implementation design are approved. The shared discovery module, generator, tests, and existing maintenance-workflow adaptations are present on `Development`. Regression tests now cover encoded source paths, custom permalink escapes, and conflicting meta descriptions. The repository's runtime test suite and full verification workflow have not yet been run for this latest patch. The technical SEO validator and its dedicated workflow remain unimplemented.
 
-## 9. Planned SEO tooling
+## 9. SEO tooling
 
-**Status:** Approved in principle on 2026-12-12. Neither capability described below has been implemented. The details in this section are planned behavior, not current workflow functionality.
+**Status:** The technical SEO validator is implemented in source on `Development`; its unit tests and automatic workflow are present, but runtime verification has not yet been run. Manual audience-focused SEO research remains a planned, manual-only capability.
 
 The SEO initiative has two complementary capabilities.
 
@@ -218,13 +217,13 @@ The SEO initiative has two complementary capabilities.
 
 **Purpose:** Detect technical SEO regressions in every automatically discovered published page and the site's primary discovery resources.
 
-**Proposed files:**
+**Implemented files:**
 
 - `scripts/seo_validator.py` — read-only validator using Python's standard library.
 - `tests/test_seo_validator.py` — standard-library unit tests using temporary repository fixtures.
 - `.github/workflows/seo-validation.yml` — dedicated GitHub Actions workflow.
 
-**Page discovery design:**
+**Implemented page-discovery behavior:**
 
 - Follow the finalized page-source eligibility, URL-resolution, exclusion, metadata, and dependency rules in `docs/DECISIONS.md` section 10. Do not create a second discovery convention.
 - Treat newly added eligible front-matter HTML pages as part of validation automatically; renames and removals must naturally update the discovered set.
@@ -232,7 +231,7 @@ The SEO initiative has two complementary capabilities.
 - Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, newly added pages, duplicate URLs, invalid permalink declarations, and page renames/removals.
 - Use the same discovery implementation for sitemap/feed maintenance and the stylesheet-cache workflow.
 
-**Execution and constraints:**
+**Workflow and execution constraints:**
 
 - Run automatically on pushes to `main` and pull requests targeting `main`.
 - Use read-only repository permissions.
@@ -242,7 +241,7 @@ The SEO initiative has two complementary capabilities.
 - Provide readable Actions logs and a GitHub Actions step summary.
 - Use a short defensive workflow timeout (recommended: five minutes) for this deterministic local validator. This does not apply to manual audience research.
 
-**Proposed blocking checks:**
+**Blocking checks implemented:**
 
 | ID | Check |
 | --- | --- |
@@ -255,7 +254,7 @@ The SEO initiative has two complementary capabilities.
 | E07 | Sitemap URLs conflict with the expected canonical URLs. |
 | E08 | Applicable robots.txt rules explicitly disallow crawling of discovered published pages. |
 
-**Proposed non-blocking warnings:**
+**Non-blocking warnings implemented:**
 
 | ID | Check |
 | --- | --- |
@@ -283,7 +282,7 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Do not initially validate `sitemap-index.xml`, `sitemap.txt`, `pages-map.xml`, or `llms.txt` as core technical requirements. Their roles and consumers differ; evaluate them separately through audience/discovery research or a later scoped decision.
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
 
-**Verification plan:**
+**Verification requirements still pending:**
 
 - Test automatic discovery with temporary fixtures, including newly added and nested pages, custom permalinks, excluded verification HTML, and page removals/renames.
 - Confirm the current repository baseline and document existing warnings.
@@ -330,4 +329,4 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 ## 10. Planned work status
 
-The SEO tooling described in section 9 is approved as a project direction. Shared page discovery and discovery-resource generation are implemented in source on `Development`, with runtime verification pending. The technical SEO validator and manual audience-research capability remain planned. Keep planned work clearly separated from implemented functionality, and do not mark a capability fully verified until its relevant tests and workflow checks have actually run.
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented in source on `Development`; runtime verification remains pending. Manual audience-focused SEO research remains planned and manual-only. Do not mark the validator fully verified until its unit tests and workflow checks have actually run.
