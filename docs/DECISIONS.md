@@ -52,7 +52,7 @@ This document records current repository conventions and constraints that contri
 
 **Constraint:** Do not delete, merge, or repurpose these files based only on a lack of internal references. Check their public role and automation dependencies first.
 
-**Open point:** The intended consumer and maintenance process for `pages-map.xml` have not been confirmed in this review.
+**Resolved (2026-12-12):** Git history identifies `pages-map.xml` as an alternate sitemap filename created for an indexing test. The user confirmed that the test failed. Repository inspection found no internal consumer or automation dependency, so the file was retired from `Development`; it was not added to sitemap generation or validation.
 
 ## 7. Readability and accessibility are requirements
 
@@ -167,7 +167,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Reuse shared discovery in the existing stylesheet-cache workflow to eliminate its duplicate page inventory.
 - Keep source formatting/auto-formatting and IndexNow behavior outside this approved discovery implementation. Their page-specific logic may be reviewed later as a separate scoped change.
 - Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt` from the discovered page set. Keep `sitemap-index.xml` as the stable pointer and `llms.txt` editorially curated.
-- Preserve `pages-map.xml` unchanged until its purpose or external consumer is understood.
+- At the time of this initial implementation, preserve `pages-map.xml` pending a separate purpose/consumer investigation. This temporary preservation was superseded by section 13 after the failed indexing-test purpose was confirmed.
 
 **Alternatives considered:** Keeping separate page lists in each workflow was rejected because it duplicates the inventory and is the source of drift. Treating every HTML file as a page was rejected because static verification/resource files are also published. Using the sitemap itself as the page inventory was rejected because a missing sitemap entry would then be invisible to validation.
 
@@ -240,7 +240,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Add `scripts/update_site_discovery.py` and adapt the existing `update-sitemap-lastmod.yml`; do not create a second sitemap-maintenance workflow.
 - Generate `sitemap.xml`, Atom `feed.xml`, RSS `rss.xml`, and `sitemap.txt` from the same discovered page records and their validated timestamps.
 - Use HTML title and meta description values for feed entries. Missing metadata remains a validator finding; the generator must not invent page-specific fallback copy.
-- Keep `sitemap-index.xml` unchanged as the stable pointer, keep `llms.txt` editorially curated, and leave `pages-map.xml` untouched.
+- Keep `sitemap-index.xml` unchanged as the stable pointer and keep `llms.txt` editorially curated. `pages-map.xml` was left untouched during this implementation and was later retired under the separate decision in section 13.
 - Because front matter may declare dependencies at arbitrary repository paths, run the generator on every push to `main` rather than relying on an incomplete hardcoded path filter. The generator must be idempotent and commit only when generated output changes.
 - Preserve write permissions only for this maintenance workflow. The technical validator remains a separate read-only workflow.
 
@@ -308,3 +308,25 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - `docs/IMPLEMENTATION.md`
 
 No public page content, publishing configuration, formatter allowlist, or `main` branch behavior was changed.
+
+
+## 13. Retire the failed alternate sitemap experiment
+
+**Decision date:** 2026-12-12
+
+**Status:** Approved and implemented on `Development`.
+
+**Context:** `pages-map.xml` was created in commit `3c2dd97f58869f2b17181f20f1051489a73e352a` with the commit message “Add alternate sitemap filename for indexing test”. The user confirmed that the indexing test failed and the file was not updated because it did not work. Repository inspection found no functional in-repository consumer: `robots.txt` declares only `sitemap.xml`, `sitemap-index.xml` points only to `sitemap.xml`, and no generator, validator, or workflow reads `pages-map.xml`.
+
+### Decision
+
+- Delete the failed experimental `pages-map.xml` from `Development`.
+- Do not add it to shared page discovery, sitemap generation, validation, or any workflow.
+- Keep the canonical `sitemap.xml`, `sitemap-index.xml`, `sitemap.txt`, Atom feed, RSS feed, and `robots.txt` unchanged.
+- Leave `main` untouched; production changes remain subject to the normal reviewed promotion process.
+
+**Rationale:** The alternate file duplicated the primary sitemap, had stale last-modified values, and no longer served its failed test purpose. Retaining an unmaintained duplicate would create ambiguity about which sitemap is authoritative.
+
+**Verification:** Confirm the file is absent on `Development`, no current source or documentation treats it as an active resource, canonical sitemap resources remain unchanged, and the final diff contains only the approved deletion and documentation corrections.
+
+**Affected files:** `pages-map.xml`, `docs/STRUCTURE.md`, `docs/IMPLEMENTATION.md`, and `docs/DECISIONS.md`.
