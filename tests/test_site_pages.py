@@ -154,6 +154,21 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "index.html")
         self.assertEqual(page.url, "https://livestagix.github.io/custom/")
 
+    def test_page_renames_and_removals_update_discovered_pages(self) -> None:
+        self.standard_page()
+        self.standard_page("guide/index.html")
+
+        initial = {page.source for page in discover_pages(self.root)}
+        self.assertEqual(initial, {"index.html", "guide/index.html"})
+
+        (self.root / "guide/index.html").rename(self.root / "guide.html")
+        renamed = {page.source for page in discover_pages(self.root)}
+        self.assertEqual(renamed, {"index.html", "guide.html"})
+
+        (self.root / "guide.html").unlink()
+        remaining = {page.source for page in discover_pages(self.root)}
+        self.assertEqual(remaining, {"index.html"})
+
     def test_source_paths_are_percent_encoded_in_public_urls(self) -> None:
         self.standard_page("guides/space name/über.html")
         page = analyze_page(self.root, "guides/space name/über.html")
