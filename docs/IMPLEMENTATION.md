@@ -205,7 +205,7 @@ The homepage will declare `release.json` using a generic `lastmod_dependencies` 
 
 Use Python's standard library and `unittest` with temporary fixtures. Verify discovery and URL rules, recursive includes, dependency errors/cycles, local assets, per-page timestamps, stylesheet reference updates, all generated resources, validator errors versus warnings, and validator read-only behavior. Compare generated output with current repository files before enabling workflow commits.
 
-**Status:** Discovery-rule finalization and implementation design are approved. The shared discovery module, generator, tests, and existing maintenance-workflow adaptations are present on `Development`. Regression tests now cover encoded source paths, custom permalink escapes, and conflicting meta descriptions. The repository's runtime test suite and full verification workflow have not yet been run for this latest patch. The technical SEO validator and its dedicated workflow remain unimplemented.
+**Status:** Discovery-rule finalization and implementation design are approved. The shared discovery module, generator, tests, existing maintenance-workflow adaptations, and technical SEO validator are present on `Development`. Regression tests cover encoded source paths, custom permalink escapes, conflicting meta descriptions, aggregated discovery errors, and validator severity behavior. Runtime tests and the full verification workflow have not yet been run for the latest changes.
 
 ## 9. SEO tooling
 
