@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 import posixpath
 import re
 
@@ -50,6 +50,7 @@ class _PageParser(HTMLParser):
         self.title_parts: list[str] = []
         self.in_title = False
         self.description = ""
+        self.description_seen = False
         self.stylesheets: list[str] = []
         self.asset_refs: list[tuple[str, str]] = []
 
@@ -59,9 +60,10 @@ class _PageParser(HTMLParser):
             self.in_title = True
         if tag.lower() == "meta" and (values.get("name") or "").lower() == "description":
             value = values.get("content") or ""
-            if self.description and value.strip() != self.description:
+            if self.description_seen and value.strip() != self.description:
                 raise SiteDiscoveryError("Conflicting meta description declarations.")
             self.description = value.strip()
+            self.description_seen = True
         if tag.lower() == "link":
             rel = (values.get("rel") or "").lower().split()
             href = values.get("href")
@@ -172,7 +174,9 @@ def _validate_repo_path(value: str, context: str) -> str:
     return normalized
 
 
-def _permalink_url(path: str, front: dict[str, object]) -> str:
+def _encode_url_path(value: str) -> str:
+    """Percent-encode URL path segments without double-encoding valid escapes."""
+    safe = "!def _permalink_url(path: str, front: dict[str, object]) -> str:
     permalink = front.get("permalink")
     if permalink is None:
         if path == "index.html":
@@ -180,6 +184,22 @@ def _permalink_url(path: str, front: dict[str, object]) -> str:
         if path.endswith("/index.html"):
             return "/" + path[: -len("index.html")]
         return "/" + path
+'()*+,;=:@-._~"
+    encoded_segments = []
+    for segment in value.split("/"):
+        encoded = quote(segment, safe=safe)
+        encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\1", encoded))
+    return "/".join(encoded_segments)
+
+
+def _permalink_url(path: str, front: dict[str, object]) -> str:
+    permalink = front.get("permalink")
+    if permalink is None:
+        if path == "index.html":
+            return "/"
+        if path.endswith("/index.html"):
+            return "/" + _encode_url_path(path[: -len("index.html")])
+        return "/" + _encode_url_path(path)
     if not isinstance(permalink, str):
         raise SiteDiscoveryError(f"{path}: permalink must be a simple string.")
     value = permalink.strip()
@@ -202,7 +222,7 @@ def _permalink_url(path: str, front: dict[str, object]) -> str:
         value = value[: -len("index.html")]
     if not value.endswith("/") and not PurePosixPath(value).suffix:
         value += "/"
-    return value
+    return _encode_url_path(value)
 
 
 def _eligible_html(root: Path) -> list[str]:
