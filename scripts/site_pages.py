@@ -235,9 +235,7 @@ def _eligible_html(root: Path) -> list[str]:
             continue
         source = path.read_text(encoding="utf-8")
         if source.startswith("---"):
-            front, _ = _front_matter(source, relative)
-            if front:
-                found.append(relative)
+            found.append(relative)
     return sorted(found)
 
 
