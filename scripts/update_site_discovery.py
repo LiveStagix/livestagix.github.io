@@ -76,6 +76,7 @@ def build_outputs(
         ET.SubElement(entry, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = (
             updates[page.source].date().isoformat()
         )
+    sitemap_content = _xml_bytes(sitemap)
 
     ET.register_namespace("", ATOM_NAMESPACE)
     atom_tag = lambda name: f"{{{ATOM_NAMESPACE}}}{name}"
@@ -159,7 +160,7 @@ def build_outputs(
         ).text = format_datetime(updates[page.source].astimezone(timezone.utc))
 
     return {
-        "sitemap.xml": _xml_bytes(sitemap),
+        "sitemap.xml": sitemap_content,
         "feed.xml": _xml_bytes(feed),
         "rss.xml": _xml_bytes(rss),
         "sitemap.txt": "".join(page.url + "\n" for page in ordered_pages),
