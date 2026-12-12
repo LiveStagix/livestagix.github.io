@@ -144,9 +144,9 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
     nonempty_titles = [title for title in titles if title]
     if not nonempty_titles:
         findings.append(_finding("ERROR", "E01", source, "The page has no non-empty title element."))
-    if len({_normalized(title) for title in nonempty_titles}) > 1:
+    if len({_normalized(title) for title in titles}) > 1:
         findings.append(_finding("ERROR", "E02", source, "The page contains conflicting title declarations."))
-    if len(nonempty_titles) == 1 and len(nonempty_titles[0]) > 60:
+    if nonempty_titles and len({_normalized(title) for title in nonempty_titles}) == 1 and len(nonempty_titles[0]) > 60:
         findings.append(_finding("WARNING", "W05", source, "The page title exceeds the 60-character diagnostic heuristic."))
 
     canonical_values = parser.canonicals
@@ -177,9 +177,23 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
     elif len(descriptions[0]) < 25 or len(descriptions[0]) > 160:
         findings.append(_finding("WARNING", "W04", source, f"Meta description length is {len(descriptions[0])}; the diagnostic range is 25–160 characters."))
 
-    if not parser.social.get("og:title") or not parser.social.get("og:description") or not parser.social.get("og:image") or not parser.social.get("og:url"):
+    required_open_graph = ("og:title", "og:description", "og:image", "og:url")
+    if any(
+        not any(value for value in parser.social.get(name, []))
+        for name in required_open_graph
+    ):
         findings.append(_finding("WARNING", "W06", source, "Open Graph metadata is missing or incomplete."))
-    if not parser.social.get("twitter:card") or not parser.social.get("twitter:title") or not parser.social.get("twitter:description") or not parser.social.get("twitter:image"):
+
+    required_twitter = (
+        "twitter:card",
+        "twitter:title",
+        "twitter:description",
+        "twitter:image",
+    )
+    if any(
+        not any(value for value in parser.social.get(name, []))
+        for name in required_twitter
+    ):
         findings.append(_finding("WARNING", "W07", source, "Twitter/X Card metadata is missing or incomplete."))
 
     for block_number, block in enumerate(parser.json_ld, start=1):
