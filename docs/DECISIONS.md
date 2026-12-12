@@ -118,3 +118,59 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Research produces recommendations only. Do not change website content, metadata, or structure without the user's explicit approval.
 
 **Implementation status:** These are approved project decisions, not claims that either capability has been implemented. Detailed implementation and verification work belongs in `docs/IMPLEMENTATION.md`.
+
+
+## 10. Automatic published-page discovery
+
+**Decision date:** 2026-12-12
+
+**Status:** Approved after repository investigation. This defines the page-discovery convention for the SEO and page-maintenance work; implementation has not started.
+
+**Problem addressed:** The sitemap-maintenance and stylesheet-cache workflows each maintain their own hardcoded list of the five current pages. Those lists can become stale when a page is added, renamed, or removed. The SEO validator must also discover pages independently of the sitemap so missing sitemap entries cannot hide pages.
+
+### Page-source eligibility
+
+- The initial discovery scope is authored `.html` files in the repository. Markdown pages and other extensions are outside this first implementation and must not be silently treated as supported.
+- A candidate content page must begin with a Jekyll YAML front-matter block, with the opening delimiter on the first line. HTML without front matter is a static resource, not a content page for this inventory. This deliberately excludes the current Google verification HTML file without relying on a growing list of verification filenames.
+- Ignore paths excluded by the repository's current default Jekyll behavior, including hidden/dot-prefixed paths, underscore-prefixed paths, `vendor/`, and `node_modules/`. Do not add broad exclusions for ordinary directories such as `public/` or a generically named `drafts/` unless actual publishing configuration or a separately approved convention requires them.
+- The repository currently has no root `_config.yml` and no `.nojekyll`; do not invent custom Jekyll configuration as part of discovery.
+- New authored HTML content pages must include front matter. A page must not be excluded merely because its filename or directory is unfamiliar.
+
+### Public URL resolution
+
+- Without a custom permalink, derive the output path from the source path. Root `index.html` maps to `/`; a nested `section/index.html` maps to `/section/`; another HTML file retains its path and `.html` extension.
+- Support a single, simple, static, root-relative `permalink` scalar in front matter. Quoted and unquoted scalar values may be accepted. Normalize a permalink ending in `/index.html` to its directory URL.
+- Reject absolute URLs, protocol-relative values, query strings, fragments, traversal segments, Liquid/template expressions, multiple permalink declarations, and other unsupported or ambiguous permalink forms. Report a discovery error rather than guessing.
+- Encode source-path URL segments consistently when deriving URLs. Do not double-encode existing valid percent escapes in a custom permalink.
+- Use the site's established public origin, `https://livestagix.github.io`, when constructing absolute sitemap/feed URLs. Keep the origin in one shared configuration constant, not repeated page mappings.
+- Detect collisions after URL normalization. Two source files must never silently resolve to the same public URL.
+
+### Discovery and metadata behavior
+
+- Discover pages from repository source independently of `sitemap.xml`, `feed.xml`, or any other generated discovery resource.
+- Use the same discovered page records for the technical validator, sitemap/feed generator, and stylesheet-cache maintenance.
+- Read document title and meta description from each page's HTML for feed metadata. Do not keep separate page-path-to-title or page-path-to-summary dictionaries, and do not invent fallback copy when metadata is absent.
+- Keep the validator read-only. It reports discovery errors and compares the independently discovered URL set with the primary sitemap; it never repairs or generates discovery files.
+- The maintenance workflow generates the approved page-list outputs from the discovered set. The validator and generator may share discovery, but must remain separate commands and workflow responsibilities.
+
+### Last-modified dependencies
+
+- Derive a page's last-modified date from its own source history and the history of dependencies that actually affect that page.
+- Detect shared Liquid includes referenced by each page and local shared assets referenced by its markup where this can be done reliably.
+- For runtime/data dependencies that cannot be inferred reliably from static markup (the homepage's `release.json` dependency is the known example), support a generic per-page front-matter dependency declaration. Do not reintroduce a page-URL-to-file mapping in Python.
+- A dependency declaration must be validated: referenced paths must exist and remain inside the repository. Invalid declarations must not silently produce misleading dates.
+- Do not update every page's `lastmod` for a change that cannot affect that page.
+
+### Workflow scope
+
+- Adapt the existing sitemap-maintenance workflow; do not create a duplicate maintenance workflow.
+- Reuse shared discovery in the existing stylesheet-cache workflow to eliminate its duplicate page inventory.
+- Keep source formatting/auto-formatting and IndexNow behavior outside this approved discovery implementation. Their page-specific logic may be reviewed later as a separate scoped change.
+- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt` from the discovered page set. Keep `sitemap-index.xml` as the stable pointer and `llms.txt` editorially curated.
+- Preserve `pages-map.xml` unchanged until its purpose or external consumer is understood.
+
+**Alternatives considered:** Keeping separate page lists in each workflow was rejected because it duplicates the inventory and is the source of drift. Treating every HTML file as a page was rejected because static verification/resource files are also published. Using the sitemap itself as the page inventory was rejected because a missing sitemap entry would then be invisible to validation.
+
+**Trade-offs:** Front matter becomes the explicit convention for new authored HTML pages. The first implementation is intentionally limited to HTML and simple static permalinks; broader Jekyll features or Markdown page support require a later deliberate extension.
+
+**Affected systems:** Shared page discovery, technical SEO validation, sitemap/feed maintenance, and stylesheet-cache synchronization. No website code or workflow has been changed by recording this decision.
