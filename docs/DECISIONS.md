@@ -195,7 +195,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 ### Discovery diagnostics and title declarations
 
 - Provide a tolerant discovery entry point for the validator that continues analyzing eligible pages after an individual page fails. Return valid page records and all independent discovery errors in one result.
-- Keep the existing strict discovery entry point for generation and maintenance. It must raise a combined error when any page or URL collision is invalid, so maintenance cannot publish a partial page inventory.
+- Keep the existing strict discovery entry point for generation and maintenance. It must raise a combined error when any page or URL collision is invalid, so maintenance cannot publish a partial page inventory. The generator must additionally reject missing or conflicting title declarations before building feed resources.
 - Do not reject a page during shared discovery solely because its HTML title is missing or repeated. Preserve each title declaration in the page record so the validator can distinguish missing/empty titles from conflicting declarations.
 - Identical repeated title values are not a conflict. Different values, including an empty declaration paired with a non-empty declaration, are a blocking title conflict.
 - Continue treating conflicting meta-description declarations and invalid dependencies as discovery errors.
