@@ -180,7 +180,7 @@ def _encode_url_path(value: str) -> str:
     encoded_segments = []
     for segment in value.split("/"):
         encoded = quote(segment, safe=safe)
-        encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\\1", encoded))
+        encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\1", encoded))
     return "/".join(encoded_segments)
 
 
