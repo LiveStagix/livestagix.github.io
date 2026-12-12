@@ -252,7 +252,7 @@ The SEO initiative has two complementary capabilities.
 | E04 | A published page explicitly prohibits indexing, such as with applicable `noindex` or `none` directives. |
 | E05 | Sitemap XML is invalid. |
 | E06 | The sitemap has missing, duplicate, or unexpected discovered published-page URLs. |
-| E07 | Sitemap URLs conflict with the expected canonical URLs. |
+| E07 | Sitemap URLs must use HTTPS and the expected site origin. |
 | E08 | Applicable robots.txt rules explicitly disallow crawling of discovered published pages. |
 
 **Non-blocking warnings implemented:**
@@ -263,7 +263,7 @@ The SEO initiative has two complementary capabilities.
 | W02 | Page titles are duplicated across different pages. |
 | W03 | Meta descriptions are duplicated across different pages. |
 | W04 | A meta description is outside the 25–160 character range used in previous Bing Webmaster guidance. This is a diagnostic heuristic, not a universal search-engine limit. |
-| W05 | A title is unusually long according to a documented heuristic, not a universal hard limit. |
+| W05 | A title exceeds the 60-character diagnostic heuristic; this is not a universal hard limit. |
 | W06 | Open Graph sharing metadata is missing or incomplete. |
 | W07 | Twitter/X Card sharing metadata is missing or incomplete. |
 | W08 | A canonical declaration is missing. Malformed, duplicate, conflicting, or unexpected canonical URLs are blocking errors under E03. |
