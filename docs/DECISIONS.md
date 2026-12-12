@@ -106,10 +106,12 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 ### Audience research constraints
 
 - Run only through an explicit manual request; do not schedule recurring research.
-- Investigate relevant audiences, their needs, search intent, query/keyword opportunities, competitor positioning, and website content gaps.
-- Use Google Search Console and Bing Webmaster Tools performance data when access and relevant data are available. Also consider public search research across multiple accessible search engines and competitor websites/listings.
-- Keep source-specific metrics separate. Do not present data from one search engine as universal search demand.
-- Clearly distinguish verified performance data from estimates, search-result observations, and hypotheses. Identify the source and limitations of evidence behind recommendations.
+- Use an engine-agnostic core methodology for audience needs, search intent, query/keyword opportunities, competitor positioning, content gaps, and technical discoverability. The methodology must not depend on one search provider.
+- Cover traditional web search across multiple accessible engines through public-result research. Use provider-specific webmaster/performance data when access and relevant data are available. Google Search Console and Bing Webmaster Tools are initial data-source candidates, not exclusive or mandatory integrations; other providers may be considered when useful data and access are available.
+- Include AI-powered search and answer engines from the beginning as a separate discovery category. Research relevant brand/product mentions, citations or linked sources, answer visibility, and query contexts where these can be observed reliably. Do not assume conventional ranking, impression, click, or search-volume metrics are available or comparable for these surfaces.
+- Keep source-specific traditional search metrics separate. Do not present data from one engine as universal search demand or combine provider metrics with different definitions.
+- Keep AI-search/answer-surface observations separate from conventional web-search performance metrics. Identify the platform and observation method; do not call an observed mention or citation a measured ranking unless the source supplies that metric.
+- Clearly distinguish verified performance data, estimates, public search-result observations, sampled AI-generated answers, and hypotheses. Identify sources, collection dates where relevant, and evidence limitations.
 - Map opportunities to relevant existing pages or explain why a genuinely useful new page may be warranted.
 - Prioritize recommendations by relevance to LiveStagix's actual product and audience, not search volume alone.
 - Preserve the product distinction: LiveStagix prepares and optimizes existing or built-in wallpaper content for the Android live-wallpaper experience; it is not a wallpaper maker or generator.
