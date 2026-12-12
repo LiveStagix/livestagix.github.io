@@ -76,6 +76,7 @@ def build_outputs(
         ET.SubElement(entry, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = (
             updates[page.source].date().isoformat()
         )
+    ET.register_namespace("", SITEMAP_NAMESPACE)
     sitemap_content = _xml_bytes(sitemap)
 
     ET.register_namespace("", ATOM_NAMESPACE)
