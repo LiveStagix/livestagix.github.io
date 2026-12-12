@@ -124,7 +124,7 @@ layout: null
 
         duplicated = self.page_source.replace(
             "</head>",
-            '<link rel="canonical" href="https://livestagix.github.io/">\\n</head>',
+            '<link rel="canonical" href="https://livestagix.github.io/">\n</head>',
         )
         self.write_page("index.html", duplicated)
         self.assertIn("E03", self.codes(validate_site(self.root)))
@@ -146,7 +146,7 @@ layout: null
             "index.html",
             self.page_source.replace(
                 "</head>",
-                '<meta name="robots" content="noindex, nofollow">\\n</head>',
+                '<meta name="robots" content="noindex, nofollow">\n</head>',
             ),
         )
         self.assertIn("E04", self.codes(validate_site(self.root)))
@@ -182,7 +182,7 @@ layout: null
 
     def test_missing_sitemap_declaration_is_warning_only(self) -> None:
         (self.root / "robots.txt").write_text(
-            "User-agent: *\\nAllow: /\\n",
+            "User-agent: *\nAllow: /\n",
             encoding="utf-8",
         )
         findings = validate_site(self.root)
@@ -208,16 +208,16 @@ layout: null
 
     def test_specific_search_bot_disallow_is_blocking(self) -> None:
         (self.root / "robots.txt").write_text(
-            "User-agent: *\\nAllow: /\\n\\n"
-            "User-agent: Googlebot\\nDisallow: /\\n"
-            "Sitemap: https://livestagix.github.io/sitemap.xml\\n",
+            "User-agent: *\nAllow: /\n\n"
+            "User-agent: Googlebot\nDisallow: /\n"
+            "Sitemap: https://livestagix.github.io/sitemap.xml\n",
             encoding="utf-8",
         )
         self.assertIn("E08", self.codes(validate_site(self.root)))
 
     def test_validator_reports_multiple_discovery_errors(self) -> None:
         (self.root / "broken-front-matter.html").write_text(
-            "---\\nlayout: null\\n<title>Broken</title>",
+            "---\nlayout: null\n<title>Broken</title>",
             encoding="utf-8",
         )
         self.write_page(
