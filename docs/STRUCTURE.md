@@ -91,14 +91,14 @@ The repository currently has six workflows under `.github/workflows`:
 
 | Workflow | Observed responsibility |
 | --- | --- |
-| `check-source-format.yml` | Read-only formatting check for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace and submits changed public page URLs to IndexNow only for pushes to `main`. It does not format or commit source files. Its page and include file lists are currently explicit. |
+| `check-source-format.yml` | Read-only formatting check for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace and submits affected discovered page URLs to IndexNow only for pushes to `main`. It does not format or commit source files. Formatting allowlists remain explicit. |
 | `auto-format-website.yml` | Manual-only formatter. It runs only when dispatched against `Development`, formats its explicit HTML/Liquid, CSS, and JavaScript allowlist, verifies the result, and commits changes only to `Development`. It cannot run its formatting job on `main`. |
 | `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, generated discovery-resource consistency, technical SEO validation, JSON/XML resources, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
 | `sync-stylesheet-cache.yml` | Runs on `main` when `styles.css` or HTML sources change (or manually). It uses shared page discovery to find and update local shared-stylesheet and style-preload references. |
 | `update-sitemap-lastmod.yml` | Runs automatically on every push to `main`; manual dispatch supports `main` or `Development`. It uses shared page discovery and dependency Git history to generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`, committing only changed outputs to the selected branch. |
 | `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |
 
-The sitemap and stylesheet-cache workflows now share the page inventory through `scripts/site_pages.py`. The formatting and IndexNow workflow still contain explicit page-specific path handling. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
+The sitemap, stylesheet-cache, and IndexNow URL-selection logic now share page records through `scripts/site_pages.py`. IndexNow uses `scripts/site_indexnow.py` to select pages whose source or validated dependencies changed. The formatting and auto-format workflows retain explicit file allowlists as safe-write boundaries. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
 ## 9. Formatting configuration
 
@@ -128,4 +128,21 @@ For accurate page-specific last-modified dates, the shared module will track eac
 
 The existing sitemap-maintenance workflow will be adapted and run on every push to `main` so arbitrary declared dependency changes cannot be missed by a fixed path filter. The stylesheet-cache workflow will run for CSS and HTML source changes. Both maintenance workflows will remain separate.
 
-The formatting and auto-format workflows retain their explicit file allowlists. IndexNow page mapping remains outside this implementation for a separate review. Existing website page structure, Jekyll publishing configuration, sitemap index, curated `llms.txt`, and `pages-map.xml` remain unchanged.
+The formatting and auto-format workflows retain their explicit file allowlists as safe-write boundaries. IndexNow URL selection is now dependency-aware through the shared page records. Existing website page structure, Jekyll publishing configuration, sitemap index, curated `llms.txt`, and `pages-map.xml` remain unchanged.
+
+
+## 12. IndexNow page selection
+
+**Status:** Implemented on `Development`.
+
+The source-format workflow continues to notify IndexNow only for pushes to `main`. Changed repository paths are passed to `scripts/site_indexnow.py`, which uses strict shared page discovery and each page's validated dependency set to select affected public URLs.
+
+- A page source change selects that page.
+- A shared include, stylesheet, script, or other detected local asset selects only pages whose dependency sets include it.
+- Explicit front-matter dependencies such as `release.json` select the pages that declare them.
+- New pages are included automatically through discovery; a deleted page has no current public URL to submit.
+- Global publishing/layout changes and the existing key/workflow maintenance triggers retain an all-pages notification path.
+- Discovery errors fail the IndexNow selection command; the workflow does not silently treat a failed selection as an empty URL list.
+- The existing key-file verification, request payload, endpoint, and accepted HTTP status handling remain unchanged.
+
+Unit tests cover page-specific changes, shared dependencies, explicit dependencies, unrelated/deleted paths, all-pages mode, invalid paths, and discovery failures. The workflow remains read-only with respect to repository contents.
