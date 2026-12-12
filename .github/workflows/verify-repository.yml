@@ -82,3 +82,39 @@ jobs:
 
       - name: Check JavaScript syntax
         run: node --check script.js
+
+      - name: Check tracked source for merge-conflict markers
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          source_suffixes = {".html", ".css", ".js", ".py", ".yml", ".yaml", ".json", ".xml"}
+          markers = ("<<<<<<< ", "=======", ">>>>>>> ")
+          tracked = subprocess.run(
+              ["git", "ls-files", "-z"],
+              check=True,
+              capture_output=True,
+          ).stdout.split(b"\\0")
+          conflicts = []
+
+          for raw_path in tracked:
+              if not raw_path:
+                  continue
+              path = Path(raw_path.decode("utf-8"))
+              if path.suffix.lower() not in source_suffixes:
+                  continue
+              try:
+                  lines = path.read_text(encoding="utf-8").splitlines()
+              except (OSError, UnicodeError):
+                  continue
+              for line_number, line in enumerate(lines, start=1):
+                  if line.startswith(markers):
+                      conflicts.append(f"{path}:{line_number}: {line}")
+
+          if conflicts:
+              print("\\n".join(conflicts))
+              sys.exit("Merge-conflict markers found in tracked source files.")
+          print("No merge-conflict markers found in tracked source files.")
+          PY
