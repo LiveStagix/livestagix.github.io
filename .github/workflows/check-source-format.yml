@@ -107,11 +107,14 @@ jobs:
           done <<< "$changed_files"
 
           if [[ "$submit_all" == true ]]; then
-            mapfile -t urls < <(python3 -m scripts.site_indexnow --all)
+            urls_output="$(python3 -m scripts.site_indexnow --all)"
           else
-            mapfile -t urls < <(
-              python3 -m scripts.site_indexnow --changed-files "$changed_files"
-            )
+            urls_output="$(python3 -m scripts.site_indexnow --changed-files "$changed_files")"
+          fi
+
+          declare -a urls=()
+          if [[ -n "$urls_output" ]]; then
+            mapfile -t urls <<< "$urls_output"
           fi
 
           if ((${#urls[@]} == 0)); then
