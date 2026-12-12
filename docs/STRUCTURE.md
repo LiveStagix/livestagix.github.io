@@ -93,11 +93,11 @@ The repository currently has five workflows under `.github/workflows/`:
 | --- | --- |
 | `check-source-format.yml` | Read-only formatting check for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace and submits changed public page URLs to IndexNow only for pushes to `main`. It does not format or commit source files. Its page and include file lists are currently explicit. |
 | `auto-format-website.yml` | Manual-only formatter. It runs only when dispatched against `Development`, formats its explicit HTML/Liquid, CSS, and JavaScript allowlist, verifies the result, and commits changes only to `Development`. It cannot run its formatting job on `main`. |
-| `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, JSON/XML resources, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
-| `sync-stylesheet-cache.yml` | Runs when `styles.css` changes (or manually). It calculates a content hash and updates stylesheet version references using a hardcoded mapping of the five current published pages. |
-| `update-sitemap-lastmod.yml` | Runs for explicitly listed page/shared-source/release/sitemap changes (or manually). It uses hardcoded page-path, title, and summary mappings, derives dates from Git history, and updates `sitemap.xml` and `feed.xml`. |
+| `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, JSON/XML resources, generated discovery-resource consistency, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
+| `sync-stylesheet-cache.yml` | Runs on `main` when `styles.css` or HTML sources change (or manually). It uses shared page discovery to find and update local shared-stylesheet and style-preload references. |
+| `update-sitemap-lastmod.yml` | Runs on every push to `main` (or manually). It uses shared page discovery and dependency Git history to generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`, committing only changed outputs. |
 
-The sitemap and stylesheet-cache workflows both maintain page-specific resources and currently duplicate the page inventory. The formatting and IndexNow workflow also contain page-specific path handling. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
+The sitemap and stylesheet-cache workflows now share the page inventory through `scripts/site_pages.py`. The formatting and IndexNow workflow still contain explicit page-specific path handling. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
 ## 9. Formatting configuration
 
@@ -115,9 +115,9 @@ The website source repository and the APK release repository have separate respo
 
 ## 11. Planned shared page-discovery maintenance design
 
-**Status:** Approved design, not implemented. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the full contract and [IMPLEMENTATION.md](IMPLEMENTATION.md#8-automatic-page-discovery-investigation) for status.
+**Status:** Shared discovery and discovery-resource generation are implemented in source on `Development`; runtime verification of the latest regression fixes is pending. The technical SEO validator remains unimplemented. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design and [IMPLEMENTATION.md](IMPLEMENTATION.md#8-automatic-page-discovery-investigation) for current status.
 
-The planned maintenance layer will add one shared Python page-discovery module and reuse its page records in three separate responsibilities:
+The maintenance layer uses one shared Python page-discovery module and reuses its page records in separate responsibilities:
 
 - Sitemap/feed generation will update `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
 - Stylesheet-cache synchronization will discover local references to the shared `styles.css` without a hardcoded page list or expected reference counts.
