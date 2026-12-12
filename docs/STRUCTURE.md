@@ -113,7 +113,7 @@ GitHub Pages publishes the site from `main`. Jekyll processes the page front mat
 The website source repository and the APK release repository have separate responsibilities. Do not treat the release repository as the website source repository or assume APK binaries belong in this repository.
 
 
-## 11. Planned shared page-discovery maintenance design
+## 11. Shared page-discovery maintenance
 
 **Status:** Shared discovery and discovery-resource generation are implemented in source on `Development`; runtime verification of the latest regression fixes is pending. The technical SEO validator remains unimplemented. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design and [IMPLEMENTATION.md](IMPLEMENTATION.md#8-automatic-page-discovery-investigation) for current status.
 
