@@ -64,20 +64,23 @@ class _PageParser(HTMLParser):
         if tag.lower() == "link":
             rel = (values.get("rel") or "").lower().split()
             href = values.get("href")
-            if ("stylesheet" in rel or "preload" in rel) and href:
-                if "preload" not in rel or (values.get("as") or "").lower() == "style":
-                    self.stylesheets.append(href.strip())
+            if href and ("stylesheet" in rel or ("preload" in rel and (values.get("as") or "").lower() == "style")):
+                self.stylesheets.append(href.strip())
+            resource_relations = {
+                "stylesheet",
+                "preload",
+                "icon",
+                "shortcut",
+                "apple-touch-icon",
+                "manifest",
+                "mask-icon",
+            }
+            if not resource_relations.intersection(rel):
+                return
         for attribute in ASSET_ATTRIBUTES.get(tag.lower(), ()):
             value = values.get(attribute)
-            if not value:
-                continue
-            if tag.lower() == "link":
-                rel = (values.get("rel") or "").lower().split()
-                if "stylesheet" not in rel and "preload" not in rel:
-                    continue
-                if "preload" in rel and (values.get("as") or "").lower() != "style":
-                    continue
-            self.asset_refs.append((attribute, value.strip()))
+            if value:
+                self.asset_refs.append((attribute, value.strip()))
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "title":
