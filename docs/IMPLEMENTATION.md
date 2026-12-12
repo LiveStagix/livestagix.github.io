@@ -126,7 +126,7 @@ The existence of these files does not independently establish indexing, ranking,
 - A separate manual auto-format workflow that writes only to `Development`.
 - IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
 - Stylesheet content-hash version synchronization.
-- Sitemap, Atom, RSS, and plain-text feed maintenance from shared page discovery, with last-modified dates derived from Git history and page dependencies. A read-only consistency mode checks the generated resources without writing them.
+- Sitemap, Atom, RSS, and plain-text feed maintenance from shared page discovery, with last-modified dates derived from Git history and page dependencies. Push-triggered maintenance runs on `main`; manual dispatch supports `main` or `Development` and commits generated outputs only to the selected branch. A read-only consistency mode checks the generated resources without writing them.
 
 See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and responsibilities. Always inspect the workflow source before changing automation.
 
@@ -187,7 +187,7 @@ The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-
 
 **Adapted existing files**
 
-- `.github/workflows/update-sitemap-lastmod.yml` — uses the generator and shared discovery; runs on every push to `main` because declared dependencies may be anywhere in the repository; commits only changed generated outputs.
+- `.github/workflows/update-sitemap-lastmod.yml` — uses the generator and shared discovery; runs on every push to `main` because declared dependencies may be anywhere in the repository. Manual dispatch is allowed on `main` or `Development`; branch/event guards and the push target keep commits on the selected branch. It commits only changed generated outputs.
 - `.github/workflows/sync-stylesheet-cache.yml` — uses shared discovery to find shared `styles.css` references, including preload links; the hardcoded page inventory and expected link counts have been removed; it runs when CSS or HTML sources change.
 
 **Explicitly unchanged in this implementation**
