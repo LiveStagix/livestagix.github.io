@@ -20,6 +20,7 @@ class SitePagesTests(unittest.TestCase):
         (self.root / "assets").mkdir()
         (self.root / "styles.css").write_text("body {}\n", encoding="utf-8")
         (self.root / "script.js").write_text("/* app */\n", encoding="utf-8")
+        (self.root / "favicon.png").write_bytes(b"icon")
         (self.root / "assets/logo.svg").write_text("<svg />\n", encoding="utf-8")
         (self.root / "_includes/header.html").write_text(
             '<img src="/assets/logo.svg" alt="Logo">\n',
@@ -47,6 +48,7 @@ class SitePagesTests(unittest.TestCase):
 <head>
   <title>Example page</title>
   <meta name="description" content="An example description.">
+  <link rel="icon" href="/favicon.png">
   <link rel="preload" href="styles.css?v=old" as="style">
   <link rel="stylesheet" href="styles.css?v=old">
   <script src="script.js"></script>
@@ -86,6 +88,7 @@ class SitePagesTests(unittest.TestCase):
                 "assets/logo.svg",
                 "styles.css",
                 "script.js",
+                "favicon.png",
                 "release.json",
             },
         )
