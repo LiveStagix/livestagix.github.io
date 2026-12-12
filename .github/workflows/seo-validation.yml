@@ -70,15 +70,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           failed=0
-          for result in "$CHECKOUT" "$PYTHON_SETUP" "$DISCOVERY_TESTS" "$VALIDATOR_TESTS" "$SITE_VALIDATION"; do
+          for result in "$CHECKOUT" "$PYTHON_SETUP" "$DISCOVERY_TESTS" \
+            "$VALIDATOR_TESTS" "$SITE_VALIDATION"; do
             if [ "$result" != "success" ]; then
               failed=1
             fi
           done
 
           if [ "$failed" -ne 0 ]; then
-            echo "**Overall result: FAILED.** Review all individual check logs above." >> "$GITHUB_STEP_SUMMARY"
+            echo "**Overall result: FAILED.** Review all individual check logs above." \
+              >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
-          echo "**Overall result: PASSED.** All tests and website checks passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "**Overall result: PASSED.** All tests and website checks passed." \
+            >> "$GITHUB_STEP_SUMMARY"
