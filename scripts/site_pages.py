@@ -174,13 +174,22 @@ def _validate_repo_path(value: str, context: str) -> str:
     return normalized
 
 
-def _encode_url_path(value: str) -> str:
+def _encode_url_path(value: str, preserve_escapes: bool = False) -> str:
+    """Percent-encode URL path segments, optionally preserving valid escapes."""
+    safe = "!def _encode_url_path(value: str) -> str:
     """Percent-encode URL path segments without double-encoding valid escapes."""
     safe = "!$&'()*+,;=:@-._~"
     encoded_segments = []
     for segment in value.split("/"):
         encoded = quote(segment, safe=safe)
         encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\1", encoded))
+    return "/".join(encoded_segments)'()*+,;=:@-._~"
+    encoded_segments = []
+    for segment in value.split("/"):
+        encoded = quote(segment, safe=safe)
+        if preserve_escapes:
+            encoded = re.sub(r"%25([0-9A-Fa-f]{2})", r"%\1", encoded)
+        encoded_segments.append(encoded)
     return "/".join(encoded_segments)
 
 
@@ -214,7 +223,7 @@ def _permalink_url(path: str, front: dict[str, object]) -> str:
         value = value[: -len("index.html")]
     if not value.endswith("/") and not PurePosixPath(value).suffix:
         value += "/"
-    return _encode_url_path(value)
+    return _encode_url_path(value, preserve_escapes=True)
 
 
 def _eligible_html(root: Path) -> list[str]:
