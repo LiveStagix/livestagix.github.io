@@ -76,3 +76,39 @@ When a material new decision is approved, add an entry containing:
 - Any trade-offs, constraints, or follow-up work.
 
 If a decision is replaced, mark the old entry as superseded and link to the replacement. Do not silently rewrite history.
+
+## 9. SEO tooling: separate technical validation from audience research
+
+**Decision date:** 2026-12-12
+
+**Decision:** Develop the SEO initiative as two complementary capabilities with different execution models:
+
+1. A technical SEO validator that runs automatically on pushes to `main` and pull requests targeting `main`.
+2. An audience-focused SEO research capability that runs only when manually requested. It must not run on a schedule.
+
+**Problem addressed:** Technical correctness alone does not help the website consistently reach the people whose needs match LiveStagix. The project needs both reliable technical checks and evidence-based audience/search opportunity recommendations.
+
+### Technical validator constraints
+
+- Keep validation read-only: it must not modify website files, submit URLs, or change repository state.
+- Prefer Python's standard library; do not add third-party dependencies without a demonstrated need and approval.
+- Do not make network requests from the validator.
+- Separate blocking errors from non-blocking warnings. Errors fail the validation workflow; warnings are reported but do not fail it.
+- Missing Open Graph or Twitter/X sharing metadata is a warning, not a blocking error.
+- Keep this validator separate from existing formatting, auto-formatting, sitemap/last-modified, stylesheet-cache, and IndexNow maintenance behavior. Do not duplicate or alter those workflows as part of the validator.
+
+### Audience research constraints
+
+- Run only through an explicit manual request; do not schedule recurring research.
+- Investigate relevant audiences, their needs, search intent, query/keyword opportunities, competitor positioning, and website content gaps.
+- Use Google Search Console and Bing Webmaster Tools performance data when access and relevant data are available. Also consider public search research across multiple accessible search engines and competitor websites/listings.
+- Keep source-specific metrics separate. Do not present data from one search engine as universal search demand.
+- Clearly distinguish verified performance data from estimates, search-result observations, and hypotheses. Identify the source and limitations of evidence behind recommendations.
+- Map opportunities to relevant existing pages or explain why a genuinely useful new page may be warranted.
+- Prioritize recommendations by relevance to LiveStagix's actual product and audience, not search volume alone.
+- Preserve the product distinction: LiveStagix prepares and optimizes existing or built-in wallpaper content for the Android live-wallpaper experience; it is not a wallpaper maker or generator.
+- Research may compare with previous findings when useful, but a large historical database or mandatory retention system is not required by this decision.
+- Do not impose an arbitrary execution-time limit. A research run may take the time needed to complete its requested scope; report genuine access failures or incomplete research transparently.
+- Research produces recommendations only. Do not change website content, metadata, or structure without the user's explicit approval.
+
+**Implementation status:** These are approved project decisions, not claims that either capability has been implemented. Detailed implementation and verification work belongs in `docs/IMPLEMENTATION.md`.
