@@ -300,6 +300,6 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 **Implementation details still to be established:** The manual execution mechanism, available account/data access for Search Console and Bing Webmaster Tools, and any lightweight way to retain or compare reports. These must be investigated before choosing integrations or adding dependencies. No scheduled workflow is approved.
 
-## 9. Planned work status
+## 10. Planned work status
 
-The SEO tooling described in section 8 is approved as a project direction, but implementation has not started. Keep it clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
+The SEO tooling described in section 9 is approved as a project direction, but implementation has not started. Keep it clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
