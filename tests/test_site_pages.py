@@ -150,6 +150,30 @@ class SitePagesTests(unittest.TestCase):
         with self.assertRaisesRegex(SiteDiscoveryError, "escapes the repository"):
             analyze_page(self.root, "index.html")
 
+    def test_nested_include_paths_are_supported(self) -> None:
+        nested = self.root / "_includes/nested"
+        nested.mkdir()
+        (nested / "card.html").write_text(
+            '<img src="/assets/logo.svg" alt="Logo">', encoding="utf-8"
+        )
+        self.write_page(
+            "index.html",
+            "layout: null",
+            "<title>Example</title>{% include nested/card.html %}",
+        )
+        page = analyze_page(self.root, "index.html")
+        self.assertIn("_includes/nested/card.html", page.dependencies)
+        self.assertIn("assets/logo.svg", page.dependencies)
+
+    def test_include_path_traversal_is_rejected(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            "<title>Example</title>{% include ../outside.html %}",
+        )
+        with self.assertRaisesRegex(SiteDiscoveryError, "Unsupported Liquid include path"):
+            analyze_page(self.root, "index.html")
+
     def test_missing_include_is_rejected(self) -> None:
         self.write_page(
             "index.html",
