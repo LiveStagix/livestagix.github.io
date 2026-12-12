@@ -18,45 +18,77 @@ jobs:
 
     steps:
       - name: Check out selected branch
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Set up Python
+        id: python_setup
         uses: actions/setup-python@v5
+        continue-on-error: true
         with:
           python-version: "3.12"
 
       - name: Check Python syntax
+        id: python_compile
+        if: steps.python_setup.outcome == 'success'
+        continue-on-error: true
         run: python -m compileall -q scripts tests
 
       - name: Run unit and Git integration tests
+        id: python_tests
+        if: steps.python_setup.outcome == 'success'
+        continue-on-error: true
         run: python -m unittest discover -s tests -v
 
-      - name: Validate JSON and XML resources
+      - name: Validate all JSON and XML resources
+        id: data_validation
+        if: steps.python_setup.outcome == 'success'
+        continue-on-error: true
         run: |
           python - <<'PY'
           import json
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          for path in (Path("release.json"),):
-              with path.open(encoding="utf-8") as source:
-                  json.load(source)
-              print(f"Valid JSON: {path}")
+          checks = (
+              (Path("release.json"), json.load),
+              (Path("sitemap.xml"), ET.parse),
+              (Path("feed.xml"), ET.parse),
+              (Path("rss.xml"), ET.parse),
+          )
+          errors = []
 
-          for path in (Path("sitemap.xml"), Path("feed.xml"), Path("rss.xml")):
-              ET.parse(path)
-              print(f"Valid XML: {path}")
+          for path, validator in checks:
+              try:
+                  with path.open(encoding="utf-8") as source:
+                      validator(source)
+                  print(f"PASS: {path}")
+              except (OSError, UnicodeError, ValueError, ET.ParseError) as error:
+                  message = f"FAIL: {path}: {error}"
+                  errors.append(message)
+                  print(message)
+
+          if errors:
+              raise SystemExit(f"{len(errors)} JSON/XML resource(s) failed validation.")
           PY
 
       - name: Set up Node.js
+        id: node_setup
         uses: actions/setup-node@v4
+        continue-on-error: true
         with:
           node-version: "22"
 
       - name: Install pinned Prettier and Liquid plugin
+        id: prettier_install
+        if: steps.node_setup.outcome == 'success'
+        continue-on-error: true
         run: npm install --no-save --package-lock=false --ignore-scripts prettier@3.6.2 @shopify/prettier-plugin-liquid@1.11.3
 
-      - name: Check HTML and Liquid syntax and formatting
+      - name: Check HTML and Liquid formatting
+        id: html_format
+        if: steps.prettier_install.outcome == 'success'
+        continue-on-error: true
         run: |
           ./node_modules/.bin/prettier --check \
             --config .prettierrc.json \
@@ -73,6 +105,9 @@ jobs:
             _includes/clarity.html
 
       - name: Check CSS and JavaScript formatting
+        id: code_format
+        if: steps.prettier_install.outcome == 'success'
+        continue-on-error: true
         run: |
           ./node_modules/.bin/prettier --check \
             --config .prettierrc.json \
@@ -81,9 +116,15 @@ jobs:
             script.js
 
       - name: Check JavaScript syntax
+        id: javascript_syntax
+        if: steps.node_setup.outcome == 'success'
+        continue-on-error: true
         run: node --check script.js
 
       - name: Check tracked source for merge-conflict markers
+        id: conflict_scan
+        if: steps.checkout.outcome == 'success' && steps.python_setup.outcome == 'success'
+        continue-on-error: true
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -118,3 +159,52 @@ jobs:
               sys.exit("Merge-conflict markers found in tracked source files.")
           print("No merge-conflict markers found in tracked source files.")
           PY
+
+      - name: Summarize verification results
+        id: summary
+        if: always()
+        env:
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          PYTHON_SETUP: ${{ steps.python_setup.outcome }}
+          PYTHON_COMPILE: ${{ steps.python_compile.outcome }}
+          PYTHON_TESTS: ${{ steps.python_tests.outcome }}
+          DATA_VALIDATION: ${{ steps.data_validation.outcome }}
+          NODE_SETUP: ${{ steps.node_setup.outcome }}
+          PRETTIER_INSTALL: ${{ steps.prettier_install.outcome }}
+          HTML_FORMAT: ${{ steps.html_format.outcome }}
+          CODE_FORMAT: ${{ steps.code_format.outcome }}
+          JAVASCRIPT_SYNTAX: ${{ steps.javascript_syntax.outcome }}
+          CONFLICT_SCAN: ${{ steps.conflict_scan.outcome }}
+        run: |
+          {
+            echo "## Repository verification"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Checkout | $CHECKOUT |"
+            echo "| Python setup | $PYTHON_SETUP |"
+            echo "| Python syntax | $PYTHON_COMPILE |"
+            echo "| Unit and Git integration tests | $PYTHON_TESTS |"
+            echo "| JSON/XML validation | $DATA_VALIDATION |"
+            echo "| Node.js setup | $NODE_SETUP |"
+            echo "| Prettier installation | $PRETTIER_INSTALL |"
+            echo "| HTML/Liquid formatting | $HTML_FORMAT |"
+            echo "| CSS/JavaScript formatting | $CODE_FORMAT |"
+            echo "| JavaScript syntax | $JAVASCRIPT_SYNTAX |"
+            echo "| Conflict-marker scan | $CONFLICT_SCAN |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          failed=0
+          for result in "$CHECKOUT" "$PYTHON_SETUP" "$PYTHON_COMPILE" "$PYTHON_TESTS" "$DATA_VALIDATION" "$NODE_SETUP" "$PRETTIER_INSTALL" "$HTML_FORMAT" "$CODE_FORMAT" "$JAVASCRIPT_SYNTAX" "$CONFLICT_SCAN"; do
+            if [ "$result" = "failure" ]; then
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            echo "**Overall result: FAILED.** See the individual step logs above for diagnostics." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "**Overall result: PASSED.** All applicable checks completed successfully." >> "$GITHUB_STEP_SUMMARY"
