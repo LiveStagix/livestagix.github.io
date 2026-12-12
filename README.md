@@ -4,14 +4,20 @@ The public-facing product website for **LiveStagix**, the Android live wallpaper
 
 This repository contains a lightweight static website built with HTML, CSS, vanilla JavaScript, and Jekyll/Liquid includes. GitHub Pages publishes the site from the `main` branch.
 
+## Start here (AI agents)
+
+Use this README as the repository entry point. Before inspecting or changing files, read [AGENTS.md](AGENTS.md) for the required working rules and task-based documentation guidance.
+
+Agents should not read every document by default. Follow the routing in `AGENTS.md` and open only the references relevant to the task.
+
 ## Documentation
 
-Start here, then use the document that matches the work:
-
+- [Agent instructions](AGENTS.md) — mandatory rules for AI coding agents and automated tools, including which documentation to consult for different tasks.
 - [Website structure](docs/STRUCTURE.md) — pages, shared includes, styles, scripts, assets, discovery resources, workflows, and publishing.
 - [Implementation status](docs/IMPLEMENTATION.md) — functionality currently present in the website source, external integrations, automation, and known documentation-maintenance observations.
 - [Website decisions](docs/DECISIONS.md) — established conventions, constraints, and rationale where it is supported by repository evidence.
-- [Agent instructions](AGENTS.md) — rules for AI coding agents and automated tools. This file is agent guidance, not website documentation.
+
+The three `docs/` references are task-specific. Their presence in this index does not mean agents must read all of them for every task.
 
 ## Public website
 
