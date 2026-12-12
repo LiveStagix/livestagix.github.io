@@ -121,9 +121,10 @@ The existence of these files does not independently establish indexing, ranking,
 
 **Implemented workflows**
 
-- Source formatting and whitespace validation.
-- Formatting diagnostics and a companion safe auto-format workflow.
-- IndexNow notifications from the source-format workflow for relevant public page changes.
+- Read-only source-formatting and whitespace validation.
+- A separate manual auto-format workflow that writes only to `Development`.
+- Manual, read-only repository verification.
+- IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
 - Stylesheet content-hash version synchronization.
 - Sitemap and Atom feed maintenance with last-modified dates derived from Git history. The current page paths, titles, and summaries are hardcoded; automatic discovery is planned but not implemented.
 
