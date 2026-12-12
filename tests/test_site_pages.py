@@ -161,6 +161,14 @@ class SitePagesTests(unittest.TestCase):
             "https://livestagix.github.io/guides/space%20name/%C3%BCber.html",
         )
 
+    def test_literal_percent_in_source_path_is_encoded(self) -> None:
+        self.standard_page("guides/100%20-real.html")
+        page = analyze_page(self.root, "guides/100%20-real.html")
+        self.assertEqual(
+            page.url,
+            "https://livestagix.github.io/guides/100%2520-real.html",
+        )
+
     def test_custom_permalink_encodes_spaces_without_double_encoding_escapes(self) -> None:
         self.standard_page(
             extra='permalink: "/guides/a space/%E2%9C%93"\n'
