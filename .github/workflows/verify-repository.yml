@@ -14,7 +14,7 @@ jobs:
   verify:
     name: Read-only repository verification
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Check out selected branch
@@ -47,6 +47,12 @@ jobs:
         if: steps.python_setup.outcome == 'success'
         continue-on-error: true
         run: python -m scripts.update_site_discovery --check
+
+      - name: Validate technical SEO
+        id: seo_validation
+        if: steps.python_setup.outcome == 'success'
+        continue-on-error: true
+        run: python -m scripts.seo_validator
 
       - name: Validate all JSON and XML resources
         id: data_validation
@@ -177,6 +183,7 @@ jobs:
           PYTHON_COMPILE: ${{ steps.python_compile.outcome }}
           PYTHON_TESTS: ${{ steps.python_tests.outcome }}
           DISCOVERY_CONSISTENCY: ${{ steps.discovery_consistency.outcome }}
+          SEO_VALIDATION: ${{ steps.seo_validation.outcome }}
           DATA_VALIDATION: ${{ steps.data_validation.outcome }}
           NODE_SETUP: ${{ steps.node_setup.outcome }}
           PRETTIER_INSTALL: ${{ steps.prettier_install.outcome }}
@@ -195,6 +202,7 @@ jobs:
             echo "| Python syntax | $PYTHON_COMPILE |"
             echo "| Unit and Git integration tests | $PYTHON_TESTS |"
             echo "| Generated discovery resources | $DISCOVERY_CONSISTENCY |"
+            echo "| Technical SEO validation | $SEO_VALIDATION |"
             echo "| JSON/XML validation | $DATA_VALIDATION |"
             echo "| Node.js setup | $NODE_SETUP |"
             echo "| Prettier installation | $PRETTIER_INSTALL |"
@@ -206,7 +214,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           failed=0
-          for result in "$CHECKOUT" "$PYTHON_SETUP" "$PYTHON_COMPILE" "$PYTHON_TESTS" "$DISCOVERY_CONSISTENCY" "$DATA_VALIDATION" "$NODE_SETUP" "$PRETTIER_INSTALL" "$HTML_FORMAT" "$CODE_FORMAT" "$JAVASCRIPT_SYNTAX" "$CONFLICT_SCAN"; do
+          for result in "$CHECKOUT" "$PYTHON_SETUP" "$PYTHON_COMPILE" "$PYTHON_TESTS" "$DISCOVERY_CONSISTENCY" "$SEO_VALIDATION" "$DATA_VALIDATION" "$NODE_SETUP" "$PRETTIER_INSTALL" "$HTML_FORMAT" "$CODE_FORMAT" "$JAVASCRIPT_SYNTAX" "$CONFLICT_SCAN"; do
             if [ "$result" = "failure" ]; then
               failed=1
             fi
