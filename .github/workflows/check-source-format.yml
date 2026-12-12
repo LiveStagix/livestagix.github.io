@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: livestagix-website-format-check-${{ github.ref }}
@@ -36,10 +36,10 @@ jobs:
       - name: Install pinned Prettier
         run: npm install --no-save --package-lock=false --ignore-scripts prettier@3.6.2 @shopify/prettier-plugin-liquid@1.11.3
 
-      - name: Format approved HTML and Liquid files
-        id: format_html_liquid
+      - name: Check approved HTML and Liquid formatting
+        id: check_html_liquid
         run: |
-          ./node_modules/.bin/prettier --write \
+          ./node_modules/.bin/prettier --check \
             --config .prettierrc.json \
             --ignore-path .prettierignore \
             --plugin @shopify/prettier-plugin-liquid \
@@ -81,137 +81,8 @@ jobs:
         id: check_whitespace
         run: git diff --check
 
-      - name: Generate formatting diagnostics
-        id: generate_format_diagnostics
-        if: >-
-          failure() &&
-          (
-            steps.format_html_liquid.outcome == 'failure' ||
-            steps.verify_formatting.outcome == 'failure' ||
-            steps.check_whitespace.outcome == 'failure'
-          )
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-
-          DIAG_WORK="$RUNNER_TEMP/website-format-diagnostics-work"
-          DIAG_OUT="$RUNNER_TEMP/website-format-diagnostics"
-          PRETTIER="$GITHUB_WORKSPACE/node_modules/.bin/prettier"
-
-          rm -rf "$DIAG_WORK" "$DIAG_OUT"
-          mkdir -p "$DIAG_WORK" "$DIAG_OUT"
-          : > "$DIAG_OUT/changed-files.txt"
-          printf '%s\n' "$GITHUB_SHA" > "$DIAG_OUT/source-sha.txt"
-
-          # Format a disposable copy of this exact commit. Never edit the checkout here.
-          git archive "$GITHUB_SHA" | tar -x -C "$DIAG_WORK"
-          ln -s "$GITHUB_WORKSPACE/node_modules" "$DIAG_WORK/node_modules"
-
-          HTML_FILES=(
-            index.html
-            user-guide/index.html
-            about/index.html
-            privacy-policy/index.html
-            security/index.html
-            _includes/header.html
-            _includes/footer.html
-            _includes/clarity.html
-          )
-          ASSET_FILES=(styles.css script.js)
-
-          HTML_STATUS=0
-          ASSET_STATUS=0
-
-          (
-            cd "$DIAG_WORK"
-            "$PRETTIER" --write \
-              --config .prettierrc.json \
-              --ignore-path .prettierignore \
-              --plugin @shopify/prettier-plugin-liquid \
-              --parser liquid-html \
-              "${HTML_FILES[@]}"
-          ) > "$DIAG_OUT/html-liquid.log" 2>&1 || HTML_STATUS=$?
-
-          (
-            cd "$DIAG_WORK"
-            "$PRETTIER" --write \
-              --config .prettierrc.json \
-              --ignore-path .prettierignore \
-              "${ASSET_FILES[@]}"
-          ) > "$DIAG_OUT/css-javascript.log" 2>&1 || ASSET_STATUS=$?
-
-          ALL_FILES=("${HTML_FILES[@]}" "${ASSET_FILES[@]}")
-          for file in "${ALL_FILES[@]}"; do
-            if [[ -f "$DIAG_WORK/$file" ]] &&
-              ! git show "$GITHUB_SHA:$file" | cmp --silent - "$DIAG_WORK/$file"; then
-              printf '%s\n' "$file" >> "$DIAG_OUT/changed-files.txt"
-            fi
-          done
-
-          {
-            echo "Source-format diagnostic for commit: $GITHUB_SHA"
-            echo "HTML/Liquid formatter exit code: $HTML_STATUS"
-            echo "CSS/JavaScript formatter exit code: $ASSET_STATUS"
-            echo
-            echo "The formatter ran only on a disposable copy."
-            echo "The repository checkout was not changed by this diagnostic."
-            echo
-            echo "Files with formatter output differences:"
-            if [[ -s "$DIAG_OUT/changed-files.txt" ]]; then
-              cat "$DIAG_OUT/changed-files.txt"
-            else
-              echo "None"
-            fi
-          } > "$DIAG_OUT/report.txt"
-
-          cat "$DIAG_OUT/report.txt"
-
-      - name: Upload formatting diagnostics
-        if: always() && steps.generate_format_diagnostics.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
-        with:
-          name: website-format-diagnostics-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/website-format-diagnostics/
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Commit formatting changes
-        if: github.event_name != 'pull_request'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html user-guide/index.html about/index.html privacy-policy/index.html security/index.html _includes/header.html _includes/footer.html _includes/clarity.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Format website HTML and Liquid source"
-
-            # A separate workflow may update main while formatting is running.
-            # Rebase this formatting-only commit onto the latest main; never force-push.
-            for attempt in 1 2 3; do
-              if git push origin HEAD:main; then
-                echo "Formatting commit pushed successfully."
-                break
-              fi
-
-              if [[ "$attempt" -eq 3 ]]; then
-                echo "::error::Could not push formatting changes after three attempts. No force push was used."
-                exit 1
-              fi
-
-              echo "::notice::main advanced during the push. Fetching and safely rebasing (attempt $attempt/3)."
-              git fetch origin main
-              if ! git rebase origin/main; then
-                git rebase --abort || true
-                echo "::error::Formatting changes conflict with newer main content. No existing changes were overwritten."
-                exit 1
-              fi
-            done
-          else
-            echo "No formatting changes needed."
-          fi
-
       - name: Notify participating search engines through IndexNow
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           INDEXNOW_KEY: "919e7cac8a65bc93669d5a83faa8b2dc"
           INDEXNOW_KEY_URL: "https://livestagix.github.io/919e7cac8a65bc93669d5a83faa8b2dc.txt"

@@ -87,12 +87,13 @@ These resources are not interchangeable. Before changing or removing one, inspec
 
 ## 8. Automation
 
-The repository currently has four workflows under `.github/workflows/`:
+The repository currently has five workflows under `.github/workflows/`:
 
 | Workflow | Observed responsibility |
 | --- | --- |
-| `check-source-format.yml` | Runs the pinned Prettier checks for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace; produces formatting diagnostics; on non-pull-request runs it can commit formatting changes and submit changed public page URLs to IndexNow. Its page and include file lists are currently explicit. |
-| `auto-format-website.yml` | Runs after a failed source-format workflow on `main`. It uses the diagnostic artifact to identify files needing formatting, checks that those files have not changed since the failed run, formats only eligible files, commits safe formatting changes, and dispatches a fresh formatting check. Its allowed page/include paths are explicitly enumerated. |
+| `check-source-format.yml` | Read-only formatting check for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace and submits changed public page URLs to IndexNow only for pushes to `main`. It does not format or commit source files. Its page and include file lists are currently explicit. |
+| `auto-format-website.yml` | Manual-only formatter. It runs only when dispatched against `Development`, formats its explicit HTML/Liquid, CSS, and JavaScript allowlist, verifies the result, and commits changes only to `Development`. It cannot run its formatting job on `main`. |
+| `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, JSON/XML resources, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
 | `sync-stylesheet-cache.yml` | Runs when `styles.css` changes (or manually). It calculates a content hash and updates stylesheet version references using a hardcoded mapping of the five current published pages. |
 | `update-sitemap-lastmod.yml` | Runs for explicitly listed page/shared-source/release/sitemap changes (or manually). It uses hardcoded page-path, title, and summary mappings, derives dates from Git history, and updates `sitemap.xml` and `feed.xml`. |
 
