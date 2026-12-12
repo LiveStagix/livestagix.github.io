@@ -40,6 +40,12 @@ jobs:
         continue-on-error: true
         run: python -m unittest discover -s tests -v
 
+      - name: Check generated discovery resources
+        id: discovery_consistency
+        if: steps.python_setup.outcome == 'success'
+        continue-on-error: true
+        run: python -m scripts.update_site_discovery --check
+
       - name: Validate all JSON and XML resources
         id: data_validation
         if: steps.python_setup.outcome == 'success'
@@ -168,6 +174,7 @@ jobs:
           PYTHON_SETUP: ${{ steps.python_setup.outcome }}
           PYTHON_COMPILE: ${{ steps.python_compile.outcome }}
           PYTHON_TESTS: ${{ steps.python_tests.outcome }}
+          DISCOVERY_CONSISTENCY: ${{ steps.discovery_consistency.outcome }}
           DATA_VALIDATION: ${{ steps.data_validation.outcome }}
           NODE_SETUP: ${{ steps.node_setup.outcome }}
           PRETTIER_INSTALL: ${{ steps.prettier_install.outcome }}
@@ -185,6 +192,7 @@ jobs:
             echo "| Python setup | $PYTHON_SETUP |"
             echo "| Python syntax | $PYTHON_COMPILE |"
             echo "| Unit and Git integration tests | $PYTHON_TESTS |"
+            echo "| Generated discovery resources | $DISCOVERY_CONSISTENCY |"
             echo "| JSON/XML validation | $DATA_VALIDATION |"
             echo "| Node.js setup | $NODE_SETUP |"
             echo "| Prettier installation | $PRETTIER_INSTALL |"
@@ -196,7 +204,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           failed=0
-          for result in "$CHECKOUT" "$PYTHON_SETUP" "$PYTHON_COMPILE" "$PYTHON_TESTS" "$DATA_VALIDATION" "$NODE_SETUP" "$PRETTIER_INSTALL" "$HTML_FORMAT" "$CODE_FORMAT" "$JAVASCRIPT_SYNTAX" "$CONFLICT_SCAN"; do
+          for result in "$CHECKOUT" "$PYTHON_SETUP" "$PYTHON_COMPILE" "$PYTHON_TESTS" "$DISCOVERY_CONSISTENCY" "$DATA_VALIDATION" "$NODE_SETUP" "$PRETTIER_INSTALL" "$HTML_FORMAT" "$CODE_FORMAT" "$JAVASCRIPT_SYNTAX" "$CONFLICT_SCAN"; do
             if [ "$result" = "failure" ]; then
               failed=1
             fi
