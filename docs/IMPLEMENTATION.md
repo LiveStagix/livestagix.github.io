@@ -124,7 +124,7 @@ The existence of these files does not independently establish indexing, ranking,
 - Read-only source-formatting and whitespace validation.
 - Manual, read-only repository verification, including Python syntax/tests, generated-resource consistency, and technical SEO validation.
 - A separate manual auto-format workflow that writes only to `Development`.
-- IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
+- Dependency-aware IndexNow notifications from the source-format workflow for affected public pages on pushes to `main`.
 - Stylesheet content-hash version synchronization.
 - Sitemap, Atom, RSS, and plain-text feed maintenance from shared page discovery, with last-modified dates derived from Git history and page dependencies. Push-triggered maintenance runs on `main`; manual dispatch supports `main` or `Development` and commits generated outputs only to the selected branch. A read-only consistency mode checks the generated resources without writing them.
 
@@ -134,8 +134,8 @@ See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and re
 
 The following are maintenance observations from the repository review, not claims about user-facing runtime failures:
 
-- Sitemap/feed maintenance and stylesheet-cache synchronization now use shared page discovery rather than separate page inventories. The formatting and IndexNow workflow still use explicit page-specific paths; review those separately before changing their scope.
-- The source-format and auto-format workflows also enumerate page paths, and the IndexNow step maps page paths to public URLs. These are adjacent workflow concerns, not part of the read-only SEO validator; assess them separately rather than silently expanding the validator change.
+- Sitemap/feed maintenance, stylesheet-cache synchronization, and IndexNow URL selection now use shared page discovery and page dependency records rather than separate page inventories. The formatting workflows retain explicit file allowlists as safe-write boundaries.
+- The source-format and auto-format workflows retain explicit file allowlists. IndexNow URL selection is implemented separately in `scripts/site_indexnow.py` and does not expand the formatter's write scope.
 - The `pages-map.xml` file duplicates the current sitemap URL set with older dates. It is not referenced by `robots.txt`, and repository search found no in-repository consumer. Preserve it until its intended external consumer or compatibility role is understood.
 - `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
 
@@ -332,3 +332,25 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 ## 10. Planned work status
 
 Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented in source on `Development`; runtime verification remains pending. Manual audience-focused SEO research remains planned and manual-only. Do not mark the validator fully verified until its unit tests and workflow checks have actually run.
+
+
+## 10. Dependency-aware IndexNow notifications
+
+**Status:** Implemented in source on `Development`; source-level readback completed. Runtime unit tests and the GitHub Actions workflow have not yet been run for this change.
+
+**Files**
+- `scripts/site_indexnow.py` — maps changed repository paths to affected discovered page URLs using each page's validated dependency set.
+- `tests/test_site_indexnow.py` — standard-library tests for page-specific, shared, explicit, unrelated, and invalid changes.
+- `.github/workflows/check-source-format.yml` — invokes the selector only for pushes to `main`; preserves the existing IndexNow key verification and HTTP submission flow.
+
+**Behavior**
+- Page-source changes select their own discovered URL.
+- Changes to shared local assets select only pages whose dependency sets include those assets.
+- Explicit front-matter dependencies, including the homepage's `release.json`, are handled without page-specific mappings.
+- New pages participate automatically through shared discovery.
+- Deleted pages have no current URL to submit. Renamed pages are represented by the new path in the Git diff and select the newly discovered page URL.
+- Existing global triggers for layout/configuration and notification infrastructure retain all-pages selection.
+- A strict discovery failure stops URL selection and fails the workflow instead of being swallowed by process substitution.
+- Notifications remain limited to pushes on `main`; the workflow's formatter allowlists and repository write permissions are unchanged.
+
+**Verification boundary:** Source readback confirms the module, tests, workflow integration, and documentation are present on `Development`. A Python test run and the source-format workflow are still required to establish runtime correctness.
