@@ -1,0 +1,40 @@
+name: Technical SEO validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Read-only technical SEO checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test shared page discovery
+        run: python -m unittest discover -s tests -p 'test_site_pages.py' -v
+
+      - name: Test technical SEO validator
+        run: python -m unittest discover -s tests -p 'test_seo_validator.py' -v
+
+      - name: Validate website SEO
+        run: python -m scripts.seo_validator
