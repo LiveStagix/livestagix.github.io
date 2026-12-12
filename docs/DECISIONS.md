@@ -117,14 +117,14 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Do not impose an arbitrary execution-time limit. A research run may take the time needed to complete its requested scope; report genuine access failures or incomplete research transparently.
 - Research produces recommendations only. Do not change website content, metadata, or structure without the user's explicit approval.
 
-**Implementation status:** The technical validator and its automatic read-only workflow are implemented in source on `Development`; runtime verification remains pending. Manual audience-focused research remains planned and manual-only. Detailed status and verification results belong in `docs/IMPLEMENTATION.md`.
+**Implementation status:** The technical validator and its automatic read-only workflow are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Eight social-metadata warnings remain non-blocking. Manual audience-focused research remains planned and manual-only. Detailed status and verification results belong in `docs/IMPLEMENTATION.md`.
 
 
 ## 10. Automatic published-page discovery
 
 **Decision date:** 2026-12-12
 
-**Status:** Approved after repository investigation. The shared discovery implementation is now present on `Development`; the latest URL-encoding and metadata-conflict regression fixes have been added, with runtime verification pending.
+**Status:** Approved after repository investigation. The shared discovery implementation is implemented on `Development`; URL-encoding and metadata-conflict regression fixes are included and passed repository verification in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125).
 
 **Problem addressed:** The sitemap-maintenance and stylesheet-cache workflows each maintain their own hardcoded list of the five current pages. Those lists can become stale when a page is added, renamed, or removed. The SEO validator must also discover pages independently of the sitemap so missing sitemap entries cannot hide pages.
 
@@ -180,7 +180,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 **Decision date:** 2026-12-12
 
-**Status:** Approved implementation design. The shared discovery module, generator, tests, existing sitemap/stylesheet workflow adaptations, and read-only technical SEO validator are implemented in source on `Development`. Runtime verification of the latest changes is not yet complete.
+**Status:** Approved implementation design. The shared discovery module, generator, tests, existing sitemap/stylesheet workflow adaptations, and read-only technical SEO validator are implemented on `Development` and passed repository verification in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125), including 67 passing tests.
 
 **Problem addressed:** Section 10 establishes which files are published pages. This section defines how the shared discovery module, last-modified dependency tracking, and the two maintenance workflows will implement those rules without reintroducing page-specific inventories.
 
