@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 from scripts.site_pages import Page
@@ -13,6 +14,7 @@ from scripts.update_site_discovery import (
     ATOM_NAMESPACE,
     SITEMAP_NAMESPACE,
     build_outputs,
+    check_outputs,
     latest_dependency_update,
     write_outputs,
 )
@@ -128,6 +130,55 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
         outputs = {"sitemap.txt": "https://livestagix.github.io/\n"}
         self.assertEqual(write_outputs(self.root, outputs), ["sitemap.txt"])
         self.assertEqual(write_outputs(self.root, outputs), [])
+
+    def test_check_outputs_detects_stale_resources_without_writing(self) -> None:
+        pages = self.sample_pages()
+        updates = {
+            "index.html": datetime(2026, 12, 1, 12, 30, tzinfo=timezone.utc),
+            "guide/index.html": datetime(2026, 12, 2, 8, 15, tzinfo=timezone.utc),
+        }
+        outputs = build_outputs(pages, updates)
+        write_outputs(self.root, outputs)
+
+        with (
+            patch("scripts.update_site_discovery.discover_pages", return_value=pages),
+            patch(
+                "scripts.update_site_discovery.latest_dependency_update",
+                side_effect=lambda _root, dependencies, _ref: updates[dependencies[0]],
+            ),
+        ):
+            self.assertEqual(check_outputs(self.root), [])
+            (self.root / "feed.xml").write_text("stale feed", encoding="utf-8")
+            before = {
+                path: (self.root / path).read_text(encoding="utf-8")
+                for path in outputs
+            }
+            self.assertEqual(check_outputs(self.root), ["feed.xml"])
+            after = {
+                path: (self.root / path).read_text(encoding="utf-8")
+                for path in outputs
+            }
+
+        self.assertEqual(after, before)
+
+    def test_check_outputs_reports_missing_resources(self) -> None:
+        pages = self.sample_pages()
+        updates = {
+            "index.html": datetime(2026, 12, 1, 12, 30, tzinfo=timezone.utc),
+            "guide/index.html": datetime(2026, 12, 2, 8, 15, tzinfo=timezone.utc),
+        }
+        outputs = build_outputs(pages, updates)
+        write_outputs(self.root, outputs)
+        (self.root / "sitemap.txt").unlink()
+
+        with (
+            patch("scripts.update_site_discovery.discover_pages", return_value=pages),
+            patch(
+                "scripts.update_site_discovery.latest_dependency_update",
+                side_effect=lambda _root, dependencies, _ref: updates[dependencies[0]],
+            ),
+        ):
+            self.assertEqual(check_outputs(self.root), ["sitemap.txt"])
 
     def test_latest_git_timestamp_tracks_any_dependency(self) -> None:
         (self.root / "index.html").write_text("<title>Home</title>", encoding="utf-8")
