@@ -1,0 +1,84 @@
+name: Verify repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-repository-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Read-only repository verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Python syntax
+        run: python -m compileall -q scripts tests
+
+      - name: Run unit and Git integration tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate JSON and XML resources
+        run: |
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          for path in (Path("release.json"),):
+              with path.open(encoding="utf-8") as source:
+                  json.load(source)
+              print(f"Valid JSON: {path}")
+
+          for path in (Path("sitemap.xml"), Path("feed.xml"), Path("rss.xml")):
+              ET.parse(path)
+              print(f"Valid XML: {path}")
+          PY
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Prettier and Liquid plugin
+        run: npm install --no-save --package-lock=false --ignore-scripts prettier@3.6.2 @shopify/prettier-plugin-liquid@1.11.3
+
+      - name: Check HTML and Liquid syntax and formatting
+        run: |
+          ./node_modules/.bin/prettier --check \
+            --config .prettierrc.json \
+            --ignore-path .prettierignore \
+            --plugin @shopify/prettier-plugin-liquid \
+            --parser liquid-html \
+            index.html \
+            user-guide/index.html \
+            about/index.html \
+            privacy-policy/index.html \
+            security/index.html \
+            _includes/header.html \
+            _includes/footer.html \
+            _includes/clarity.html
+
+      - name: Check CSS and JavaScript formatting
+        run: |
+          ./node_modules/.bin/prettier --check \
+            --config .prettierrc.json \
+            --ignore-path .prettierignore \
+            styles.css \
+            script.js
+
+      - name: Check JavaScript syntax
+        run: node --check script.js
