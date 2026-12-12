@@ -136,8 +136,7 @@ The following are maintenance observations from the repository review, not claim
 
 - Sitemap/feed maintenance, stylesheet-cache synchronization, and IndexNow URL selection now use shared page discovery and page dependency records rather than separate page inventories. The formatting workflows retain explicit file allowlists as safe-write boundaries.
 - The source-format and auto-format workflows retain explicit file allowlists. IndexNow URL selection is implemented separately in `scripts/site_indexnow.py` and does not expand the formatter's write scope.
-- The `pages-map.xml` file duplicates the current sitemap URL set with older dates. It is not referenced by `robots.txt`, and repository search found no in-repository consumer. Preserve it until its intended external consumer or compatibility role is understood.
-- `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
+- `pages-map.xml` was an alternate sitemap filename created for an indexing test. The test failed, and the file was retired from `Development` on 2026-12-12. Repository inspection found no in-repository consumer or automated maintenance relationship.
 
 ## 8. Automatic page-discovery investigation
 
@@ -151,7 +150,7 @@ The following are maintenance observations from the repository review, not claim
 - The root Google verification HTML file has no front matter. It is a static verification resource, not a content page.
 - Jekyll processes files with valid front matter; files without front matter are copied as static files. GitHub Pages/Jekyll also applies default exclusions. See the Jekyll front-matter and GitHub Pages documentation.
 - The current sitemap-maintenance workflow updates only `sitemap.xml` and `feed.xml`. `rss.xml` and `sitemap.txt` are static five-page lists. `sitemap-index.xml` is a stable pointer to the primary sitemap.
-- `pages-map.xml` duplicates the current five sitemap URLs but has older dates. It is not declared in `robots.txt`; repository search found no in-repository consumer. Its external consumer, if any, remains unknown.
+- The former `pages-map.xml` duplicated the five primary sitemap URLs with stale dates. Repository history identified it as an indexing-test artifact; the user confirmed the test failed, so it was retired from `Development` on 2026-12-12.
 
 
 **Finalized discovery convention — approved 2026-12-12; implemented in the shared discovery module**
@@ -168,7 +167,7 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 - Extract document title and meta description from page HTML; do not maintain per-page title/summary maps or fabricate missing metadata.
 - For lastmod, include each page's own Git history and the histories of dependencies that affect it. Detect Liquid includes and local assets when reliable. Declare runtime/data dependencies such as `release.json` through generic per-page front matter, validate those paths, and avoid changing unrelated pages' dates.
 - Limit the first implementation to HTML. Markdown page discovery requires a separately approved extension.
-- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; retain `sitemap-index.xml`, curated `llms.txt`, and untouched `pages-map.xml`.
+- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; retain `sitemap-index.xml` and curated `llms.txt`. The former `pages-map.xml` was left untouched during this initial implementation and was later retired after its failed indexing-test purpose was confirmed.
 - Adapt the existing sitemap and stylesheet-cache workflows. Formatting/auto-format and IndexNow remain out of scope.
 
 **Approved implementation design**
@@ -194,8 +193,8 @@ The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-
 
 - `.github/workflows/check-source-format.yml` and `.github/workflows/auto-format-website.yml`: retain explicit file lists as formatting/safe-write boundaries.
 - IndexNow mapping and notification behavior: separate follow-up review.
-- Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, curated `llms.txt`, and `pages-map.xml`.
-- No framework, build-system, or publishing-branch change.
+- Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, and curated `llms.txt`.
+- No framework, build-system, or publishing-branch change. The previously preserved `pages-map.xml` was retired in a later, separately approved cleanup.
 
 **Dependency convention**
 
@@ -280,7 +279,7 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Validate the primary `sitemap.xml` against the automatically discovered page set.
 - Validate the relevant `robots.txt` sitemap declaration and applicable crawl restrictions.
 - Do not require JSON-LD, social metadata, or a particular number of H1 elements on every page.
-- Do not initially validate `sitemap-index.xml`, `sitemap.txt`, `pages-map.xml`, or `llms.txt` as core technical requirements. Their roles and consumers differ; evaluate them separately through audience/discovery research or a later scoped decision.
+- Do not validate `sitemap-index.xml`, `sitemap.txt`, or `llms.txt` as core technical requirements. Their roles differ; evaluate them separately through audience/discovery research or a later scoped decision.
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
 - The generator rejects missing or conflicting page titles before calculating dependency dates or building feed resources. Missing descriptions remain empty in generated feed entries; no fallback copy is invented.
 
