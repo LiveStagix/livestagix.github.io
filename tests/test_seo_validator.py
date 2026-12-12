@@ -189,7 +189,7 @@ layout: null
     def test_sitemap_missing_duplicate_and_unexpected_urls_are_reported(self) -> None:
         self.write_page(
             "other.html",
-            "---\\nlayout: null\\n---\\n<title>Other page</title>",
+            "---\nlayout: null\n---\n<title>Other page</title>",
         )
         self.write_sitemap(
             [
