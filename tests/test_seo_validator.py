@@ -179,6 +179,37 @@ layout: null
         )
         self.assertNotIn("E08", self.codes(validate_site(self.root)))
 
+    def test_specific_search_bot_disallow_is_blocking(self) -> None:
+        (self.root / "robots.txt").write_text(
+            "User-agent: *\\nAllow: /\\n\\n"
+            "User-agent: Googlebot\\nDisallow: /\\n"
+            "Sitemap: https://livestagix.github.io/sitemap.xml\\n",
+            encoding="utf-8",
+        )
+        self.assertIn("E08", self.codes(validate_site(self.root)))
+
+    def test_validator_reports_multiple_discovery_errors(self) -> None:
+        (self.root / "broken-front-matter.html").write_text(
+            "---\\nlayout: null\\n<title>Broken</title>",
+            encoding="utf-8",
+        )
+        self.write_page(
+            "missing-asset.html",
+            self.page_source.replace(
+                '<img src="/image.png" alt="">',
+                '<img src="/missing.png" alt="">',
+            ).replace(
+                'href="https://livestagix.github.io/"',
+                'href="https://livestagix.github.io/missing-asset.html"',
+            ),
+        )
+        findings = validate_site(self.root)
+        discovery_errors = [
+            item for item in findings
+            if item.code == "E00" and item.source == "page discovery"
+        ]
+        self.assertEqual(len(discovery_errors), 2)
+
     def test_missing_sharing_metadata_is_warning_only(self) -> None:
         source = self.page_source
         for line in (
