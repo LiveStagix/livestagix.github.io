@@ -120,8 +120,8 @@ The website source repository and the APK release repository have separate respo
 
 The maintenance layer uses one shared Python page-discovery module and reuses its page records in separate responsibilities:
 
-- Sitemap/feed generation will update `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
-- Stylesheet-cache synchronization will discover local references to the shared `styles.css` without a hardcoded page list or expected reference counts.
+- Sitemap/feed generation updates `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
+- Stylesheet-cache synchronization discovers local references to the shared `styles.css` without a hardcoded page list or expected reference counts.
 - The technical SEO validator independently discovers pages, reports multiple independent discovery errors, and compares them with the primary sitemap. It remains read-only and does not run the generator.
 
 For accurate page-specific last-modified dates, the shared module will track each page's own source, recursively referenced Liquid includes, supported local HTML assets, and explicitly declared runtime dependencies. The homepage's `release.json` dependency will use the generic `lastmod_dependencies` front-matter field.
