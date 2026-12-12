@@ -228,7 +228,7 @@ The SEO initiative has two complementary capabilities.
 - Follow the finalized page-source eligibility, URL-resolution, exclusion, metadata, and dependency rules in `docs/DECISIONS.md` section 10. Do not create a second discovery convention.
 - Treat newly added eligible front-matter HTML pages as part of validation automatically; renames and removals must naturally update the discovered set.
 - Discover from source independently, then compare the result with `sitemap.xml`; never use the sitemap as the only discovery source.
-- Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, newly added pages, duplicate URLs, invalid permalink declarations, and page renames/removals.
+- Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, duplicate URLs, invalid permalink declarations, and aggregated independent discovery failures. New pages, renames, and removals are reflected by source-based discovery.
 - Use the same discovery implementation for sitemap/feed maintenance and the stylesheet-cache workflow.
 
 **Workflow and execution constraints:**
@@ -239,12 +239,13 @@ The SEO initiative has two complementary capabilities.
 - Keep the validator separate from sitemap/feed generation and other maintenance. It validates the generated/current sitemap; it does not write it.
 - Report errors and warnings separately. Errors fail the workflow; warnings do not.
 - Provide readable Actions logs and a GitHub Actions step summary.
-- Use a short defensive workflow timeout (recommended: five minutes) for this deterministic local validator. This does not apply to manual audience research.
+- The workflow uses a five-minute timeout for this deterministic local validator. This does not apply to manual audience research.
 
 **Blocking checks implemented:**
 
 | ID | Check |
 | --- | --- |
+| E00 | Page discovery or source inspection failed; all independent discovery errors are collected and reported. |
 | E01 | An automatically discovered published page has a missing or empty title. |
 | E02 | A page contains multiple conflicting title declarations. |
 | E03 | A canonical URL is malformed, duplicated/conflicting, or points to an unexpected URL for that page. |
