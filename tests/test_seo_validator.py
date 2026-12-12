@@ -20,6 +20,7 @@ layout: null
   <title>Example page</title>
   <meta name="description" content="A sufficiently descriptive example page for testing.">
   <link rel="canonical" href="https://livestagix.github.io/">
+  <meta property="og:type" content="website">
   <meta property="og:title" content="Example page">
   <meta property="og:description" content="A sufficiently descriptive example page for testing.">
   <meta property="og:image" content="https://livestagix.github.io/social-preview.png">
@@ -216,6 +217,7 @@ layout: null
     def test_missing_sharing_metadata_is_warning_only(self) -> None:
         source = self.page_source
         for line in (
+            '  <meta property="og:type" content="website">\n',
             '  <meta property="og:title" content="Example page">\n',
             (
                 '  <meta property="og:description" '
