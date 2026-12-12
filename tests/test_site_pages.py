@@ -8,6 +8,7 @@ from scripts.site_pages import (
     SiteDiscoveryError,
     analyze_page,
     discover_pages,
+    discover_pages_with_errors,
     stylesheet_references,
     update_stylesheet_references,
 )
@@ -188,6 +189,53 @@ class SitePagesTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(SiteDiscoveryError, "Conflicting meta description"):
             analyze_page(self.root, "index.html")
+
+    def test_title_declarations_are_preserved_for_validation(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            """<title>First title</title>
+<title>Second title</title>
+""",
+        )
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(page.title, "First title")
+        self.assertEqual(
+            page.title_declarations,
+            ("First title", "Second title"),
+        )
+
+    def test_discovery_collects_independent_page_errors(self) -> None:
+        (self.root / "broken-front-matter.html").write_text(
+            "---\\nlayout: null\\n<title>Broken</title>",
+            encoding="utf-8",
+        )
+        self.write_page(
+            "missing-include.html",
+            "layout: null",
+            "<title>Missing include</title>{% include absent.html %}",
+        )
+
+        pages, errors = discover_pages_with_errors(self.root)
+
+        self.assertEqual(pages, [])
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(any("no closing delimiter" in error for error in errors))
+        self.assertTrue(any("Missing Liquid include" in error for error in errors))
+
+    def test_strict_discovery_reports_all_independent_errors(self) -> None:
+        (self.root / "broken-front-matter.html").write_text(
+            "---\\nlayout: null\\n<title>Broken</title>",
+            encoding="utf-8",
+        )
+        self.write_page(
+            "missing-include.html",
+            "layout: null",
+            "<title>Missing include</title>{% include absent.html %}",
+        )
+
+        with self.assertRaisesRegex(SiteDiscoveryError, "no closing delimiter.*Missing Liquid include"):
+            discover_pages(self.root)
 
     def test_duplicate_public_urls_are_rejected(self) -> None:
         self.standard_page()
