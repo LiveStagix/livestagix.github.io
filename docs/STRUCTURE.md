@@ -110,3 +110,20 @@ The sitemap and stylesheet-cache workflows both maintain page-specific resources
 GitHub Pages publishes the site from `main`. Jekyll processes the page front matter and shared includes. The repository's public site is `https://livestagix.github.io/`.
 
 The website source repository and the APK release repository have separate responsibilities. Do not treat the release repository as the website source repository or assume APK binaries belong in this repository.
+
+
+## 11. Planned shared page-discovery maintenance design
+
+**Status:** Approved design, not implemented. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the full contract and [IMPLEMENTATION.md](IMPLEMENTATION.md#8-automatic-page-discovery-investigation) for status.
+
+The planned maintenance layer will add one shared Python page-discovery module and reuse its page records in three separate responsibilities:
+
+- Sitemap/feed generation will update `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
+- Stylesheet-cache synchronization will discover local references to the shared `styles.css` without a hardcoded page list or expected reference counts.
+- The technical SEO validator will independently discover pages and compare them with the sitemap. It remains read-only and will not run the generator.
+
+For accurate page-specific last-modified dates, the shared module will track each page's own source, recursively referenced Liquid includes, supported local HTML assets, and explicitly declared runtime dependencies. The homepage's `release.json` dependency will use the generic `lastmod_dependencies` front-matter field.
+
+The existing sitemap-maintenance workflow will be adapted and run on every push to `main` so arbitrary declared dependency changes cannot be missed by a fixed path filter. The stylesheet-cache workflow will run for CSS and HTML source changes. Both maintenance workflows will remain separate.
+
+The formatting and auto-format workflows retain their explicit file allowlists. IndexNow page mapping remains outside this implementation for a separate review. Existing website page structure, Jekyll publishing configuration, sitemap index, curated `llms.txt`, and `pages-map.xml` remain unchanged.
