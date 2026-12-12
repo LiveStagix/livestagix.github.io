@@ -1,0 +1,112 @@
+# Website Structure
+
+This document describes the website as it is organized in the repository. It is an implementation reference, not a set of agent instructions.
+
+## 1. Architecture overview
+
+LiveStagix's public website is a lightweight static site published through GitHub Pages from the `main` branch. Its authored pages use HTML with Jekyll/Liquid front matter and includes, shared CSS, and vanilla JavaScript.
+
+The repository does not contain a frontend framework, JavaScript bundler, or application build pipeline. GitHub Pages performs the Jekyll processing needed for the shared includes. The resulting public pages are static HTML; the browser does not fetch templates to assemble the page.
+
+There is no repository-level `_config.yml` at the time this document was written. Do not assume custom Jekyll configuration exists.
+
+## 2. Published pages
+
+Each published page has its own directory entry point:
+
+| Source | Public path | Responsibility |
+| --- | --- | --- |
+| `index.html` | `/` | Product landing page, feature overview, how-it-works content, FAQ, Google Play and direct APK routes, and latest-release presentation. |
+| `user-guide/index.html` | `/user-guide/` | Detailed instructions for setup, media selection, photo motion, video enhancements, framing, Media Tuner, applying wallpapers, prepared media, local backup, settings, and troubleshooting. |
+| `about/index.html` | `/about/` | Project background, development, app architecture, privacy approach, ownership, distribution, release verification, and support. |
+| `privacy-policy/index.html` | `/privacy-policy/` | Published privacy policy for the app and website. |
+| `security/index.html` | `/security/` | Package selection and release-verification information, including package metadata, SHA-256, signing-certificate checks, and VirusTotal report status. |
+
+The page sources use shared header, footer, and Clarity includes. Page-specific content and page-specific behavior remain in their respective page files.
+
+## 3. Shared includes
+
+The `_includes/` directory contains:
+
+- `header.html` — site identity, primary navigation, mobile navigation control, and the main call to action.
+- `footer.html` — shared footer identity, navigation groups, distribution links, and project/trust links.
+- `clarity.html` — Microsoft Clarity tracking snippet included by the pages.
+
+These files are shared sources. A change to an include can affect multiple published pages.
+
+## 4. Styles
+
+- `styles.css` is the shared stylesheet for the site.
+- It contains global tokens and base rules, shared navigation and footer styles, homepage sections, and page-specific layouts for the About, Privacy Policy, and Security pages.
+- Responsive behavior and reduced-motion handling are part of the stylesheet's organization.
+- Some page-specific presentation and interactive logic also exists inline in page HTML. Inspect the relevant page before assuming all presentation or behavior lives in the shared files.
+
+The stylesheet cache workflow updates version query parameters on all five pages when `styles.css` changes. See [Automation](#8-automation).
+
+## 5. Browser behavior
+
+`script.js` contains shared browser-side behavior, including:
+
+- Footer disclosure behavior that changes with the mobile breakpoint.
+- The illustrative phone clock on the homepage.
+- Latest release metadata loading and APK selection, including supported ABI choices and a universal fallback.
+- Release-card details and checksum-copy interaction where the relevant elements exist.
+- Responsive primary-navigation interactions and keyboard dismissal.
+- Smooth in-page navigation and reveal effects, with reduced-motion consideration.
+- A custom overlay scrollbar with pointer and keyboard interaction.
+
+Page-specific scripts remain in the page source where required. In particular, the Security page has inline logic for selecting release packages and presenting package-specific checksum, signing-certificate, and VirusTotal information. Do not assume the Security page's verification flow is implemented entirely by `script.js`.
+
+## 6. Assets and release metadata
+
+Important root-level assets and data files include:
+
+- `public/` — public image and other static assets used by the site.
+- `favicon.png` and `logo.svg` — site identity assets.
+- `social-preview.png` — committed social-sharing image.
+- `social-preview.svg` — source artwork for the social preview.
+- `release.json` — release metadata consumed by the homepage's release presentation and download logic.
+- `BingSiteAuth.xml`, `google41c4af822451fe97.html`, and the IndexNow key text file — search-engine verification or notification support files.
+
+The website does not keep a duplicate APK distribution in this repository. Official APK assets are published in the separate `LiveStagix/LiveWP-Releases` repository. The website links to that release source and uses release metadata to present current package information.
+
+## 7. Search and feed resources
+
+The repository contains several public discovery resources:
+
+- `robots.txt` — crawler access policy and sitemap location.
+- `sitemap.xml` — canonical page URLs and page-specific last-modified dates.
+- `sitemap-index.xml` — sitemap index referencing `sitemap.xml`.
+- `sitemap.txt` — plain-text list of public page URLs.
+- `feed.xml` — Atom feed containing the five public pages.
+- `rss.xml` — RSS feed containing the public pages.
+- `pages-map.xml` — additional page-map resource; its consumer and maintenance relationship have not been established in this documentation review.
+- `llms.txt` — orientation information for AI systems and other readers.
+
+These resources are not interchangeable. Before changing or removing one, inspect its current contents, workflow references, and intended consumers. In particular, do not assume that a file is unused merely because a repository search does not find an internal reference.
+
+## 8. Automation
+
+The repository currently has four workflows under `.github/workflows/`:
+
+| Workflow | Observed responsibility |
+| --- | --- |
+| `check-source-format.yml` | Runs the pinned Prettier checks for authored HTML/Liquid, CSS, and JavaScript; checks whitespace; produces formatting diagnostics; on non-pull-request runs it can commit formatting changes and submit changed public page URLs to IndexNow. |
+| `auto-format-website.yml` | Runs after a failed source-format workflow on `main`. It uses the diagnostic artifact to identify files needing formatting, checks that those files have not changed since the failed run, formats only eligible files, commits safe formatting changes, and dispatches a fresh formatting check. |
+| `sync-stylesheet-cache.yml` | Runs when `styles.css` changes (or manually). It calculates a content hash and updates the stylesheet version references in all five published pages. |
+| `update-sitemap-lastmod.yml` | Runs for relevant page/shared-source/release/sitemap changes (or manually). It derives page dates from Git history and updates `sitemap.xml` and `feed.xml`. |
+
+Workflow behavior can change independently of this document. Inspect the workflow source before relying on this summary for a proposed change.
+
+## 9. Formatting configuration
+
+- `.editorconfig` defines UTF-8, LF line endings, two-space indentation, and final newlines; Markdown trailing whitespace is preserved.
+- `.prettierrc.json` defines the shared Prettier formatting options.
+- `.prettierignore` excludes paths from formatting.
+- The formatting workflows currently install pinned Prettier and the Shopify Liquid plugin versions. The workflow files are the source of truth for those versions and commands.
+
+## 10. Publishing
+
+GitHub Pages publishes the site from `main`. Jekyll processes the page front matter and shared includes. The repository's public site is `https://livestagix.github.io/`.
+
+The website source repository and the APK release repository have separate responsibilities. Do not treat the release repository as the website source repository or assume APK binaries belong in this repository.
