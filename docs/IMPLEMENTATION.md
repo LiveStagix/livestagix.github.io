@@ -70,7 +70,7 @@ The policy page itself is the authoritative source for its current wording. This
 
 - Selection of a package from the latest official release.
 - Display of selected package metadata.
-- SHA-256 retrieval/verification flow.
+- Retrieval of the published SHA-256 checksum from GitHub release metadata or a checksum sidecar, followed by matching signing and VirusTotal records against that checksum. The page does not independently hash the downloaded APK file.
 - Signing-certificate comparison against the trusted release certificate.
 - VirusTotal report lookup and status presentation for the selected package.
 - Links to official release information and the relevant report when available.
