@@ -180,7 +180,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 **Decision date:** 2026-12-12
 
-**Status:** Approved implementation design. The shared discovery module, generator, tests, and existing sitemap/stylesheet workflow adaptations are implemented in source on `Development`. The technical SEO validator remains pending, and runtime verification of the latest changes is not yet complete.
+**Status:** Approved implementation design. The shared discovery module, generator, tests, existing sitemap/stylesheet workflow adaptations, and read-only technical SEO validator are implemented in source on `Development`. Runtime verification of the latest changes is not yet complete.
 
 **Problem addressed:** Section 10 establishes which files are published pages. This section defines how the shared discovery module, last-modified dependency tracking, and the two maintenance workflows will implement those rules without reintroducing page-specific inventories.
 
@@ -191,6 +191,14 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Return structured page records containing at least the source path, resolved public URL, document title, meta description, stylesheet references, and validated dependency paths.
 - Do not maintain page-path-to-title, page-path-to-summary, page-path-to-stylesheet-count, or page-URL-to-dependency dictionaries.
 - Use Python's standard library only. Do not add a YAML parser or another third-party dependency for this first implementation.
+
+### Discovery diagnostics and title declarations
+
+- Provide a tolerant discovery entry point for the validator that continues analyzing eligible pages after an individual page fails. Return valid page records and all independent discovery errors in one result.
+- Keep the existing strict discovery entry point for generation and maintenance. It must raise a combined error when any page or URL collision is invalid, so maintenance cannot publish a partial page inventory.
+- Do not reject a page during shared discovery solely because its HTML title is missing or repeated. Preserve each title declaration in the page record so the validator can distinguish missing/empty titles from conflicting declarations.
+- Identical repeated title values are not a conflict. Different values, including an empty declaration paired with a non-empty declaration, are a blocking title conflict.
+- Continue treating conflicting meta-description declarations and invalid dependencies as discovery errors.
 
 ### Front matter dependency declaration
 
@@ -238,7 +246,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 ### Technical validator and workflow boundaries
 
-- Add `scripts/seo_validator.py` and `.github/workflows/seo-validation.yml` as already specified in section 9.
+- Implement `scripts/seo_validator.py` and `.github/workflows/seo-validation.yml` as specified in section 9. The workflow runs on pushes to `main` and pull requests targeting `main`, uses read-only permissions, installs no third-party packages, and has a five-minute timeout.
 - The validator imports the shared discovery implementation but never invokes the generator or writes repository files.
 - The stylesheet-cache workflow uses shared discovery only for page and stylesheet-reference identification; it does not generate sitemap/feed resources.
 - Keep `check-source-format.yml`, `auto-format-website.yml`, and IndexNow page-notification behavior unchanged in this implementation. Their explicit file allowlists and notification mappings require separate review.
@@ -247,7 +255,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 - Use standard-library `unittest` tests with temporary repository fixtures; do not require a full Jekyll build or network access for unit tests.
 - Add `tests/test_site_pages.py`, `tests/test_site_discovery.py`, and `tests/test_seo_validator.py`.
-- Cover discovery, URL/permalink validation, metadata extraction, recursive includes, include failures/cycles, local asset resolution, explicit dependency validation, per-page Git dependency selection, stylesheet reference updates, all four generated outputs, validator severity behavior, and validator read-only behavior.
+- Cover discovery, URL/permalink validation, metadata extraction, aggregated independent discovery failures, repeated/conflicting title declarations, recursive includes, include failures/cycles, local asset resolution, explicit dependency validation, per-page Git dependency selection, stylesheet reference updates, all four generated outputs, validator severity behavior, sitemap and robots rules, and validator read-only behavior.
 - Before enabling workflow writes, compare generated outputs with the current repository resources and inspect the complete diff. Verify a newly added fixture page flows through discovery and all applicable maintenance outputs without a page-specific mapping.
 - Do not change the website's public page structure, Jekyll configuration, framework, or publishing branch as part of this work.
 
