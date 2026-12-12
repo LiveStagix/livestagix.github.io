@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
@@ -164,7 +163,7 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
     for directive_group in parser.robots:
         directives = {
             item.strip().lower().split(":", 1)[0]
-            for item in re.split(r"[,\\s]+", directive_group)
+            for item in directive_group.replace(",", " ").split()
             if item.strip()
         }
         if "noindex" in directives or "none" in directives:
