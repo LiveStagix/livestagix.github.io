@@ -55,11 +55,23 @@ def _xml_bytes(element: ET.Element) -> str:
     )
 
 
+def _validate_feed_titles(pages: list[Page]) -> None:
+    """Keep invalid title metadata out of generated sitemap/feed resources."""
+    for page in pages:
+        declarations = page.title_declarations or (page.title,)
+        normalized = {" ".join(value.split()).casefold() for value in declarations}
+        if not any(value.strip() for value in declarations):
+            raise SiteDiscoveryError(f"{page.source}: missing HTML title.")
+        if len(normalized) > 1:
+            raise SiteDiscoveryError(f"{page.source}: conflicting HTML title declarations.")
+
+
 def build_outputs(
     pages: list[Page],
     updates: dict[str, datetime],
 ) -> dict[str, str]:
     """Build all four public discovery resources without writing files."""
+    _validate_feed_titles(pages)
     expected_sources = {page.source for page in pages}
     if set(updates) != expected_sources:
         raise SiteDiscoveryError("Every discovered page must have exactly one last-modified timestamp.")
