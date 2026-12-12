@@ -174,15 +174,15 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 
 The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design). The approved file and workflow changes are:
 
-**Shared-discovery files and pending validator files**
+**Implemented shared-discovery and validator files**
 
 - `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution. Includes URL-segment encoding and conflicting-description detection.
 - `scripts/update_site_discovery.py` — generation and read-only consistency checking of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
-- Pending: `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
+- `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
 - `tests/test_site_pages.py` — discovery, metadata, permalink, include, asset, and dependency tests.
 - `tests/test_site_discovery.py` — generated-resource and last-modified tests.
-- Pending: `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
-- Pending: `.github/workflows/seo-validation.yml` — read-only validator workflow.
+- `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
+- `.github/workflows/seo-validation.yml` — read-only validator workflow.
 
 **Adapted existing files**
 
@@ -192,23 +192,23 @@ The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-
 **Explicitly unchanged in this implementation**
 
 - `.github/workflows/check-source-format.yml` and `.github/workflows/auto-format-website.yml`: retain explicit file lists as formatting/safe-write boundaries.
-- IndexNow mapping and notification behavior: separate follow-up review.
+- IndexNow page selection is implemented separately in `scripts/site_indexnow.py`; its tests and source-format workflow integration are covered by the later dependency-aware IndexNow work in section 10.
 - Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, and curated `llms.txt`.
 - No framework, build-system, or publishing-branch change. The previously preserved `pages-map.xml` was retired in a later, separately approved cleanup.
 
 **Dependency convention**
 
-The homepage will declare `release.json` using a generic `lastmod_dependencies` YAML block list in its front matter. The shared module will recursively resolve Liquid includes and supported local HTML assets, validate every dependency path, and use Git history to calculate page-specific timestamps. Dynamic JavaScript behavior and other dependencies that cannot be inferred reliably must be declared explicitly. Unsupported or ambiguous declarations/references fail visibly rather than producing guessed dates.
+The homepage declares `release.json` using the generic `lastmod_dependencies` YAML block list in its front matter. The shared module recursively resolves Liquid includes and supported local HTML assets, validates dependency paths, and uses Git history to calculate page-specific timestamps. Dynamic JavaScript behavior and other dependencies that cannot be inferred reliably must be declared explicitly. Unsupported or ambiguous declarations/references fail visibly rather than producing guessed dates.
 
 **Tests and safeguards**
 
 Use Python's standard library and `unittest` with temporary fixtures. Verify discovery and URL rules, recursive includes, dependency errors/cycles, local assets, per-page timestamps, stylesheet reference updates, all generated resources, validator errors versus warnings, and validator read-only behavior. Compare generated output with current repository files before enabling workflow commits.
 
-**Status:** Discovery-rule finalization and implementation design are approved. The shared discovery module, generator, tests, existing maintenance-workflow adaptations, and technical SEO validator are present on `Development`. Regression tests cover encoded source paths, custom permalink escapes, conflicting meta descriptions, aggregated discovery errors, and validator severity behavior. Runtime tests and the full verification workflow have not yet been run for the latest changes.
+**Status:** The shared discovery module, generator, tests, existing maintenance-workflow adaptations, and technical SEO validator are implemented on `Development`. Regression coverage includes encoded source paths, custom permalink escapes, conflicting meta descriptions, aggregated discovery errors, and validator severity behavior. The full read-only repository verification passed on 2026-12-12 in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125): 67 tests passed and every substantive verification step succeeded.
 
 ## 9. SEO tooling
 
-**Status:** The technical SEO validator is implemented in source on `Development`; its unit tests and automatic workflow are present, but runtime verification has not yet been run. Manual audience-focused SEO research remains a planned, manual-only capability.
+**Status:** The technical SEO validator, its unit tests, and its automatic read-only workflow are implemented on `Development` and have passed repository verification. Run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully with 67 tests passing. The validator reported zero blocking errors; eight social-metadata warnings remain non-blocking. Manual audience-focused SEO research remains planned and manual-only.
 
 The SEO initiative has two complementary capabilities.
 
@@ -283,16 +283,9 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
 - The generator rejects missing or conflicting page titles before calculating dependency dates or building feed resources. Missing descriptions remain empty in generated feed entries; no fallback copy is invented.
 
-**Verification requirements still pending:**
+**Verification record:** The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully on `Development`. Its successful steps covered Python syntax, unit and Git integration tests, generated discovery-resource consistency, technical SEO validation, JSON/XML validation, HTML/Liquid and CSS/JavaScript formatting, JavaScript syntax, and tracked-source conflict-marker checks. The test suite reported 67 passing tests. The technical SEO validator completed with zero blocking errors and eight non-blocking social-metadata warnings: incomplete Open Graph and Twitter/X metadata on the About, Privacy Policy, Security, and User Guide pages.
 
-- Test automatic discovery with temporary fixtures, including newly added and nested pages, custom permalinks, excluded verification HTML, and page removals/renames.
-- Confirm the current repository baseline and document existing warnings.
-- Exercise missing and duplicate metadata, canonical errors, `noindex`, invalid sitemap/XML, missing and unexpected sitemap entries, invalid JSON-LD, and robots restrictions.
-- Confirm missing social metadata and other warning-only findings do not fail the workflow.
-- Confirm blocking errors do fail it.
-- Confirm the validator makes no repository changes, performs no network requests, and the workflow has read-only permissions.
-- Verify sitemap/feed generation and stylesheet-cache maintenance consume the shared discovered page set without hardcoded page inventories. Preserve page-specific last-modified behavior using page source history, shared dependencies, and explicitly declared page-specific dependencies where needed.
-- Review the complete script and workflow diffs, then run the repository's required formatting and whitespace checks.
+This run verifies the repository checks above; it does not establish that IndexNow accepted a live submission or that the `Development` branch was deployed to production.
 
 ### 9.2 Manual audience-focused SEO research
 
@@ -330,12 +323,12 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 ## 10. Planned work status
 
-Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented in source on `Development`; runtime verification remains pending. Manual audience-focused SEO research remains planned and manual-only. Do not mark the validator fully verified until its unit tests and workflow checks have actually run.
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Manual audience-focused SEO research remains planned and manual-only. The eight social-metadata warnings are non-blocking and remain outstanding.
 
 
 ## 10. Dependency-aware IndexNow notifications
 
-**Status:** Implemented in source on `Development`; source-level readback completed. Runtime unit tests and the GitHub Actions workflow have not yet been run for this change.
+**Status:** Implemented and verified on `Development`. The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) passed the 67-test suite and the source-formatting checks. The IndexNow selector tests are included in that suite. This verifies selector logic and workflow source checks, not a live IndexNow endpoint submission.
 
 **Files**
 - `scripts/site_indexnow.py` — maps changed repository paths to affected discovered page URLs using each page's validated dependency set.
@@ -352,4 +345,4 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 - A strict discovery failure stops URL selection and fails the workflow instead of being swallowed by process substitution.
 - Notifications remain limited to pushes on `main`; the workflow's formatter allowlists and repository write permissions are unchanged.
 
-**Verification boundary:** Source readback confirms the module, tests, workflow integration, and documentation are present on `Development`. A Python test run and the source-format workflow are still required to establish runtime correctness.
+**Verification boundary:** Automated tests and repository source-format checks passed in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125). The run does not prove that a real IndexNow request was accepted by the external endpoint.
