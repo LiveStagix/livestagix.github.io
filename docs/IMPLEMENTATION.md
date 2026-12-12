@@ -125,7 +125,7 @@ The existence of these files does not independently establish indexing, ranking,
 - Formatting diagnostics and a companion safe auto-format workflow.
 - IndexNow notifications from the source-format workflow for relevant public page changes.
 - Stylesheet content-hash version synchronization.
-- Sitemap and Atom feed maintenance, including page discovery and last-modified date updates derived from Git history. The current page mappings are still hardcoded and are planned for automatic discovery; this is not yet implemented.
+- Sitemap and Atom feed maintenance with last-modified dates derived from Git history. The current page paths, titles, and summaries are hardcoded; automatic discovery is planned but not implemented.
 
 See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and responsibilities. Always inspect the workflow source before changing automation.
 
@@ -133,17 +133,57 @@ See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and re
 
 The following are maintenance observations from the repository review, not claims about user-facing runtime failures:
 
-- The sitemap-maintenance workflow currently uses hardcoded page-path, title, and summary mappings. This limits automatic adaptation when pages are added, renamed, or removed. Replacing those mappings with automatic page discovery is approved but not yet implemented.
+- The sitemap-maintenance workflow currently uses hardcoded page-path, title, and summary mappings. The stylesheet-cache workflow also hardcodes the five page paths and their stylesheet-link expectations. Both can become stale when pages are added, renamed, or removed; shared discovery should serve both page-aware maintenance tasks.
+- The source-format and auto-format workflows also enumerate page paths, and the IndexNow step maps page paths to public URLs. These are adjacent workflow concerns, not part of the read-only SEO validator; assess them separately rather than silently expanding the validator change.
+- The `pages-map.xml` file duplicates the current sitemap URL set with older dates. It is not referenced by `robots.txt`, and repository search found no in-repository consumer. Preserve it until its intended external consumer or compatibility role is understood.
 - The current `llms.txt` lists four official website pages and omits the User Guide, although other repository resources include it. Its update should be handled as a separately scoped public-discovery change.
 - `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
 
-## 8. Planned SEO tooling
+## 8. Automatic page-discovery investigation
+
+**Review date:** 2026-12-12
+
+**Confirmed repository and publishing facts**
+
+- The repository default branch is `main`, and GitHub Pages publishes the repository through its built-in Jekyll processing.
+- The source tree contains no root `_config.yml` and no `.nojekyll` file.
+- The five current content pages are `index.html`, `user-guide/index.html`, `about/index.html`, `privacy-policy/index.html`, and `security/index.html`. Each begins with a Jekyll front-matter block and currently uses `layout: null`.
+- The root Google verification HTML file has no front matter. It is a static verification resource, not a content page.
+- Jekyll processes files with valid front matter; files without front matter are copied as static files. GitHub Pages/Jekyll also applies default exclusions. See the Jekyll front-matter and GitHub Pages documentation.
+- The current sitemap-maintenance workflow updates only `sitemap.xml` and `feed.xml`. `rss.xml` and `sitemap.txt` are static five-page lists. `sitemap-index.xml` is a stable pointer to the primary sitemap.
+- `pages-map.xml` duplicates the current five sitemap URLs but has older dates. It is not declared in `robots.txt`; repository search found no in-repository consumer. Its external consumer, if any, remains unknown.
+
+**Proposed shared discovery convention — not yet implemented**
+
+- Treat HTML files with valid front matter as page candidates, subject to Jekyll's default exclusions and explicit non-content resource exclusions.
+- Require new authored content pages to use front matter. Static verification/resource HTML without front matter remains outside the content-page inventory.
+- Resolve ordinary page URLs from source paths; normalize `index.html` to the containing directory URL. Support simple static absolute `permalink` values and fail clearly on unsupported expressions or duplicate URLs.
+- Parse each discovered page's actual HTML metadata for feed generation: use its document `<title>` and meta description rather than maintaining separate hardcoded title/summary maps. Do not invent fallback copy when metadata is absent.
+- Keep source discovery independent from generated sitemap/feed files so a missing sitemap entry cannot hide a new page.
+- Preserve Git-history last-modified dates. Shared includes and shared assets should affect the pages that actually use them; retain the homepage's `release.json` dependency through page-level dependency metadata or another generic dependency mechanism, not a page-URL mapping.
+- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt` from the same discovered page set. Keep `sitemap-index.xml` as the stable pointer. Keep `llms.txt` editorial and manually curated.
+- Do not remove or silently rewrite `pages-map.xml` until its purpose or external compatibility requirement is understood.
+- Adapt the existing sitemap-maintenance workflow rather than creating a duplicate. Its push path filters must detect additions, edits, and deletions of HTML page sources without enumerating current page paths.
+- Reuse the same discovery module in `sync-stylesheet-cache.yml`, which currently has a separate hardcoded page map. Keep source-format/auto-format and IndexNow changes separately scoped; they contain additional page-specific logic and need their own impact review.
+
+**Proposed implementation structure**
+
+- `scripts/site_pages.py` — shared page discovery, URL resolution, and page metadata extraction.
+- `scripts/update_site_discovery.py` — generation and validation of sitemap/feed/list resources.
+- `scripts/seo_validator.py` — read-only technical SEO checks.
+- `tests/test_site_pages.py` and `tests/test_seo_validator.py` — standard-library unit tests with temporary fixtures.
+- `.github/workflows/seo-validation.yml` — read-only validator workflow.
+- Existing `.github/workflows/update-sitemap-lastmod.yml` and `.github/workflows/sync-stylesheet-cache.yml` — adapted to consume shared discovery, subject to approval.
+
+**Status:** Investigation findings are confirmed. The discovery convention and implementation structure are proposals for review, not authorization to change website code or workflows.
+
+## 9. Planned SEO tooling
 
 **Status:** Approved in principle on 2026-12-12. Neither capability described below has been implemented. The details in this section are planned behavior, not current workflow functionality.
 
 The SEO initiative has two complementary capabilities.
 
-### 8.1 Technical SEO validator
+### 9.1 Technical SEO validator
 
 **Purpose:** Detect technical SEO regressions in every automatically discovered published page and the site's primary discovery resources.
 
@@ -155,14 +195,14 @@ The SEO initiative has two complementary capabilities.
 
 **Page discovery design:**
 
-- Discover page sources from the repository automatically; do not use a hardcoded list of current page paths.
-- Base discovery on the site's actual Jekyll/static-page conventions. Current authored pages use Jekyll front matter, while the repository also contains non-page HTML such as search-engine verification files.
-- Exclude Jekyll internal directories (including shared layouts/includes/data/configuration), assets, generated output, drafts, and verification/resource files that are not published content pages.
-- Account for root-level and nested page sources. Derive public URLs from repository paths and supported front matter/permalink rules; normalize directory index pages to their public directory URLs.
-- Treat a newly added eligible page as part of validation automatically. Renames and removals must naturally update the discovered set.
-- Do not use the sitemap as the only source of page discovery. Discover from source first, then compare the sitemap against that independently derived set.
-- Keep discovery logic centralized and test it with fixtures for root pages, nested pages, new pages, custom permalinks, excluded HTML, and renamed/removed pages.
-- During implementation, verify the exact Jekyll publishing behavior and exclusions against the current repository before finalizing the discovery algorithm. Do not silently assume every tracked HTML file is a public page.
+- Discover eligible HTML page sources from repository contents; do not use a hardcoded list of current page paths.
+- The repository has no `_config.yml` or `.nojekyll` file. All five current content pages begin with valid Jekyll front matter; the root Google verification HTML file has no front matter. Jekyll processes files with front matter and copies files without it as static files, so the discovery convention should treat front-matter HTML as page candidates rather than treating every `.html` file as a page.
+- Respect Jekyll's default exclusions (including paths beginning with `_` or `.`, and `vendor`/`node_modules`) and explicitly exclude non-content resources where required. Do not add generic `drafts/` or asset-directory exclusions unless the repository's publishing convention establishes them.
+- Support root and nested HTML pages. Normalize `index.html` sources to their directory URL. Support simple, static absolute `permalink` values; reject unsupported or ambiguous permalink expressions instead of guessing. Detect duplicate resolved public URLs.
+- Treat a newly added eligible front-matter page as part of validation automatically. Renames and removals must naturally update the discovered set.
+- Discover from source independently, then compare the result with `sitemap.xml`; never use the sitemap as the only discovery source.
+- Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, newly added pages, duplicate URLs, and page renames/removals.
+- Use the same discovery implementation for sitemap/feed maintenance and the stylesheet-cache workflow, which currently maintains a second hardcoded page inventory.
 
 **Execution and constraints:**
 
@@ -198,7 +238,7 @@ The SEO initiative has two complementary capabilities.
 | W05 | A title is unusually long according to a documented heuristic, not a universal hard limit. |
 | W06 | Open Graph sharing metadata is missing or incomplete. |
 | W07 | Twitter/X Card sharing metadata is missing or incomplete. |
-| W08 | A canonical declaration is missing or malformed where it is not already a blocking conflict. |
+| W08 | A canonical declaration is missing. Malformed, duplicate, conflicting, or unexpected canonical URLs are blocking errors under E03. |
 | W09 | Existing JSON-LD contains invalid JSON syntax. JSON-LD is not required on every page. |
 | W10 | A page has no H1. Multiple H1 elements are not automatically treated as an SEO error. |
 | W11 | An image lacks an alt attribute. An empty alt value remains valid for decorative images. |
@@ -223,10 +263,10 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Confirm missing social metadata and other warning-only findings do not fail the workflow.
 - Confirm blocking errors do fail it.
 - Confirm the validator makes no repository changes, performs no network requests, and the workflow has read-only permissions.
-- Verify sitemap maintenance discovers the same published page set without hardcoded page-path/title/summary mappings and preserves reliable page-specific last-modified behavior.
+- Verify sitemap/feed generation and stylesheet-cache maintenance consume the shared discovered page set without hardcoded page inventories. Preserve page-specific last-modified behavior using page source history, shared dependencies, and explicitly declared page-specific dependencies where needed.
 - Review the complete script and workflow diffs, then run the repository's required formatting and whitespace checks.
 
-### 8.2 Manual audience-focused SEO research
+### 9.2 Manual audience-focused SEO research
 
 **Purpose:** Help LiveStagix reach audiences whose needs and search intent match the actual product. Technical validation alone does not satisfy this goal.
 
