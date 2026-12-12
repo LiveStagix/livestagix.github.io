@@ -124,7 +124,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 **Decision date:** 2026-12-12
 
-**Status:** Approved after repository investigation. This defines the page-discovery convention for the SEO and page-maintenance work; implementation has not started.
+**Status:** Approved after repository investigation. The shared discovery implementation is now present on `Development`; the latest URL-encoding and metadata-conflict regression fixes have been added, with runtime verification pending.
 
 **Problem addressed:** The sitemap-maintenance and stylesheet-cache workflows each maintain their own hardcoded list of the five current pages. Those lists can become stale when a page is added, renamed, or removed. The SEO validator must also discover pages independently of the sitemap so missing sitemap entries cannot hide pages.
 
@@ -180,7 +180,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 
 **Decision date:** 2026-12-12
 
-**Status:** Approved implementation design. Documentation is updated; implementation has not started.
+**Status:** Approved implementation design. The shared discovery module, generator, tests, and existing sitemap/stylesheet workflow adaptations are implemented in source on `Development`. The technical SEO validator remains pending, and runtime verification of the latest changes is not yet complete.
 
 **Problem addressed:** Section 10 establishes which files are published pages. This section defines how the shared discovery module, last-modified dependency tracking, and the two maintenance workflows will implement those rules without reintroducing page-specific inventories.
 
