@@ -168,7 +168,7 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "index.html")
         self.assertEqual(
             page.url,
-            "https://livestagix.github.io/guides/a%20space/%E2%9C%93",
+            "https://livestagix.github.io/guides/a%20space/%E2%9C%93/",
         )
 
     def test_empty_first_meta_description_conflicts_with_later_value(self) -> None:
