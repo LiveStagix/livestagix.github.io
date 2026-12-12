@@ -224,7 +224,7 @@ def _permalink_url(path: str, front: dict[str, object]) -> str:
     return _encode_url_path(value, preserve_escapes=True)
 
 
-def _eligible_html(root: Path) -> list[str]:
+def _eligible_html(root: Path, errors: list[str] | None = None) -> list[str]:
     found: list[str] = []
     for path in root.rglob("*.html"):
         relative = path.relative_to(root).as_posix()
@@ -233,7 +233,14 @@ def _eligible_html(root: Path) -> list[str]:
             continue
         if any(part in EXCLUDED_DIRS for part in parts[:-1]):
             continue
-        source = path.read_text(encoding="utf-8")
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            message = f"Cannot read {relative}: {exc}"
+            if errors is None:
+                raise SiteDiscoveryError(message) from exc
+            errors.append(message)
+            continue
         if source.startswith("---"):
             found.append(relative)
     return sorted(found)
@@ -353,10 +360,7 @@ def discover_pages_with_errors(root: Path) -> tuple[list[Page], list[str]]:
     pages: list[Page] = []
     errors: list[str] = []
 
-    try:
-        eligible_paths = _eligible_html(root)
-    except (OSError, UnicodeError, SiteDiscoveryError) as exc:
-        return pages, [f"Page inventory: {exc}"]
+    eligible_paths = _eligible_html(root, errors)
 
     for page_path in eligible_paths:
         try:
