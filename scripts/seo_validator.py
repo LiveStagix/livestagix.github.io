@@ -172,7 +172,12 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
         )
     elif len(canonical_values) != 1:
         findings.append(
-            _finding("ERROR", "E03", source, "The page must contain exactly one canonical declaration.")
+            _finding(
+                "ERROR",
+                "E03",
+                source,
+                "The page must contain exactly one canonical declaration.",
+            )
         )
     else:
         canonical = canonical_values[0]
@@ -213,11 +218,20 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
                 "WARNING",
                 "W04",
                 source,
-                f"Meta description length is {len(descriptions[0])}; the diagnostic range is 25–160 characters.",
+                (
+                    f"Meta description length is {len(descriptions[0])}; "
+                    "the diagnostic range is 25–160 characters."
+                ),
             )
         )
 
-    required_open_graph = ("og:title", "og:description", "og:image", "og:url")
+    required_open_graph = (
+        "og:title",
+        "og:type",
+        "og:description",
+        "og:image",
+        "og:url",
+    )
     if any(
         not any(value for value in parser.social.get(name, []))
         for name in required_open_graph
