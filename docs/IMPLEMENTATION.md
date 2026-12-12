@@ -171,16 +171,41 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 - Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; retain `sitemap-index.xml`, curated `llms.txt`, and untouched `pages-map.xml`.
 - Adapt the existing sitemap and stylesheet-cache workflows. Formatting/auto-format and IndexNow remain out of scope.
 
-**Proposed implementation structure**
+**Approved implementation design**
 
-- `scripts/site_pages.py` — shared page discovery, URL resolution, and page metadata extraction.
-- `scripts/update_site_discovery.py` — generation and validation of sitemap/feed/list resources.
-- `scripts/seo_validator.py` — read-only technical SEO checks.
-- `tests/test_site_pages.py` and `tests/test_seo_validator.py` — standard-library unit tests with temporary fixtures.
+The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design). The approved file and workflow changes are:
+
+**New files**
+
+- `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution.
+- `scripts/update_site_discovery.py` — generation of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
+- `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
+- `tests/test_site_pages.py` — discovery, metadata, permalink, include, asset, and dependency tests.
+- `tests/test_site_discovery.py` — generated-resource and last-modified tests.
+- `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
 - `.github/workflows/seo-validation.yml` — read-only validator workflow.
-- Existing `.github/workflows/update-sitemap-lastmod.yml` and `.github/workflows/sync-stylesheet-cache.yml` — adapted to consume shared discovery, subject to approval.
 
-**Status:** Step 1 (discovery-rule finalization) is approved and documented. No discovery module, tests, website source, or workflow has been implemented or changed. Step 2 is to design and test the shared discovery module against these rules.
+**Existing files to adapt**
+
+- `.github/workflows/update-sitemap-lastmod.yml` — use the generator and shared discovery; run on every push to `main` because declared dependencies may be anywhere in the repository; commit only changed generated outputs.
+- `.github/workflows/sync-stylesheet-cache.yml` — use shared discovery to find shared `styles.css` references, including preload links; remove the hardcoded page inventory and expected link counts; run when CSS or HTML sources change.
+
+**Explicitly unchanged in this implementation**
+
+- `.github/workflows/check-source-format.yml` and `.github/workflows/auto-format-website.yml`: retain explicit file lists as formatting/safe-write boundaries.
+- IndexNow mapping and notification behavior: separate follow-up review.
+- Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, curated `llms.txt`, and `pages-map.xml`.
+- No framework, build-system, or publishing-branch change.
+
+**Dependency convention**
+
+The homepage will declare `release.json` using a generic `lastmod_dependencies` YAML block list in its front matter. The shared module will recursively resolve Liquid includes and supported local HTML assets, validate every dependency path, and use Git history to calculate page-specific timestamps. Dynamic JavaScript behavior and other dependencies that cannot be inferred reliably must be declared explicitly. Unsupported or ambiguous declarations/references fail visibly rather than producing guessed dates.
+
+**Tests and safeguards**
+
+Use Python's standard library and `unittest` with temporary fixtures. Verify discovery and URL rules, recursive includes, dependency errors/cycles, local assets, per-page timestamps, stylesheet reference updates, all generated resources, validator errors versus warnings, and validator read-only behavior. Compare generated output with current repository files before enabling workflow commits.
+
+**Status:** Step 1 (discovery-rule finalization) and Step 2 (implementation design) are approved and documented. Implementation has not started; no scripts, tests, page sources, or workflows have been changed. The next step is implementation of the shared discovery module and its tests, after the user approves moving from design to code.
 
 ## 9. Planned SEO tooling
 
@@ -304,4 +329,4 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 ## 10. Planned work status
 
-The SEO tooling described in section 9 is approved as a project direction, but implementation has not started. Keep it clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
+The SEO tooling described in section 9 is approved as a project direction, and the shared-discovery implementation design is approved and documented in section 8 and DECISIONS.md section 11. Implementation has not started. Keep planned work clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
