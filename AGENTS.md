@@ -1,16 +1,17 @@
-# LiveStagix website repository instructions
+# LiveStagix website agent instructions
 
-These instructions apply to AI coding agents and automated tools working in this repository. They define how agents must work; they are not website architecture or product documentation.
+These rules apply to AI coding agents and automated tools working in this repository. This file defines how agents must work; it is not website architecture or product documentation.
 
-## Documentation first
+## Entry point and documentation routing
 
-- Read this file before making repository changes.
-- Read `README.md` for the repository entry point and documentation index.
-- Read `docs/STRUCTURE.md` before changing pages, shared includes, styles, scripts, assets, SEO/discovery resources, or workflows.
-- Read `docs/IMPLEMENTATION.md` when a task depends on existing website functionality or its current implementation status.
-- Read `docs/DECISIONS.md` before proposing changes that could alter established architecture, publishing, distribution, or maintenance conventions.
-- Inspect the current source and workflow files as well. Documentation is a guide, not a substitute for checking the implementation. If documentation conflicts with source, report the discrepancy and establish the current behavior before editing.
-- Keep website structure and implementation explanations in the documentation files. Do not turn this file into a directory map or architecture guide.
+- The repository entry point is `README.md`. The README directs agents here for working rules and documentation guidance.
+- Follow the routing below. Do not read every document in `docs/` by default; consult only the references relevant to the current task.
+- Read `docs/STRUCTURE.md` when the task involves locating or changing pages, shared includes, styles, scripts, assets, SEO/discovery resources, workflows, or publishing. **Reason:** it explains where those parts live and how they are organized.
+- Read `docs/IMPLEMENTATION.md` when the task depends on what the website currently does, an existing feature, an external integration, or the status of an implementation. **Reason:** it records observed functionality and current maintenance observations.
+- Read `docs/DECISIONS.md` when proposing or evaluating a change to established architecture, distribution, publishing, or maintenance conventions. **Reason:** it records decisions and the constraints or rationale supported by repository evidence.
+- A task may require more than one reference. Use your judgment based on the files and behavior involved; do not read unrelated documents.
+- Always inspect the current source and relevant workflow definitions before changing implementation. Documentation is a guide, not a substitute for checking the code. If documentation conflicts with source, report the discrepancy and establish current behavior before editing.
+- Keep website structure, implementation explanations, and decision records in their respective documentation files. Do not turn this file into a directory map or architecture guide.
 
 ## Approval and scope
 
