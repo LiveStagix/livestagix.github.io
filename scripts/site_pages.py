@@ -176,19 +176,11 @@ def _validate_repo_path(value: str, context: str) -> str:
 
 def _encode_url_path(value: str) -> str:
     """Percent-encode URL path segments without double-encoding valid escapes."""
-    safe = "!def _permalink_url(path: str, front: dict[str, object]) -> str:
-    permalink = front.get("permalink")
-    if permalink is None:
-        if path == "index.html":
-            return "/"
-        if path.endswith("/index.html"):
-            return "/" + path[: -len("index.html")]
-        return "/" + path
-'()*+,;=:@-._~"
+    safe = "!$&'()*+,;=:@-._~"
     encoded_segments = []
     for segment in value.split("/"):
         encoded = quote(segment, safe=safe)
-        encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\1", encoded))
+        encoded_segments.append(re.sub(r"%25([0-9A-Fa-f]{2})", r"%\\1", encoded))
     return "/".join(encoded_segments)
 
 
