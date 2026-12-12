@@ -182,6 +182,7 @@ def _permalink_url(path: str, front: dict[str, object]) -> str:
     if (
         not value.startswith("/")
         or value.startswith("//")
+        or "//" in value
         or "://" in value
         or "?" in value
         or "#" in value
@@ -205,7 +206,7 @@ def _eligible_html(root: Path) -> list[str]:
     for path in root.rglob("*.html"):
         relative = path.relative_to(root).as_posix()
         parts = PurePosixPath(relative).parts
-        if any(part.startswith(".") or part.startswith("_") for part in parts[:-1]):
+        if any(part.startswith(".") or part.startswith("_") for part in parts):
             continue
         if any(part in EXCLUDED_DIRS for part in parts[:-1]):
             continue
