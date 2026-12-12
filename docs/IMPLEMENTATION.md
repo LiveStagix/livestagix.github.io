@@ -125,7 +125,7 @@ The existence of these files does not independently establish indexing, ranking,
 - Formatting diagnostics and a companion safe auto-format workflow.
 - IndexNow notifications from the source-format workflow for relevant public page changes.
 - Stylesheet content-hash version synchronization.
-- Sitemap and Atom feed last-modified date updates derived from Git history.
+- Sitemap and Atom feed maintenance, including page discovery and last-modified date updates derived from Git history. The current page mappings are still hardcoded and are planned for automatic discovery; this is not yet implemented.
 
 See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and responsibilities. Always inspect the workflow source before changing automation.
 
@@ -133,7 +133,7 @@ See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and re
 
 The following are maintenance observations from the repository review, not claims about user-facing runtime failures:
 
-- The current `AGENTS.md` previously contained an outdated four-page list; the authoritative published page set contains five pages.
+- The sitemap-maintenance workflow currently uses hardcoded page-path, title, and summary mappings. This limits automatic adaptation when pages are added, renamed, or removed. Replacing those mappings with automatic page discovery is approved but not yet implemented.
 - The current `llms.txt` lists four official website pages and omits the User Guide, although other repository resources include it. Its update should be handled as a separately scoped public-discovery change.
 - `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
 
@@ -145,77 +145,86 @@ The SEO initiative has two complementary capabilities.
 
 ### 8.1 Technical SEO validator
 
-**Purpose:** Detect technical SEO regressions in website source and discovery resources.
+**Purpose:** Detect technical SEO regressions in every automatically discovered published page and the site's primary discovery resources.
 
 **Proposed files:**
 
 - `scripts/seo_validator.py` — read-only validator using Python's standard library.
+- `tests/test_seo_validator.py` — standard-library unit tests using temporary repository fixtures.
 - `.github/workflows/seo-validation.yml` — dedicated GitHub Actions workflow.
+
+**Page discovery design:**
+
+- Discover page sources from the repository automatically; do not use a hardcoded list of current page paths.
+- Base discovery on the site's actual Jekyll/static-page conventions. Current authored pages use Jekyll front matter, while the repository also contains non-page HTML such as search-engine verification files.
+- Exclude Jekyll internal directories (including shared layouts/includes/data/configuration), assets, generated output, drafts, and verification/resource files that are not published content pages.
+- Account for root-level and nested page sources. Derive public URLs from repository paths and supported front matter/permalink rules; normalize directory index pages to their public directory URLs.
+- Treat a newly added eligible page as part of validation automatically. Renames and removals must naturally update the discovered set.
+- Do not use the sitemap as the only source of page discovery. Discover from source first, then compare the sitemap against that independently derived set.
+- Keep discovery logic centralized and test it with fixtures for root pages, nested pages, new pages, custom permalinks, excluded HTML, and renamed/removed pages.
+- During implementation, verify the exact Jekyll publishing behavior and exclusions against the current repository before finalizing the discovery algorithm. Do not silently assume every tracked HTML file is a public page.
 
 **Execution and constraints:**
 
 - Run automatically on pushes to `main` and pull requests targeting `main`.
 - Use read-only repository permissions.
-- Do not make network requests, install third-party dependencies, modify files, submit URLs, or perform maintenance tasks.
-- Keep separate from the existing formatting, auto-formatting, sitemap/last-modified, stylesheet-cache, and IndexNow workflows.
+- Do not make network requests, install third-party dependencies, modify website files, submit URLs, or perform maintenance tasks.
+- Keep the validator separate from sitemap/feed generation and other maintenance. It validates the generated/current sitemap; it does not write it.
 - Report errors and warnings separately. Errors fail the workflow; warnings do not.
 - Provide readable Actions logs and a GitHub Actions step summary.
-- No arbitrary runtime limit is part of the approved design.
+- Use a short defensive workflow timeout (recommended: five minutes) for this deterministic local validator. This does not apply to manual audience research.
 
 **Proposed blocking checks:**
 
 | ID | Check |
 | --- | --- |
-| E01 | A required published page is missing. |
-| E02 | A page title is missing or empty. |
-| E03 | Page titles are duplicated. |
-| E04 | A meta description is missing or empty. |
-| E05 | Meta descriptions are duplicated. |
-| E06 | A canonical URL is missing, malformed, incorrect, or duplicated. |
-| E07 | A page explicitly prohibits indexing, such as with `noindex`. |
-| E08 | Sitemap XML is invalid. |
-| E09 | The sitemap has missing, duplicate, or unexpected published-page URLs. |
-| E10 | Sitemap URLs do not match the expected canonical URLs. |
-| E11 | JSON-LD contains invalid JSON syntax. |
-| E12 | Sitemap-index XML is invalid or does not correctly reference the expected sitemap. |
+| E01 | An automatically discovered published page has a missing or empty title. |
+| E02 | A page contains multiple conflicting title declarations. |
+| E03 | A canonical URL is malformed, duplicated/conflicting, or points to an unexpected URL for that page. |
+| E04 | A published page explicitly prohibits indexing, such as with applicable `noindex` or `none` directives. |
+| E05 | Sitemap XML is invalid. |
+| E06 | The sitemap has missing, duplicate, or unexpected discovered published-page URLs. |
+| E07 | Sitemap URLs conflict with the expected canonical URLs. |
+| E08 | Applicable robots.txt rules explicitly disallow crawling of discovered published pages. |
 
 **Proposed non-blocking warnings:**
 
 | ID | Check |
 | --- | --- |
-| W01 | A meta description is outside the 25–160 character range used in the previous Bing Webmaster guidance. This is a diagnostic heuristic, not a universal ranking rule. |
-| W02 | A title is unusually short or long according to a documented heuristic, not a universal hard limit. |
-| W03 | Open Graph sharing metadata is missing or incomplete. |
-| W04 | Twitter/X Card sharing metadata is missing or incomplete. |
-| W05 | H1 usage or heading hierarchy appears missing, duplicated, or structurally suspicious. |
-| W06 | A page has no JSON-LD structured data. This is an opportunity notice, not a requirement for every page. |
-| W07 | A published page is omitted from `llms.txt`. |
-| W08 | Sitemap `lastmod` is missing, malformed, or future-dated. |
+| W01 | A meta description is missing or empty. |
+| W02 | Page titles are duplicated across different pages. |
+| W03 | Meta descriptions are duplicated across different pages. |
+| W04 | A meta description is outside the 25–160 character range used in previous Bing Webmaster guidance. This is a diagnostic heuristic, not a universal search-engine limit. |
+| W05 | A title is unusually long according to a documented heuristic, not a universal hard limit. |
+| W06 | Open Graph sharing metadata is missing or incomplete. |
+| W07 | Twitter/X Card sharing metadata is missing or incomplete. |
+| W08 | A canonical declaration is missing or malformed where it is not already a blocking conflict. |
+| W09 | Existing JSON-LD contains invalid JSON syntax. JSON-LD is not required on every page. |
+| W10 | A page has no H1. Multiple H1 elements are not automatically treated as an SEO error. |
+| W11 | An image lacks an alt attribute. An empty alt value remains valid for decorative images. |
+| W12 | The document language declaration is missing or empty. |
+| W13 | robots.txt is missing or does not declare the primary sitemap correctly. |
 
 Missing Open Graph and Twitter/X metadata must remain warnings. They must not fail validation.
 
-**Proposed discovery-resource checks:**
+**Discovery and sitemap scope:**
 
-| ID | Check |
-| --- | --- |
-| D01 | `robots.txt` is missing or has an incorrect sitemap declaration. |
-| D02 | `sitemap.txt` has missing, duplicate, or unexpected published-page URLs. |
-| D03 | `sitemap-index.xml` references a missing or unexpected sitemap. |
-| D04 | `llms.txt` contains malformed or unexpected official website URLs. |
-
-The role of `pages-map.xml` is not established. Do not make it a required validator input until its purpose and maintenance relationship have been investigated.
-
-The exact page-inventory strategy and detailed parsing/normalization rules must be confirmed during implementation inspection. Do not assume a page-discovery rule that could accidentally include drafts, test files, or non-published HTML.
+- Validate the primary `sitemap.xml` against the automatically discovered page set.
+- Validate the relevant `robots.txt` sitemap declaration and applicable crawl restrictions.
+- Do not require JSON-LD, social metadata, or a particular number of H1 elements on every page.
+- Do not initially validate `sitemap-index.xml`, `sitemap.txt`, `pages-map.xml`, or `llms.txt` as core technical requirements. Their roles and consumers differ; evaluate them separately through audience/discovery research or a later scoped decision.
+- Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
 
 **Verification plan:**
 
-- Test against temporary fixtures rather than changing live website pages to manufacture failures.
+- Test automatic discovery with temporary fixtures, including newly added and nested pages, custom permalinks, excluded verification HTML, and page removals/renames.
 - Confirm the current repository baseline and document existing warnings.
-- Exercise missing and duplicate metadata, canonical errors, `noindex`, invalid sitemap/XML, missing sitemap entries, invalid JSON-LD, and discovery-resource inconsistencies.
+- Exercise missing and duplicate metadata, canonical errors, `noindex`, invalid sitemap/XML, missing and unexpected sitemap entries, invalid JSON-LD, and robots restrictions.
 - Confirm missing social metadata and other warning-only findings do not fail the workflow.
 - Confirm blocking errors do fail it.
-- Confirm the validator makes no repository changes and the workflow has read-only permissions.
-- Review the complete workflow and script diff, then run the repository's required formatting and whitespace checks.
+- Confirm the validator makes no repository changes, performs no network requests, and the workflow has read-only permissions.
+- Verify sitemap maintenance discovers the same published page set without hardcoded page-path/title/summary mappings and preserves reliable page-specific last-modified behavior.
+- Review the complete script and workflow diffs, then run the repository's required formatting and whitespace checks.
 
 ### 8.2 Manual audience-focused SEO research
 
