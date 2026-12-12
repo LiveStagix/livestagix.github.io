@@ -69,14 +69,14 @@ def build_outputs(
             raise SiteDiscoveryError(f"{page.source}: last-modified timestamp has no timezone.")
 
     ordered_pages = sorted(pages, key=lambda page: page.url)
-    sitemap = ET.Element("urlset", {"xmlns": SITEMAP_NAMESPACE})
+    ET.register_namespace("", SITEMAP_NAMESPACE)
+    sitemap = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
     for page in ordered_pages:
         entry = ET.SubElement(sitemap, f"{{{SITEMAP_NAMESPACE}}}url")
         ET.SubElement(entry, f"{{{SITEMAP_NAMESPACE}}}loc").text = page.url
         ET.SubElement(entry, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = (
             updates[page.source].date().isoformat()
         )
-    ET.register_namespace("", SITEMAP_NAMESPACE)
     sitemap_content = _xml_bytes(sitemap)
 
     ET.register_namespace("", ATOM_NAMESPACE)
