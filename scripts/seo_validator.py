@@ -164,7 +164,7 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
     for directive_group in parser.robots:
         directives = {
             item.strip().lower().split(":", 1)[0]
-            for item in directive_group.split(",")
+            for item in re.split(r"[,\\s]+", directive_group)
             if item.strip()
         }
         if "noindex" in directives or "none" in directives:
@@ -330,14 +330,45 @@ def _check_robots(root: Path, pages: list[Page]) -> list[Finding]:
         findings.append(_finding("WARNING", "W13", "robots.txt", "robots.txt does not declare the primary sitemap URL."))
 
     wildcard_rules: list[tuple[str, str]] = []
+    googlebot_rules: list[tuple[str, str]] = []
+    bingbot_rules: list[tuple[str, str]] = []
+    has_googlebot_group = False
+    has_bingbot_group = False
+
     for agents, rules in groups:
         if "*" in agents:
             wildcard_rules.extend(rules)
+        if "googlebot" in agents:
+            has_googlebot_group = True
+            googlebot_rules.extend(rules)
+        if "bingbot" in agents:
+            has_bingbot_group = True
+            bingbot_rules.extend(rules)
+
+    crawler_rules = [("general crawlers", wildcard_rules)]
+    crawler_rules.append(
+        ("Googlebot", googlebot_rules if has_googlebot_group else wildcard_rules)
+    )
+    crawler_rules.append(
+        ("Bingbot", bingbot_rules if has_bingbot_group else wildcard_rules)
+    )
 
     for page in pages:
         path_value = urlsplit(page.url).path or "/"
-        if _robots_disallows(path_value, wildcard_rules):
-            findings.append(_finding("ERROR", "E08", page.source, f"robots.txt disallows crawling this page path: {path_value}."))
+        blocked_by = [
+            crawler
+            for crawler, rules in crawler_rules
+            if rules and _robots_disallows(path_value, rules)
+        ]
+        if blocked_by:
+            findings.append(
+                _finding(
+                    "ERROR",
+                    "E08",
+                    page.source,
+                    f"robots.txt disallows crawling this page path for: {', '.join(blocked_by)}.",
+                )
+            )
 
     return findings
 
