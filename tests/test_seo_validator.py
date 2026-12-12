@@ -174,7 +174,10 @@ layout: null
 
     def test_more_specific_allow_overrides_robots_disallow(self) -> None:
         (self.root / "robots.txt").write_text(
-            "User-agent: *\nDisallow: /\nAllow: /$\nSitemap: https://livestagix.github.io/sitemap.xml\n",
+            (
+                "User-agent: *\nDisallow: /\nAllow: /$\n"
+                "Sitemap: https://livestagix.github.io/sitemap.xml\n"
+            ),
             encoding="utf-8",
         )
         self.assertNotIn("E08", self.codes(validate_site(self.root)))
@@ -214,13 +217,25 @@ layout: null
         source = self.page_source
         for line in (
             '  <meta property="og:title" content="Example page">\n',
-            '  <meta property="og:description" content="A sufficiently descriptive example page for testing.">\n',
-            '  <meta property="og:image" content="https://livestagix.github.io/social-preview.png">\n',
+            (
+                '  <meta property="og:description" '
+                'content="A sufficiently descriptive example page for testing.">\n'
+            ),
+            (
+                '  <meta property="og:image" '
+                'content="https://livestagix.github.io/social-preview.png">\n'
+            ),
             '  <meta property="og:url" content="https://livestagix.github.io/">\n',
             '  <meta name="twitter:card" content="summary_large_image">\n',
             '  <meta name="twitter:title" content="Example page">\n',
-            '  <meta name="twitter:description" content="A sufficiently descriptive example page for testing.">\n',
-            '  <meta name="twitter:image" content="https://livestagix.github.io/social-preview.png">\n',
+            (
+                '  <meta name="twitter:description" '
+                'content="A sufficiently descriptive example page for testing.">\n'
+            ),
+            (
+                '  <meta name="twitter:image" '
+                'content="https://livestagix.github.io/social-preview.png">\n'
+            ),
         ):
             source = source.replace(line, "")
         self.write_page("index.html", source)
@@ -266,7 +281,10 @@ layout: null
         self.write_page(
             "index.html",
             self.page_source.replace(
-                '<meta name="description" content="A sufficiently descriptive example page for testing.">',
+                (
+                    '<meta name="description" '
+                    'content="A sufficiently descriptive example page for testing.">'
+                ),
                 "",
             ),
         )
