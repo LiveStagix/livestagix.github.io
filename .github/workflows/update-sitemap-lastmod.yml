@@ -1,36 +1,21 @@
-name: Update sitemap and Atom feed dates
+name: Update sitemap and website feeds
 
 on:
   push:
     branches:
       - main
-    paths:
-      - index.html
-      - user-guide/index.html
-      - about/index.html
-      - privacy-policy/index.html
-      - security/index.html
-      - _includes/header.html
-      - _includes/footer.html
-      - _includes/clarity.html
-      - styles.css
-      - script.js
-      - release.json
-      - sitemap.xml
-      - feed.xml
-      - .github/workflows/update-sitemap-lastmod.yml
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: website-sitemap-lastmod-main
+  group: website-discovery-resources-main
   cancel-in-progress: false
 
 jobs:
-  update-sitemap:
-    name: Generate page-specific sitemap and Atom dates
+  update-discovery:
+    name: Generate page discovery resources
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -40,316 +25,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Update sitemap and Atom feed from source history
+      - name: Generate sitemap and feeds from discovered pages
         shell: bash
         run: |
-          python3 - <<'PY'
-          from datetime import datetime, timezone
-          from pathlib import Path
-          import re
-          import subprocess
-          import xml.etree.ElementTree as ET
+          set -euo pipefail
 
-          sitemap_path = Path("sitemap.xml")
-          atom_path = Path("feed.xml")
+          if [[ "${GITHUB_REF_NAME}" != "main" ]]; then
+            echo "::error::This maintenance workflow may only run against main."
+            exit 1
+          fi
 
-          shared_source_files = [
-              "_includes/header.html",
-              "_includes/footer.html",
-              "_includes/clarity.html",
-              "styles.css",
-              "script.js",
-          ]
+          python3 -m scripts.update_site_discovery
 
-          page_source_files = {
-              "https://livestagix.github.io/": "index.html",
-              "https://livestagix.github.io/user-guide/": "user-guide/index.html",
-              "https://livestagix.github.io/about/": "about/index.html",
-              "https://livestagix.github.io/privacy-policy/": "privacy-policy/index.html",
-              "https://livestagix.github.io/security/": "security/index.html",
-          }
-
-          page_additional_source_files = {
-              "https://livestagix.github.io/": ["release.json"],
-          }
-
-          page_titles = {
-              "https://livestagix.github.io/": "LiveStagix",
-              "https://livestagix.github.io/user-guide/": "LiveStagix User Guide",
-              "https://livestagix.github.io/about/": "About LiveStagix",
-              "https://livestagix.github.io/privacy-policy/": "LiveStagix Privacy Policy",
-              "https://livestagix.github.io/security/": "LiveStagix Security & Integrity",
-          }
-
-          page_summaries = {
-              "https://livestagix.github.io/": "Official website for the LiveStagix Android live wallpaper app.",
-              "https://livestagix.github.io/user-guide/": "Documentation and instructions for using LiveStagix.",
-              "https://livestagix.github.io/about/": "Project background and information about LiveStagix.",
-              "https://livestagix.github.io/privacy-policy/": "Privacy information for the LiveStagix website and Android app.",
-              "https://livestagix.github.io/security/": "Release verification and security information for LiveStagix.",
-          }
-
-          if not sitemap_path.is_file():
-              raise SystemExit("sitemap.xml was not found.")
-
-          all_page_sources = [
-              *shared_source_files,
-              *page_source_files.values(),
-              *(
-                  source_file
-                  for additional_sources in page_additional_source_files.values()
-                  for source_file in additional_sources
-              ),
-          ]
-
-          for source_file in all_page_sources:
-              if not Path(source_file).is_file():
-                  raise SystemExit(f"Required page source is missing: {source_file}")
-
-          page_dates = {}
-          page_updated = {}
-
-          for url, page_source in page_source_files.items():
-              source_updates = []
-
-              for source_file in [
-                  page_source,
-                  *shared_source_files,
-                  *page_additional_source_files.get(url, []),
-              ]:
-                  result = subprocess.run(
-                      [
-                          "git",
-                          "log",
-                          "-1",
-                          "--format=%cI",
-                          "HEAD",
-                          "--",
-                          source_file,
-                      ],
-                      check=True,
-                      capture_output=True,
-                      text=True,
-                  )
-
-                  value = result.stdout.strip()
-                  if not value:
-                      raise SystemExit(
-                          f"No Git modification date was found for {source_file}."
-                      )
-
-                  source_updates.append(datetime.fromisoformat(value))
-
-              latest_update = max(source_updates)
-              page_dates[url] = latest_update.date().isoformat()
-              page_updated[url] = (
-                  latest_update.astimezone(timezone.utc)
-                  .replace(microsecond=0)
-                  .isoformat()
-                  .replace("+00:00", "Z")
-              )
-
-          original = sitemap_path.read_text(encoding="utf-8")
-          root = ET.fromstring(original)
-          namespace = {
-              "sm": "http://www.sitemaps.org/schemas/sitemap/0.9"
-          }
-
-          existing_urls = set()
-          for entry in root.findall("sm:url", namespace):
-              location = entry.find("sm:loc", namespace)
-              last_modified = entry.find("sm:lastmod", namespace)
-
-              if location is None or not location.text:
-                  raise SystemExit("A sitemap entry is missing its URL.")
-              if last_modified is None:
-                  raise SystemExit(
-                      f"The sitemap entry for {location.text.strip()} "
-                      "is missing its lastmod element."
-                  )
-
-              url = location.text.strip()
-              if url in existing_urls:
-                  raise SystemExit(f"Duplicate sitemap URL found: {url}")
-
-              existing_urls.add(url)
-
-          expected_urls = set(page_dates)
-          if existing_urls != expected_urls:
-              missing = sorted(expected_urls - existing_urls)
-              unexpected = sorted(existing_urls - expected_urls)
-              raise SystemExit(
-                  f"Sitemap URL mismatch. Missing: {missing}; "
-                  f"unexpected: {unexpected}"
-              )
-
-          entry_pattern = re.compile(
-              r"(?P<prefix><url>\s*<loc>(?P<url>[^<]+)</loc>\s*<lastmod>)"
-              r"[^<]*(?P<suffix></lastmod>\s*</url>)",
-              re.DOTALL,
-          )
-
-          replaced_urls = set()
-
-          def replace_lastmod(match):
-              url = match.group("url").strip()
-              if url not in page_dates:
-                  raise SystemExit(f"Unexpected URL in sitemap: {url}")
-
-              replaced_urls.add(url)
-              return (
-                  match.group("prefix")
-                  + page_dates[url]
-                  + match.group("suffix")
-              )
-
-          updated, replacement_count = entry_pattern.subn(
-              replace_lastmod,
-              original,
-          )
-
-          if replaced_urls != expected_urls or replacement_count != len(expected_urls):
-              raise SystemExit(
-                  "Could not safely update every sitemap lastmod value."
-              )
-
-          updated_root = ET.fromstring(updated)
-          for entry in updated_root.findall("sm:url", namespace):
-              location = entry.find("sm:loc", namespace)
-              last_modified = entry.find("sm:lastmod", namespace)
-              url = location.text.strip()
-              actual_date = last_modified.text.strip() if last_modified.text else ""
-
-              if actual_date != page_dates[url]:
-                  raise SystemExit(
-                      f"Validation failed for {url}: expected "
-                      f"{page_dates[url]}, found {actual_date}."
-                  )
-
-              print(f"{url}  {actual_date}")
-
-          if updated != original:
-              with sitemap_path.open("w", encoding="utf-8", newline="") as sitemap:
-                  sitemap.write(updated)
-              print("Updated sitemap.xml.")
-          else:
-              print("All sitemap lastmod values are already up to date.")
-
-          atom_namespace = "http://www.w3.org/2005/Atom"
-          atom_feed_url = "https://livestagix.github.io/feed.xml"
-          atom_home_url = "https://livestagix.github.io/"
-
-          def atom_tag(name):
-              return f"{{{atom_namespace}}}{name}"
-
-          ET.register_namespace("", atom_namespace)
-
-          feed = ET.Element(
-              atom_tag("feed"),
-              {"{http://www.w3.org/XML/1998/namespace}lang": "en"},
-          )
-          ET.SubElement(feed, atom_tag("id")).text = atom_feed_url
-          ET.SubElement(feed, atom_tag("title")).text = "LiveStagix Website"
-          ET.SubElement(feed, atom_tag("updated")).text = max(page_updated.values())
-
-          author = ET.SubElement(feed, atom_tag("author"))
-          ET.SubElement(author, atom_tag("name")).text = "LiveStagix"
-          ET.SubElement(author, atom_tag("uri")).text = atom_home_url
-
-          ET.SubElement(
-              feed,
-              atom_tag("link"),
-              {
-                  "rel": "self",
-                  "type": "application/atom+xml",
-                  "href": atom_feed_url,
-              },
-          )
-          ET.SubElement(
-              feed,
-              atom_tag("link"),
-              {
-                  "rel": "alternate",
-                  "type": "text/html",
-                  "href": atom_home_url,
-              },
-          )
-          ET.SubElement(
-              feed,
-              atom_tag("generator"),
-              {"uri": "https://github.com/LiveStagix/livestagix.github.io"},
-          ).text = "LiveStagix website"
-
-          for url, title in page_titles.items():
-              entry = ET.SubElement(feed, atom_tag("entry"))
-              ET.SubElement(entry, atom_tag("id")).text = url
-              ET.SubElement(entry, atom_tag("title")).text = title
-              ET.SubElement(entry, atom_tag("updated")).text = page_updated[url]
-              ET.SubElement(
-                  entry,
-                  atom_tag("link"),
-                  {
-                      "rel": "alternate",
-                      "type": "text/html",
-                      "href": url,
-                  },
-              )
-              ET.SubElement(entry, atom_tag("summary")).text = page_summaries[url]
-
-          ET.indent(feed, space="  ")
-          atom_content = (
-              '<?xml version="1.0" encoding="utf-8"?>'
-              + chr(10)
-              + ET.tostring(feed, encoding="unicode")
-              + chr(10)
-          )
-
-          validated_feed = ET.fromstring(atom_content)
-          if validated_feed.tag != atom_tag("feed"):
-              raise SystemExit("Generated file is not an Atom 1.0 feed.")
-
-          entries = validated_feed.findall(atom_tag("entry"))
-          entry_urls = {
-              entry.findtext(atom_tag("id"))
-              for entry in entries
-          }
-
-          if entry_urls != expected_urls or len(entries) != len(expected_urls):
-              raise SystemExit("Generated Atom feed does not contain exactly the five expected pages.")
-
-          for entry in entries:
-              url = entry.findtext(atom_tag("id"))
-              updated_at = entry.findtext(atom_tag("updated"))
-              if updated_at != page_updated[url]:
-                  raise SystemExit(f"Atom updated timestamp mismatch for {url}.")
-
-          feed_updated = validated_feed.findtext(atom_tag("updated"))
-          if feed_updated != max(page_updated.values()):
-              raise SystemExit("Atom feed-level updated timestamp is incorrect.")
-
-          original_atom = (
-              atom_path.read_text(encoding="utf-8")
-              if atom_path.is_file()
-              else None
-          )
-          if atom_content != original_atom:
-              with atom_path.open("w", encoding="utf-8", newline="") as atom_file:
-                  atom_file.write(atom_content)
-              print("Updated feed.xml.")
-          else:
-              print("All Atom feed updated timestamps are already up to date.")
-          PY
-
-      - name: Commit updated sitemap and Atom feed
+      - name: Commit changed discovery resources
         shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml feed.xml
+          git add sitemap.xml feed.xml rss.xml sitemap.txt
 
-          if ! git diff --cached --quiet; then
-            git commit -m "Update sitemap and Atom feed dates"
-            git push
-          else
-            echo "Sitemap and Atom feed dates are already up to date."
+          if git diff --cached --quiet; then
+            echo "All discovery resources are already up to date."
+            exit 0
           fi
+
+          git commit -m "Update sitemap and website feeds"
+          git push origin HEAD:main
