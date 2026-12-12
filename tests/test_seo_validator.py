@@ -129,6 +129,23 @@ layout: null
         self.write_page("index.html", duplicated)
         self.assertIn("E03", self.codes(validate_site(self.root)))
 
+    def test_unexpected_absolute_canonical_url_is_blocking(self) -> None:
+        source = self.page_source.replace(
+            'href="https://livestagix.github.io/"',
+            'href="https://example.com/"',
+            1,
+        )
+        self.write_page("index.html", source)
+        self.assertIn("E03", self.codes(validate_site(self.root)))
+
+    def test_empty_and_nonempty_title_declarations_conflict(self) -> None:
+        source = self.page_source.replace(
+            "<title>Example page</title>",
+            "<title></title><title>Example page</title>",
+        )
+        self.write_page("index.html", source)
+        self.assertIn("E02", self.codes(validate_site(self.root)))
+
     def test_missing_canonical_is_a_warning(self) -> None:
         self.write_page(
             "index.html",
@@ -170,6 +187,10 @@ layout: null
         self.assertIn("E05", self.codes(validate_site(self.root)))
 
     def test_sitemap_missing_duplicate_and_unexpected_urls_are_reported(self) -> None:
+        self.write_page(
+            "other.html",
+            "---\\nlayout: null\\n---\\n<title>Other page</title>",
+        )
         self.write_sitemap(
             [
                 "https://livestagix.github.io/",
