@@ -122,6 +122,7 @@ The existence of these files does not independently establish indexing, ranking,
 **Implemented workflows**
 
 - Read-only source-formatting and whitespace validation.
+- Manual, read-only repository verification.
 - A separate manual auto-format workflow that writes only to `Development`.
 - IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
 - Stylesheet content-hash version synchronization.
