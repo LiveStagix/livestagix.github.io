@@ -117,7 +117,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Do not impose an arbitrary execution-time limit. A research run may take the time needed to complete its requested scope; report genuine access failures or incomplete research transparently.
 - Research produces recommendations only. Do not change website content, metadata, or structure without the user's explicit approval.
 
-**Implementation status:** These are approved project decisions, not claims that either capability has been implemented. Detailed implementation and verification work belongs in `docs/IMPLEMENTATION.md`.
+**Implementation status:** The technical validator and its automatic read-only workflow are implemented in source on `Development`; runtime verification remains pending. Manual audience-focused research remains planned and manual-only. Detailed status and verification results belong in `docs/IMPLEMENTATION.md`.
 
 
 ## 10. Automatic published-page discovery
