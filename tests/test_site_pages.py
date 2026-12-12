@@ -50,9 +50,9 @@ class SitePagesTests(unittest.TestCase):
   <title>Example page</title>
   <meta name="description" content="An example description.">
   <link rel="icon" href="/favicon.png">
-  <link rel="preload" href="styles.css?v=old" as="style">
-  <link rel="stylesheet" href="styles.css?v=old">
-  <script src="script.js"></script>
+  <link rel="preload" href="/styles.css?v=old" as="style">
+  <link rel="stylesheet" href="/styles.css?v=old">
+  <script src="/script.js"></script>
 </head>
 <body>
   {% include header.html %}
