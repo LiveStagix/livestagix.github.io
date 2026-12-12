@@ -200,6 +200,7 @@ def generate(root: Path, git_ref: str = "HEAD") -> list[str]:
     pages = discover_pages(root)
     if not pages:
         raise SiteDiscoveryError("No published front-matter HTML pages were discovered.")
+    _validate_feed_titles(pages)
     updates = {
         page.source: latest_dependency_update(root, page.dependencies, git_ref)
         for page in pages
