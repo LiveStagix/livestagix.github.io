@@ -241,6 +241,20 @@ def _resolve_local_file(root: Path, page_path: str, reference: str, context: str
     return normalized
 
 
+def _include_name(value: str) -> str:
+    name = value.strip().strip("'\"")
+    parts = name.split("/")
+    if (
+        not name
+        or name.startswith("/")
+        or "\\" in name
+        or any(part in {"", ".", ".."} for part in parts)
+        or any(token in name for token in ("{{", "}}", "{%", "%}"))
+    ):
+        raise SiteDiscoveryError(f"Unsupported Liquid include path: {name!r}.")
+    return name
+
+
 def _include_dependencies(
     root: Path,
     include_name: str,
@@ -265,9 +279,7 @@ def _include_dependencies(
         if resolved:
             dependencies.add(resolved)
     for match in re.finditer(r"{%\s*include\s+([^%]+?)\s*%}", source):
-        name = match.group(1).strip().strip("'\"")
-        if not name or "/" in name or "\\" in name or name.startswith("."):
-            raise SiteDiscoveryError(f"Unsupported Liquid include path: {name!r}.")
+        name = _include_name(match.group(1))
         dependencies.update(
             _include_dependencies(root, name, (*stack, include_path), page_path)
         )
@@ -291,9 +303,7 @@ def analyze_page(root: Path, page_path: str) -> Page:
 
     dependencies = {page_path}
     for match in re.finditer(r"{%\s*include\s+([^%]+?)\s*%}", body):
-        name = match.group(1).strip().strip("'\"")
-        if not name or "/" in name or "\\" in name or name.startswith("."):
-            raise SiteDiscoveryError(f"{page_path}: unsupported Liquid include path {name!r}.")
+        name = _include_name(match.group(1))
         dependencies.update(_include_dependencies(root, name, (), page_path))
 
     for attribute, reference in parser.asset_refs:
