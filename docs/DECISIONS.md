@@ -174,3 +174,85 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 **Trade-offs:** Front matter becomes the explicit convention for new authored HTML pages. The first implementation is intentionally limited to HTML and simple static permalinks; broader Jekyll features or Markdown page support require a later deliberate extension.
 
 **Affected systems:** Shared page discovery, technical SEO validation, sitemap/feed maintenance, and stylesheet-cache synchronization. No website code or workflow has been changed by recording this decision.
+
+
+## 11. Shared page-discovery implementation design
+
+**Decision date:** 2026-12-12
+
+**Status:** Approved implementation design. Documentation is updated; implementation has not started.
+
+**Problem addressed:** Section 10 establishes which files are published pages. This section defines how the shared discovery module, last-modified dependency tracking, and the two maintenance workflows will implement those rules without reintroducing page-specific inventories.
+
+### Shared module and page records
+
+- Add `scripts/site_pages.py` as the single implementation of page discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and last-modified dependency resolution.
+- Keep the public site origin `https://livestagix.github.io` in one module-level constant.
+- Return structured page records containing at least the source path, resolved public URL, document title, meta description, stylesheet references, and validated dependency paths.
+- Do not maintain page-path-to-title, page-path-to-summary, page-path-to-stylesheet-count, or page-URL-to-dependency dictionaries.
+- Use Python's standard library only. Do not add a YAML parser or another third-party dependency for this first implementation.
+
+### Front matter dependency declaration
+
+- Use a generic per-page front-matter field named `lastmod_dependencies`.
+- Its initial supported syntax is a YAML block list of repository-relative file paths, for example:
+
+  ```yaml
+  ---
+  layout: null
+  lastmod_dependencies:
+    - release.json
+  ---
+  ```
+
+- The first implementation accepts only simple, unquoted or quoted path items in this list. Reject duplicate declarations, inline lists, nested structures, Liquid expressions, absolute paths, traversal outside the repository, missing files, and unsupported syntax with a clear discovery/dependency error.
+- The homepage will declare `release.json` through this field. No page URL or page filename mapping is permitted in Python.
+- Paths are resolved relative to the repository root, not relative to the page directory.
+
+### Dependency resolution and lastmod
+
+- Always include each page's own source file in its dependency set.
+- Parse Liquid `include` references in each page and recursively in included files under `_includes/`. Track each referenced include once. A missing include, include escaping the allowed include directory, or include cycle is an explicit dependency error; do not silently omit it.
+- Inspect local HTML asset references in supported `link`, `script`, and media/image `src`/stylesheet `href` attributes. Resolve root-relative and page-relative repository paths, ignore external URLs, data URLs, fragments, and non-file navigation links, and track existing local files that can be resolved unambiguously.
+- Do not recursively parse CSS `url()`, JavaScript runtime fetches, dynamically constructed paths, `srcset`, or arbitrary runtime behavior in this first version. Such dependencies must be declared explicitly when they affect page content or presentation and cannot be inferred reliably.
+- Validate every inferred or declared dependency: it must resolve to an existing file inside the repository. Ambiguous or invalid supported references must produce a clear error rather than a guessed date.
+- Determine a page's last-modified timestamp from the latest Git commit affecting any file in that page's resolved dependency set. Preserve page-specific dates; a change to one dependency must not update unrelated pages.
+- Use the resulting timestamp consistently for the sitemap date and feed entry update time.
+
+### Stylesheet-cache maintenance
+
+- Adapt `.github/workflows/sync-stylesheet-cache.yml` to consume the page records from `site_pages.py`.
+- Discover local references resolving to the shared root `styles.css`; do not maintain expected per-page reference counts or a page inventory.
+- Update the existing `v` query parameter on every discovered shared stylesheet reference, including preload references. Preserve the relative/absolute path form and other query parameters.
+- Fail safely if a discovered shared stylesheet reference cannot be updated unambiguously. Do not rewrite unrelated links or page content.
+- Run the workflow when `styles.css` changes or an HTML source changes, so a newly added or changed page is checked. Keep its bounded retry/reset-and-regenerate behavior for concurrent pushes.
+
+### Discovery-resource generator
+
+- Add `scripts/update_site_discovery.py` and adapt the existing `update-sitemap-lastmod.yml`; do not create a second sitemap-maintenance workflow.
+- Generate `sitemap.xml`, Atom `feed.xml`, RSS `rss.xml`, and `sitemap.txt` from the same discovered page records and their validated timestamps.
+- Use HTML title and meta description values for feed entries. Missing metadata remains a validator finding; the generator must not invent page-specific fallback copy.
+- Keep `sitemap-index.xml` unchanged as the stable pointer, keep `llms.txt` editorially curated, and leave `pages-map.xml` untouched.
+- Because front matter may declare dependencies at arbitrary repository paths, run the generator on every push to `main` rather than relying on an incomplete hardcoded path filter. The generator must be idempotent and commit only when generated output changes.
+- Preserve write permissions only for this maintenance workflow. The technical validator remains a separate read-only workflow.
+
+### Technical validator and workflow boundaries
+
+- Add `scripts/seo_validator.py` and `.github/workflows/seo-validation.yml` as already specified in section 9.
+- The validator imports the shared discovery implementation but never invokes the generator or writes repository files.
+- The stylesheet-cache workflow uses shared discovery only for page and stylesheet-reference identification; it does not generate sitemap/feed resources.
+- Keep `check-source-format.yml`, `auto-format-website.yml`, and IndexNow page-notification behavior unchanged in this implementation. Their explicit file allowlists and notification mappings require separate review.
+
+### Tests and verification
+
+- Use standard-library `unittest` tests with temporary repository fixtures; do not require a full Jekyll build or network access for unit tests.
+- Add `tests/test_site_pages.py`, `tests/test_site_discovery.py`, and `tests/test_seo_validator.py`.
+- Cover discovery, URL/permalink validation, metadata extraction, recursive includes, include failures/cycles, local asset resolution, explicit dependency validation, per-page Git dependency selection, stylesheet reference updates, all four generated outputs, validator severity behavior, and validator read-only behavior.
+- Before enabling workflow writes, compare generated outputs with the current repository resources and inspect the complete diff. Verify a newly added fixture page flows through discovery and all applicable maintenance outputs without a page-specific mapping.
+- Do not change the website's public page structure, Jekyll configuration, framework, or publishing branch as part of this work.
+
+**Alternatives rejected:** A separate inventory per workflow was rejected because it recreates the current drift problem. A full YAML/Jekyll parser or a Jekyll build dependency was rejected for this first lightweight implementation. Guessing dynamic JavaScript dependencies was rejected because static analysis cannot reliably identify arbitrary runtime behavior.
+
+**Trade-offs:** The first dependency resolver deliberately supports a documented subset of front matter and local asset syntax. Unsupported or ambiguous cases fail visibly and can be extended later through a separate decision. Running the discovery generator on every main-branch push costs a small amount of Actions time but avoids missing arbitrary declared dependency changes.
+
+**Affected files:** New shared module, generator, validator, three test modules, and validator workflow; adapted sitemap/feed and stylesheet-cache workflows; documentation updates. Existing page content and the publishing configuration remain unchanged.
