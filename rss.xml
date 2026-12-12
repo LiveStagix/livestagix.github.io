@@ -4,35 +4,41 @@
     <title>LiveStagix Website</title>
     <link>https://livestagix.github.io/</link>
     <description>Official pages of the LiveStagix website.</description>
+    <lastBuildDate>Sat, 12 Dec 2026 09:37:54 +0000</lastBuildDate>
     <item>
-      <title>LiveStagix</title>
+      <title>LiveStagix — Your screen, in motion.</title>
       <link>https://livestagix.github.io/</link>
       <guid isPermaLink="true">https://livestagix.github.io/</guid>
-      <description>Official website for the LiveStagix Android live wallpaper app.</description>
+      <description>LiveStagix is an Android live wallpaper app for your own photos and videos, with gyro motion, video playback and device-aware media tuning.</description>
+      <pubDate>Sat, 12 Dec 2026 09:37:54 +0000</pubDate>
     </item>
     <item>
-      <title>User Guide</title>
-      <link>https://livestagix.github.io/user-guide/</link>
-      <guid isPermaLink="true">https://livestagix.github.io/user-guide/</guid>
-      <description>User guide for the LiveStagix app.</description>
-    </item>
-    <item>
-      <title>About</title>
+      <title>About LiveStagix — Project &amp; Developer</title>
       <link>https://livestagix.github.io/about/</link>
       <guid isPermaLink="true">https://livestagix.github.io/about/</guid>
-      <description>About the LiveStagix project.</description>
+      <description>Discover the LiveStagix Android live wallpaper app, its independent development, privacy approach, verified releases, Google Play listing and official APK.</description>
+      <pubDate>Wed, 09 Dec 2026 06:14:58 +0000</pubDate>
     </item>
     <item>
-      <title>Privacy Policy</title>
+      <title>Privacy Policy — LiveStagix</title>
       <link>https://livestagix.github.io/privacy-policy/</link>
       <guid isPermaLink="true">https://livestagix.github.io/privacy-policy/</guid>
-      <description>Privacy policy for LiveStagix.</description>
+      <description>Learn how LiveStagix handles app media, settings, local backups, diagnostics, third-party services and Microsoft Clarity analytics.</description>
+      <pubDate>Wed, 02 Dec 2026 05:44:17 +0000</pubDate>
     </item>
     <item>
-      <title>Security</title>
+      <title>Security &amp; Integrity — LiveStagix</title>
       <link>https://livestagix.github.io/security/</link>
       <guid isPermaLink="true">https://livestagix.github.io/security/</guid>
-      <description>Security information and independent scan details for LiveStagix.</description>
+      <description>Verify the official LiveStagix Android APK, signing certificate and VirusTotal scan for the package selected for your device.</description>
+      <pubDate>Sun, 22 Nov 2026 10:51:45 +0000</pubDate>
+    </item>
+    <item>
+      <title>LiveStagix User Guide — Setup, Motion, Tuning &amp; Backup</title>
+      <link>https://livestagix.github.io/user-guide/</link>
+      <guid isPermaLink="true">https://livestagix.github.io/user-guide/</guid>
+      <description>Learn how to set up LiveStagix, prepare photo and video wallpapers, configure motion and enhancements, use Media Tuner and manage backups.</description>
+      <pubDate>Wed, 02 Dec 2026 05:44:17 +0000</pubDate>
     </item>
   </channel>
 </rss>

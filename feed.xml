@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://livestagix.github.io/feed.xml</id>
   <title>LiveStagix Website</title>
-  <updated>2026-12-09T06:14:58Z</updated>
+  <updated>2026-12-12T09:37:54Z</updated>
   <author>
     <name>LiveStagix</name>
     <uri>https://livestagix.github.io/</uri>
@@ -12,37 +12,37 @@
   <generator uri="https://github.com/LiveStagix/livestagix.github.io">LiveStagix website</generator>
   <entry>
     <id>https://livestagix.github.io/</id>
-    <title>LiveStagix</title>
-    <updated>2026-12-02T05:44:17Z</updated>
+    <title>LiveStagix — Your screen, in motion.</title>
+    <updated>2026-12-12T09:37:54Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/" />
-    <summary>Official website for the LiveStagix Android live wallpaper app.</summary>
-  </entry>
-  <entry>
-    <id>https://livestagix.github.io/user-guide/</id>
-    <title>LiveStagix User Guide</title>
-    <updated>2026-12-02T05:44:17Z</updated>
-    <link rel="alternate" type="text/html" href="https://livestagix.github.io/user-guide/" />
-    <summary>Documentation and instructions for using LiveStagix.</summary>
+    <summary>LiveStagix is an Android live wallpaper app for your own photos and videos, with gyro motion, video playback and device-aware media tuning.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/about/</id>
-    <title>About LiveStagix</title>
+    <title>About LiveStagix — Project &amp; Developer</title>
     <updated>2026-12-09T06:14:58Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/about/" />
-    <summary>Project background and information about LiveStagix.</summary>
+    <summary>Discover the LiveStagix Android live wallpaper app, its independent development, privacy approach, verified releases, Google Play listing and official APK.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/privacy-policy/</id>
-    <title>LiveStagix Privacy Policy</title>
+    <title>Privacy Policy — LiveStagix</title>
     <updated>2026-12-02T05:44:17Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/privacy-policy/" />
-    <summary>Privacy information for the LiveStagix website and Android app.</summary>
+    <summary>Learn how LiveStagix handles app media, settings, local backups, diagnostics, third-party services and Microsoft Clarity analytics.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/security/</id>
-    <title>LiveStagix Security &amp; Integrity</title>
+    <title>Security &amp; Integrity — LiveStagix</title>
     <updated>2026-11-22T10:51:45Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/security/" />
-    <summary>Release verification and security information for LiveStagix.</summary>
+    <summary>Verify the official LiveStagix Android APK, signing certificate and VirusTotal scan for the package selected for your device.</summary>
+  </entry>
+  <entry>
+    <id>https://livestagix.github.io/user-guide/</id>
+    <title>LiveStagix User Guide — Setup, Motion, Tuning &amp; Backup</title>
+    <updated>2026-12-02T05:44:17Z</updated>
+    <link rel="alternate" type="text/html" href="https://livestagix.github.io/user-guide/" />
+    <summary>Learn how to set up LiveStagix, prepare photo and video wallpapers, configure motion and enhancements, use Media Tuner and manage backups.</summary>
   </entry>
 </feed>
