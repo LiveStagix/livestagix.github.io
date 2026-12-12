@@ -282,6 +282,7 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Do not require JSON-LD, social metadata, or a particular number of H1 elements on every page.
 - Do not initially validate `sitemap-index.xml`, `sitemap.txt`, `pages-map.xml`, or `llms.txt` as core technical requirements. Their roles and consumers differ; evaluate them separately through audience/discovery research or a later scoped decision.
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
+- The generator rejects missing or conflicting page titles before calculating dependency dates or building feed resources. Missing descriptions remain empty in generated feed entries; no fallback copy is invented.
 
 **Verification requirements still pending:**
 
