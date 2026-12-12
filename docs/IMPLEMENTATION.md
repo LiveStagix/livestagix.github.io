@@ -176,15 +176,15 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 
 The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design). The approved file and workflow changes are:
 
-**Implemented files in Development**
+**Shared-discovery files and pending validator files**
 
 - `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution. Includes URL-segment encoding and conflicting-description detection.
 - `scripts/update_site_discovery.py` — generation and read-only consistency checking of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
-- `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
+- Pending: `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
 - `tests/test_site_pages.py` — discovery, metadata, permalink, include, asset, and dependency tests.
 - `tests/test_site_discovery.py` — generated-resource and last-modified tests.
-- `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
-- `.github/workflows/seo-validation.yml` — read-only validator workflow.
+- Pending: `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
+- Pending: `.github/workflows/seo-validation.yml` — read-only validator workflow.
 
 **Existing files to adapt**
 
