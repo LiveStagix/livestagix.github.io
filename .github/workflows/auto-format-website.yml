@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: livestagix-auto-format-development
@@ -13,6 +13,8 @@ concurrency:
 jobs:
   auto-format:
     if: github.ref == 'refs/heads/Development'
+    permissions:
+      contents: write
     name: Format and commit approved website source on Development
     runs-on: ubuntu-latest
     timeout-minutes: 10
