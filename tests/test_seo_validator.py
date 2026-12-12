@@ -151,6 +151,20 @@ layout: null
         )
         self.assertIn("E04", self.codes(validate_site(self.root)))
 
+    def test_sitemap_outside_site_origin_is_blocking(self) -> None:
+        self.write_sitemap(["https://example.com/"])
+        self.assertIn("E07", self.codes(validate_site(self.root)))
+
+    def test_invalid_sitemap_lastmod_is_blocking(self) -> None:
+        (self.root / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            '<url><loc>https://livestagix.github.io/</loc>'
+            '<lastmod>not-a-date</lastmod></url></urlset>',
+            encoding="utf-8",
+        )
+        self.assertIn("E05", self.codes(validate_site(self.root)))
+
     def test_sitemap_invalid_xml_is_blocking(self) -> None:
         (self.root / "sitemap.xml").write_text("<urlset>", encoding="utf-8")
         self.assertIn("E05", self.codes(validate_site(self.root)))
@@ -165,6 +179,15 @@ layout: null
         )
         findings = validate_site(self.root)
         self.assertIn("E06", self.codes(findings))
+
+    def test_missing_sitemap_declaration_is_warning_only(self) -> None:
+        (self.root / "robots.txt").write_text(
+            "User-agent: *\\nAllow: /\\n",
+            encoding="utf-8",
+        )
+        findings = validate_site(self.root)
+        self.assertIn("W13", self.codes(findings))
+        self.assertFalse(any(item.severity == "ERROR" for item in findings))
 
     def test_robots_disallow_is_blocking(self) -> None:
         (self.root / "robots.txt").write_text(
@@ -213,6 +236,19 @@ layout: null
             if item.code == "E00" and item.source == "page discovery"
         ]
         self.assertEqual(len(discovery_errors), 2)
+
+    def test_description_and_title_length_heuristics_are_warnings(self) -> None:
+        source = self.page_source.replace(
+            "<title>Example page</title>",
+            "<title>" + ("Long title " * 7) + "</title>",
+        ).replace(
+            'content="A sufficiently descriptive example page for testing."',
+            'content="Short description."',
+            1,
+        )
+        self.write_page("index.html", source)
+        codes = self.codes(validate_site(self.root))
+        self.assertTrue({"W04", "W05"}.issubset(codes))
 
     def test_missing_sharing_metadata_is_warning_only(self) -> None:
         source = self.page_source
