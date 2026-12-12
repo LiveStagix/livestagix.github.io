@@ -18,7 +18,10 @@ These rules apply to AI coding agents and automated tools working in this reposi
 - Inspect the relevant page, styles, scripts, shared components, workflows, and related pages before proposing a change.
 - Do not make a website code or configuration change until the user has approved that specific modification. Explain the finding and smallest proposed change first.
 - After approval, make only the changes needed for the task. Do not bundle unrelated redesigns, SEO edits, refactors, documentation rewrites, or content changes.
-- Work on the `main` branch. Do not create another deployment branch or change GitHub Pages publishing settings unless explicitly requested.
+- Use `Development` as the working branch for website implementation, fixes, and documentation changes. Do not make routine development commits directly to `main`.
+- Treat `main` as the production branch and GitHub Pages publishing source. Promote completed, reviewed changes from `Development` to `main` through a pull request; do not merge unfinished work.
+- Keep production publishing and maintenance workflows scoped to `main`. Before manually dispatching any workflow from another branch, inspect its checkout, reset, push, and deployment behavior; do not run a workflow against `Development` if it can write to or deploy from `main`.
+- Do not change GitHub Pages publishing settings or create additional long-lived branches unless explicitly requested.
 - Preserve existing behavior, content, responsive layout, visual design, SEO metadata, accessibility, and link destinations unless the approved task specifically changes them.
 - If new evidence changes the approved scope or reveals a material risk, stop and explain it before proceeding.
 - Inspect the complete final diff for unrelated content or behavior changes.
