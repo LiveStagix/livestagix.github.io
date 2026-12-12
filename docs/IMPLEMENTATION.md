@@ -126,7 +126,7 @@ The existence of these files does not independently establish indexing, ranking,
 - A separate manual auto-format workflow that writes only to `Development`.
 - IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
 - Stylesheet content-hash version synchronization.
-- Sitemap and Atom feed maintenance with last-modified dates derived from Git history. The current page paths, titles, and summaries are hardcoded; automatic discovery is planned but not implemented.
+- Sitemap, Atom, RSS, and plain-text feed maintenance from shared page discovery, with last-modified dates derived from Git history and page dependencies. A read-only consistency mode checks the generated resources without writing them.
 
 See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and responsibilities. Always inspect the workflow source before changing automation.
 
@@ -155,9 +155,9 @@ The following are maintenance observations from the repository review, not claim
 - `pages-map.xml` duplicates the current five sitemap URLs but has older dates. It is not declared in `robots.txt`; repository search found no in-repository consumer. Its external consumer, if any, remains unknown.
 
 
-**Finalized discovery convention — approved 2026-12-12; not yet implemented**
+**Finalized discovery convention — approved 2026-12-12; implemented in the shared discovery module**
 
-The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-published-page-discovery). The implementation must follow these rules:
+The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-published-page-discovery). The shared discovery implementation follows these rules:
 
 - Discover only authored `.html` files with a Jekyll front-matter block beginning on the first line. Static HTML without front matter is not a content page for this inventory.
 - Respect current Jekyll default exclusions: hidden/dot-prefixed and underscore-prefixed paths, plus `vendor` and `node_modules`. Do not invent broad exclusions for ordinary directories.
@@ -176,10 +176,10 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 
 The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design). The approved file and workflow changes are:
 
-**New files**
+**Implemented files in Development**
 
-- `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution.
-- `scripts/update_site_discovery.py` — generation of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
+- `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution. Includes URL-segment encoding and conflicting-description detection.
+- `scripts/update_site_discovery.py` — generation and read-only consistency checking of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
 - `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
 - `tests/test_site_pages.py` — discovery, metadata, permalink, include, asset, and dependency tests.
 - `tests/test_site_discovery.py` — generated-resource and last-modified tests.
@@ -206,7 +206,7 @@ The homepage will declare `release.json` using a generic `lastmod_dependencies` 
 
 Use Python's standard library and `unittest` with temporary fixtures. Verify discovery and URL rules, recursive includes, dependency errors/cycles, local assets, per-page timestamps, stylesheet reference updates, all generated resources, validator errors versus warnings, and validator read-only behavior. Compare generated output with current repository files before enabling workflow commits.
 
-**Status:** Step 1 (discovery-rule finalization) and Step 2 (implementation design) are approved and documented. Implementation has not started; no scripts, tests, page sources, or workflows have been changed. The next step is implementation of the shared discovery module and its tests, after the user approves moving from design to code.
+**Status:** Discovery-rule finalization and implementation design are approved. The shared discovery module, generator, tests, and existing maintenance-workflow adaptations are present on `Development`. Regression tests now cover encoded source paths, custom permalink escapes, and conflicting meta descriptions. The repository's runtime test suite and full verification workflow have not yet been run for this latest patch. The technical SEO validator and its dedicated workflow remain unimplemented.
 
 ## 9. Planned SEO tooling
 
@@ -330,4 +330,4 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 ## 10. Planned work status
 
-The SEO tooling described in section 9 is approved as a project direction, and the shared-discovery implementation design is approved and documented in section 8 and DECISIONS.md section 11. Implementation has not started. Keep planned work clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
+The SEO tooling described in section 9 is approved as a project direction. Shared page discovery and discovery-resource generation are implemented in source on `Development`, with runtime verification pending. The technical SEO validator and manual audience-research capability remain planned. Keep planned work clearly separated from implemented functionality, and do not mark a capability fully verified until its relevant tests and workflow checks have actually run.
