@@ -39,6 +39,7 @@ class Page:
     source: str
     url: str
     title: str
+    title_declarations: tuple[str, ...]
     description: str
     stylesheets: tuple[str, ...]
     dependencies: tuple[str, ...]
@@ -47,7 +48,8 @@ class Page:
 class _PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.title_parts: list[str] = []
+        self.title_declarations: list[str] = []
+        self.current_title_parts: list[str] = []
         self.in_title = False
         self.description = ""
         self.description_seen = False
@@ -58,6 +60,7 @@ class _PageParser(HTMLParser):
         values = {key.lower(): value for key, value in attrs}
         if tag.lower() == "title":
             self.in_title = True
+            self.current_title_parts = []
         if tag.lower() == "meta" and (values.get("name") or "").lower() == "description":
             value = values.get("content") or ""
             if self.description_seen and value.strip() != self.description:
@@ -88,14 +91,16 @@ class _PageParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "title":
             self.in_title = False
+            self.title_declarations.append(" ".join(" ".join(self.current_title_parts).split()))
+            self.current_title_parts = []
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
-            self.title_parts.append(data)
+            self.current_title_parts.append(data)
 
     @property
     def title(self) -> str:
-        return " ".join(" ".join(self.title_parts).split())
+        return self.title_declarations[0] if self.title_declarations else ""
 
 
 def _read_text(root: Path, relative: str) -> str:
@@ -311,11 +316,6 @@ def analyze_page(root: Path, page_path: str) -> Page:
     parser = _PageParser()
     parser.feed(body)
     parser.close()
-    if not parser.title:
-        raise SiteDiscoveryError(f"{page_path}: missing HTML title.")
-    if sum(1 for _ in re.finditer(r"<\s*title\b", body, re.IGNORECASE)) > 1:
-        raise SiteDiscoveryError(f"{page_path}: multiple title elements.")
-
     dependencies = {page_path}
     for match in re.finditer(r"{%\s*include\s+([^%]+?)\s*%}", body):
         name = _include_name(match.group(1))
@@ -342,25 +342,49 @@ def analyze_page(root: Path, page_path: str) -> Page:
         source=page_path,
         url=PUBLIC_ORIGIN + _permalink_url(page_path, front),
         title=parser.title,
+        title_declarations=tuple(parser.title_declarations),
         description=parser.description,
         stylesheets=stylesheets,
         dependencies=tuple(sorted(dependencies)),
     )
 
 
-def discover_pages(root: Path) -> list[Page]:
-    """Discover all eligible front-matter HTML pages in deterministic URL order."""
+def discover_pages_with_errors(root: Path) -> tuple[list[Page], list[str]]:
+    """Discover valid pages while collecting independent source and URL errors."""
     root = Path(root).resolve()
-    pages = [analyze_page(root, path) for path in _eligible_html(root)]
+    pages: list[Page] = []
+    errors: list[str] = []
+
+    try:
+        eligible_paths = _eligible_html(root)
+    except (OSError, UnicodeError, SiteDiscoveryError) as exc:
+        return pages, [f"Page inventory: {exc}"]
+
+    for page_path in eligible_paths:
+        try:
+            pages.append(analyze_page(root, page_path))
+        except SiteDiscoveryError as exc:
+            errors.append(str(exc))
+
     by_url: dict[str, str] = {}
     for page in pages:
         previous = by_url.get(page.url)
         if previous:
-            raise SiteDiscoveryError(
+            errors.append(
                 f"Public URL collision: {page.url} is produced by {previous} and {page.source}."
             )
-        by_url[page.url] = page.source
-    return sorted(pages, key=lambda page: page.url)
+        else:
+            by_url[page.url] = page.source
+
+    return sorted(pages, key=lambda page: page.url), errors
+
+
+def discover_pages(root: Path) -> list[Page]:
+    """Discover pages strictly, raising one combined error after inspecting all pages."""
+    pages, errors = discover_pages_with_errors(root)
+    if errors:
+        raise SiteDiscoveryError("\n".join(errors))
+    return pages
 
 
 def stylesheet_references(page: Page) -> tuple[str, ...]:
