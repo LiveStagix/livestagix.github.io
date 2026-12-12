@@ -163,8 +163,7 @@ class SitePagesTests(unittest.TestCase):
 
     def test_custom_permalink_encodes_spaces_without_double_encoding_escapes(self) -> None:
         self.standard_page(
-            extra='permalink: "/guides/a space/%E2%9C%93"
-'
+            extra='permalink: "/guides/a space/%E2%9C%93"\n'
         )
         page = analyze_page(self.root, "index.html")
         self.assertEqual(
