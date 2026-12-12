@@ -1,0 +1,197 @@
+"""Unit tests for shared LiveStagix page discovery."""
+
+from pathlib import Path
+import tempfile
+import unittest
+
+from scripts.site_pages import (
+    SiteDiscoveryError,
+    analyze_page,
+    discover_pages,
+    stylesheet_references,
+)
+
+
+class SitePagesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        (self.root / "_includes").mkdir()
+        (self.root / "assets").mkdir()
+        (self.root / "styles.css").write_text("body {}\n", encoding="utf-8")
+        (self.root / "script.js").write_text("/* app */\n", encoding="utf-8")
+        (self.root / "assets/logo.svg").write_text("<svg />\n", encoding="utf-8")
+        (self.root / "_includes/header.html").write_text(
+            '<img src="/assets/logo.svg" alt="Logo">\n',
+            encoding="utf-8",
+        )
+        (self.root / "_includes/footer.html").write_text(
+            '<a href="/about/">About</a>\n',
+            encoding="utf-8",
+        )
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def write_page(self, path: str, front: str, body: str) -> None:
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"---\n{front}\n---\n{body}", encoding="utf-8")
+
+    def standard_page(self, path: str = "index.html", extra: str = "") -> None:
+        self.write_page(
+            path,
+            f"layout: null\n{extra}".rstrip(),
+            """<!doctype html>
+<html lang="en">
+<head>
+  <title>Example page</title>
+  <meta name="description" content="An example description.">
+  <link rel="preload" href="styles.css?v=old" as="style">
+  <link rel="stylesheet" href="styles.css?v=old">
+  <script src="script.js"></script>
+</head>
+<body>
+  {% include header.html %}
+  <a href="/about/#top">About</a>
+  {% include footer.html %}
+</body>
+</html>
+""",
+        )
+
+    def test_discovers_front_matter_pages_and_resolves_directory_urls(self) -> None:
+        self.standard_page()
+        self.standard_page("guide/index.html")
+        (self.root / "verification.html").write_text("<p>static</p>", encoding="utf-8")
+        pages = discover_pages(self.root)
+        self.assertEqual(
+            [page.url for page in pages],
+            [
+                "https://livestagix.github.io/",
+                "https://livestagix.github.io/guide/",
+            ],
+        )
+
+    def test_page_records_assets_includes_and_explicit_dependencies(self) -> None:
+        (self.root / "release.json").write_text('{"version":"1"}', encoding="utf-8")
+        self.standard_page(extra="lastmod_dependencies:\n  - release.json\n")
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(
+            set(page.dependencies),
+            {
+                "index.html",
+                "_includes/header.html",
+                "_includes/footer.html",
+                "assets/logo.svg",
+                "styles.css",
+                "script.js",
+                "release.json",
+            },
+        )
+
+    def test_stylesheet_references_include_preload_and_stylesheet(self) -> None:
+        self.standard_page()
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(
+            stylesheet_references(page),
+            ("styles.css?v=old", "styles.css?v=old"),
+        )
+
+    def test_root_relative_and_page_relative_asset_paths_resolve(self) -> None:
+        self.write_page(
+            "guide/index.html",
+            "layout: null",
+            """<title>Guide</title>
+<meta name="description" content="Guide description">
+<link rel="stylesheet" href="../styles.css">
+<img src="/assets/logo.svg" alt="Logo">
+""",
+        )
+        page = analyze_page(self.root, "guide/index.html")
+        self.assertIn("styles.css", page.dependencies)
+        self.assertIn("assets/logo.svg", page.dependencies)
+
+    def test_custom_permalink_is_supported_and_normalized(self) -> None:
+        self.standard_page(extra='permalink: "/custom/index.html"\n')
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(page.url, "https://livestagix.github.io/custom/")
+
+    def test_duplicate_public_urls_are_rejected(self) -> None:
+        self.standard_page()
+        self.standard_page("other.html", extra='permalink: "/"\n')
+        with self.assertRaisesRegex(SiteDiscoveryError, "URL collision"):
+            discover_pages(self.root)
+
+    def test_invalid_permalink_is_rejected(self) -> None:
+        self.standard_page(extra='permalink: "https://example.com/page"\n')
+        with self.assertRaisesRegex(SiteDiscoveryError, "unsupported permalink"):
+            discover_pages(self.root)
+
+    def test_missing_local_asset_is_rejected(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            '<title>Example</title><script src="missing.js"></script>',
+        )
+        with self.assertRaisesRegex(SiteDiscoveryError, "does not exist"):
+            analyze_page(self.root, "index.html")
+
+    def test_missing_declared_dependency_is_rejected(self) -> None:
+        self.standard_page(extra="lastmod_dependencies:\n  - absent.json\n")
+        with self.assertRaisesRegex(SiteDiscoveryError, "does not exist"):
+            analyze_page(self.root, "index.html")
+
+    def test_dependency_path_traversal_is_rejected(self) -> None:
+        self.standard_page(extra="lastmod_dependencies:\n  - ../outside.json\n")
+        with self.assertRaisesRegex(SiteDiscoveryError, "escapes the repository"):
+            analyze_page(self.root, "index.html")
+
+    def test_missing_include_is_rejected(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            "<title>Example</title>{% include missing.html %}",
+        )
+        with self.assertRaisesRegex(SiteDiscoveryError, "Missing Liquid include"):
+            analyze_page(self.root, "index.html")
+
+    def test_recursive_include_cycle_is_rejected(self) -> None:
+        (self.root / "_includes/header.html").write_text(
+            "{% include footer.html %}", encoding="utf-8"
+        )
+        (self.root / "_includes/footer.html").write_text(
+            "{% include header.html %}", encoding="utf-8"
+        )
+        self.write_page(
+            "index.html",
+            "layout: null",
+            "<title>Example</title>{% include header.html %}",
+        )
+        with self.assertRaisesRegex(SiteDiscoveryError, "include cycle"):
+            analyze_page(self.root, "index.html")
+
+    def test_liquid_and_external_links_are_not_file_dependencies(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            """<title>Example</title>
+<a href="/about/">About</a>
+<a href="https://example.com/">External</a>
+<img src="data:image/gif;base64,AAAA" alt="">
+""",
+        )
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(page.dependencies, ("index.html",))
+
+    def test_excludes_hidden_underscore_and_default_excluded_directories(self) -> None:
+        self.standard_page()
+        self.standard_page("_draft.html")
+        self.standard_page(".hidden/page.html")
+        self.standard_page("vendor/page.html")
+        self.standard_page("node_modules/page.html")
+        self.assertEqual([page.source for page in discover_pages(self.root)], ["index.html"])
+
+
+if __name__ == "__main__":
+    unittest.main()
