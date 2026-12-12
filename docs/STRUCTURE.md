@@ -87,7 +87,7 @@ These resources are not interchangeable. Before changing or removing one, inspec
 
 ## 8. Automation
 
-The repository currently has five workflows under `.github/workflows/`:
+The repository currently has six workflows under `.github/workflows`:
 
 | Workflow | Observed responsibility |
 | --- | --- |
@@ -116,7 +116,7 @@ The website source repository and the APK release repository have separate respo
 
 ## 11. Shared page-discovery maintenance
 
-**Status:** Shared discovery, discovery-resource generation, and the technical SEO validator are implemented in source on `Development`; runtime verification is pending. The validator collects independent discovery errors, validates page metadata and crawler resources, and does not write website files. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design and [IMPLEMENTATION.md](IMPLEMENTATION.md#9-planned-seo-tooling) for current status.
+**Status:** Shared discovery, discovery-resource generation, and the technical SEO validator are implemented in source on `Development`; runtime verification is pending. The validator collects independent discovery errors, validates page metadata and crawler resources, and does not write website files. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design and [IMPLEMENTATION.md](IMPLEMENTATION.md#9-seo-tooling) for current status.
 
 The maintenance layer uses one shared Python page-discovery module and reuses its page records in separate responsibilities:
 
