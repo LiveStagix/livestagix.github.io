@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
+from datetime import date, datetime
 from html.parser import HTMLParser
 import json
 import os
@@ -142,23 +144,51 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
     titles = parser.titles
     nonempty_titles = [title for title in titles if title]
     if not nonempty_titles:
-        findings.append(_finding("ERROR", "E01", source, "The page has no non-empty title element."))
+        findings.append(
+            _finding("ERROR", "E01", source, "The page has no non-empty title element.")
+        )
     if len({_normalized(title) for title in titles}) > 1:
-        findings.append(_finding("ERROR", "E02", source, "The page contains conflicting title declarations."))
-    if nonempty_titles and len({_normalized(title) for title in nonempty_titles}) == 1 and len(nonempty_titles[0]) > 60:
-        findings.append(_finding("WARNING", "W05", source, "The page title exceeds the 60-character diagnostic heuristic."))
+        findings.append(
+            _finding("ERROR", "E02", source, "The page contains conflicting title declarations.")
+        )
+    if (
+        nonempty_titles
+        and len({_normalized(title) for title in nonempty_titles}) == 1
+        and len(nonempty_titles[0]) > 60
+    ):
+        findings.append(
+            _finding(
+                "WARNING",
+                "W05",
+                source,
+                "The page title exceeds the 60-character diagnostic heuristic.",
+            )
+        )
 
     canonical_values = parser.canonicals
     if not canonical_values:
-        findings.append(_finding("WARNING", "W08", source, "The page has no canonical link declaration."))
+        findings.append(
+            _finding("WARNING", "W08", source, "The page has no canonical link declaration.")
+        )
     elif len(canonical_values) != 1:
-        findings.append(_finding("ERROR", "E03", source, "The page must contain exactly one canonical declaration."))
+        findings.append(
+            _finding("ERROR", "E03", source, "The page must contain exactly one canonical declaration.")
+        )
     else:
         canonical = canonical_values[0]
         if not _valid_absolute_url(canonical):
-            findings.append(_finding("ERROR", "E03", source, f"Malformed canonical URL: {canonical!r}."))
+            findings.append(
+                _finding("ERROR", "E03", source, f"Malformed canonical URL: {canonical!r}.")
+            )
         elif canonical != page.url:
-            findings.append(_finding("ERROR", "E03", source, f"Canonical URL {canonical!r} does not match expected URL {page.url!r}."))
+            findings.append(
+                _finding(
+                    "ERROR",
+                    "E03",
+                    source,
+                    f"Canonical URL {canonical!r} does not match expected URL {page.url!r}.",
+                )
+            )
 
     for directive_group in parser.robots:
         directives = {
@@ -167,21 +197,34 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
             if item.strip()
         }
         if "noindex" in directives or "none" in directives:
-            findings.append(_finding("ERROR", "E04", source, "A robots meta directive prohibits indexing."))
+            findings.append(
+                _finding("ERROR", "E04", source, "A robots meta directive prohibits indexing.")
+            )
             break
 
     descriptions = [value for value in parser.meta_descriptions if value]
     if not descriptions:
-        findings.append(_finding("WARNING", "W01", source, "The page has no non-empty meta description."))
+        findings.append(
+            _finding("WARNING", "W01", source, "The page has no non-empty meta description.")
+        )
     elif len(descriptions[0]) < 25 or len(descriptions[0]) > 160:
-        findings.append(_finding("WARNING", "W04", source, f"Meta description length is {len(descriptions[0])}; the diagnostic range is 25–160 characters."))
+        findings.append(
+            _finding(
+                "WARNING",
+                "W04",
+                source,
+                f"Meta description length is {len(descriptions[0])}; the diagnostic range is 25–160 characters.",
+            )
+        )
 
     required_open_graph = ("og:title", "og:description", "og:image", "og:url")
     if any(
         not any(value for value in parser.social.get(name, []))
         for name in required_open_graph
     ):
-        findings.append(_finding("WARNING", "W06", source, "Open Graph metadata is missing or incomplete."))
+        findings.append(
+            _finding("WARNING", "W06", source, "Open Graph metadata is missing or incomplete.")
+        )
 
     required_twitter = (
         "twitter:card",
@@ -193,20 +236,38 @@ def _inspect_page(root: Path, page: Page) -> list[Finding]:
         not any(value for value in parser.social.get(name, []))
         for name in required_twitter
     ):
-        findings.append(_finding("WARNING", "W07", source, "Twitter/X Card metadata is missing or incomplete."))
+        findings.append(
+            _finding("WARNING", "W07", source, "Twitter/X Card metadata is missing or incomplete.")
+        )
 
     for block_number, block in enumerate(parser.json_ld, start=1):
         try:
             json.loads(block)
         except (json.JSONDecodeError, TypeError) as exc:
-            findings.append(_finding("WARNING", "W09", source, f"JSON-LD block {block_number} is invalid JSON: {exc}"))
+            findings.append(
+                _finding(
+                    "WARNING",
+                    "W09",
+                    source,
+                    f"JSON-LD block {block_number} is invalid JSON: {exc}",
+                )
+            )
 
     if parser.h1_count == 0:
         findings.append(_finding("WARNING", "W10", source, "The page has no H1 element."))
     if parser.images_without_alt:
-        findings.append(_finding("WARNING", "W11", source, f"{parser.images_without_alt} image element(s) have no alt attribute."))
+        findings.append(
+            _finding(
+                "WARNING",
+                "W11",
+                source,
+                f"{parser.images_without_alt} image element(s) have no alt attribute.",
+            )
+        )
     if not parser.language:
-        findings.append(_finding("WARNING", "W12", source, "The HTML language declaration is missing or empty."))
+        findings.append(
+            _finding("WARNING", "W12", source, "The HTML language declaration is missing or empty.")
+        )
 
     return findings
 
@@ -224,10 +285,24 @@ def _check_duplicate_metadata(pages: list[Page]) -> list[Finding]:
 
     for value, sources in titles.items():
         if len(sources) > 1:
-            findings.append(_finding("WARNING", "W02", ", ".join(sources), "The same page title is used on multiple pages."))
+            findings.append(
+                _finding(
+                    "WARNING",
+                    "W02",
+                    ", ".join(sources),
+                    "The same page title is used on multiple pages.",
+                )
+            )
     for value, sources in descriptions.items():
         if len(sources) > 1:
-            findings.append(_finding("WARNING", "W03", ", ".join(sources), "The same meta description is used on multiple pages."))
+            findings.append(
+                _finding(
+                    "WARNING",
+                    "W03",
+                    ", ".join(sources),
+                    "The same meta description is used on multiple pages.",
+                )
+            )
     return findings
 
 
@@ -241,42 +316,84 @@ def _check_sitemap(root: Path, pages: list[Page]) -> list[Finding]:
     root_element = tree.getroot()
     expected_root = f"{{{SITEMAP_NAMESPACE}}}urlset"
     if root_element.tag != expected_root:
-        return [_finding("ERROR", "E05", "sitemap.xml", "The document root is not a sitemap urlset.")]
+        return [
+            _finding("ERROR", "E05", "sitemap.xml", "The document root is not a sitemap urlset.")
+        ]
 
     findings: list[Finding] = []
     locations: list[str] = []
     for entry in root_element.findall(f"{{{SITEMAP_NAMESPACE}}}url"):
         location = entry.findtext(f"{{{SITEMAP_NAMESPACE}}}loc", default="").strip()
         if not location or not _valid_absolute_url(location):
-            findings.append(_finding("ERROR", "E05", "sitemap.xml", f"Invalid sitemap location: {location!r}."))
+            findings.append(
+                _finding("ERROR", "E05", "sitemap.xml", f"Invalid sitemap location: {location!r}.")
+            )
             continue
-        if urlsplit(location).scheme != "https" or urlsplit(location).netloc != urlsplit(PUBLIC_ORIGIN).netloc:
-            findings.append(_finding("ERROR", "E07", "sitemap.xml", f"Sitemap URL is outside the expected site origin: {location!r}."))
+        parsed_location = urlsplit(location)
+        expected_origin = urlsplit(PUBLIC_ORIGIN)
+        if parsed_location.scheme != "https" or parsed_location.netloc != expected_origin.netloc:
+            findings.append(
+                _finding(
+                    "ERROR",
+                    "E07",
+                    "sitemap.xml",
+                    f"Sitemap URL is outside the expected site origin: {location!r}.",
+                )
+            )
         locations.append(location)
 
         lastmod = entry.findtext(f"{{{SITEMAP_NAMESPACE}}}lastmod")
         if lastmod:
             try:
-                from datetime import date, datetime
                 try:
                     date.fromisoformat(lastmod.strip())
                 except ValueError:
                     datetime.fromisoformat(lastmod.strip().replace("Z", "+00:00"))
             except ValueError:
-                findings.append(_finding("ERROR", "E05", "sitemap.xml", f"Invalid lastmod value for {location!r}: {lastmod!r}."))
+                findings.append(
+                    _finding(
+                        "ERROR",
+                        "E05",
+                        "sitemap.xml",
+                        f"Invalid lastmod value for {location!r}: {lastmod!r}.",
+                    )
+                )
 
-    duplicates = sorted({url for url in locations if locations.count(url) > 1})
+    duplicates = sorted(
+        url for url, count in Counter(locations).items() if count > 1
+    )
     if duplicates:
-        findings.append(_finding("ERROR", "E06", "sitemap.xml", "Duplicate sitemap URLs: " + ", ".join(duplicates)))
+        findings.append(
+            _finding(
+                "ERROR",
+                "E06",
+                "sitemap.xml",
+                "Duplicate sitemap URLs: " + ", ".join(duplicates),
+            )
+        )
 
     expected = {page.url for page in pages}
     actual = set(locations)
     missing = sorted(expected - actual)
     unexpected = sorted(actual - expected)
     if missing:
-        findings.append(_finding("ERROR", "E06", "sitemap.xml", "Missing discovered page URLs: " + ", ".join(missing)))
+        findings.append(
+            _finding(
+                "ERROR",
+                "E06",
+                "sitemap.xml",
+                "Missing discovered page URLs: " + ", ".join(missing),
+            )
+        )
     if unexpected:
-        findings.append(_finding("ERROR", "E06", "sitemap.xml", "Unexpected sitemap URLs: " + ", ".join(unexpected)))
+        findings.append(
+            _finding(
+                "ERROR",
+                "E06",
+                "sitemap.xml",
+                "Unexpected sitemap URLs: " + ", ".join(unexpected),
+            )
+        )
     return findings
 
 
@@ -340,7 +457,14 @@ def _check_robots(root: Path, pages: list[Page]) -> list[Finding]:
     groups, sitemaps = _robots_groups(text)
     findings: list[Finding] = []
     if EXPECTED_SITEMAP not in sitemaps:
-        findings.append(_finding("WARNING", "W13", "robots.txt", "robots.txt does not declare the primary sitemap URL."))
+        findings.append(
+            _finding(
+                "WARNING",
+                "W13",
+                "robots.txt",
+                "robots.txt does not declare the primary sitemap URL.",
+            )
+        )
 
     wildcard_rules: list[tuple[str, str]] = []
     googlebot_rules: list[tuple[str, str]] = []
@@ -396,7 +520,9 @@ def validate_site(root: Path) -> list[Finding]:
     ]
 
     if not pages and not discovery_errors:
-        findings.append(_finding("ERROR", "E00", "page discovery", "No published pages were discovered."))
+        findings.append(
+            _finding("ERROR", "E00", "page discovery", "No published pages were discovered.")
+        )
 
     for page in pages:
         findings.extend(_inspect_page(root, page))
