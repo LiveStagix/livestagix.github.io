@@ -80,7 +80,6 @@ The repository contains several public discovery resources:
 - `sitemap.txt` — plain-text list of public page URLs.
 - `feed.xml` — Atom feed containing the five public pages.
 - `rss.xml` — RSS feed containing the public pages.
-- `pages-map.xml` — an additional XML page map with the same five URLs as `sitemap.xml`, but older last-modified values. No in-repository consumer or maintenance relationship has been established.
 - `llms.txt` — orientation information for AI systems and other readers.
 
 These resources are not interchangeable. Before changing or removing one, inspect its current contents, workflow references, and intended consumers. In particular, do not assume that a file is unused merely because a repository search does not find an internal reference.
@@ -128,7 +127,7 @@ For accurate page-specific last-modified dates, the shared module will track eac
 
 The existing sitemap-maintenance workflow will be adapted and run on every push to `main` so arbitrary declared dependency changes cannot be missed by a fixed path filter. The stylesheet-cache workflow will run for CSS and HTML source changes. Both maintenance workflows will remain separate.
 
-The formatting and auto-format workflows retain their explicit file allowlists as safe-write boundaries. IndexNow URL selection is now dependency-aware through the shared page records. Existing website page structure, Jekyll publishing configuration, sitemap index, curated `llms.txt`, and `pages-map.xml` remain unchanged.
+The formatting and auto-format workflows retain their explicit file allowlists as safe-write boundaries. IndexNow URL selection is now dependency-aware through the shared page records. Existing website page structure, Jekyll publishing configuration, sitemap index, and curated `llms.txt` remain unchanged. The failed experimental `pages-map.xml` was retired from Development after its purpose was confirmed.
 
 
 ## 12. IndexNow page selection
