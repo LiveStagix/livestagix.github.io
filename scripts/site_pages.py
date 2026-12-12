@@ -39,10 +39,10 @@ class Page:
     source: str
     url: str
     title: str
-    title_declarations: tuple[str, ...]
     description: str
     stylesheets: tuple[str, ...]
     dependencies: tuple[str, ...]
+    title_declarations: tuple[str, ...] = ()
 
 
 class _PageParser(HTMLParser):
