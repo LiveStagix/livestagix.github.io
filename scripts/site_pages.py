@@ -7,9 +7,10 @@ files and returns structured records; it never writes website files.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 import posixpath
 import re
 
@@ -351,3 +352,76 @@ def discover_pages(root: Path) -> list[Page]:
 def stylesheet_references(page: Page) -> tuple[str, ...]:
     """Return stylesheet and style-preload references from a discovered page."""
     return page.stylesheets
+
+
+def _replace_version(reference: str, version: str) -> str:
+    parts = urlsplit(reference)
+    matches = list(re.finditer(r"(?:^|&)v=[^&]*", parts.query))
+    if len(matches) != 1:
+        raise SiteDiscoveryError(
+            f"Stylesheet reference must contain exactly one v query parameter: {reference!r}."
+        )
+    query = re.sub(
+        r"(^|&)v=[^&]*",
+        lambda match: match.group(1) + "v=" + version,
+        parts.query,
+        count=1,
+    )
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
+
+
+def update_stylesheet_references(
+    root: Path,
+    page: Page,
+    source: str,
+    version: str,
+) -> str:
+    """Update every unambiguous local styles.css link/preload in one page."""
+    if not version or any(character in version for character in "&?#"):
+        raise SiteDiscoveryError(f"Invalid stylesheet version value: {version!r}.")
+
+    expected = [
+        reference
+        for reference in page.stylesheets
+        if _resolve_local_file(root, page.source, reference, page.source) == "styles.css"
+    ]
+    seen = 0
+    link_pattern = re.compile(r"<link\b[^>]*>", re.IGNORECASE)
+    href_pattern = re.compile(
+        r"""(?P<prefix>\bhref\s*=\s*)(?P<quote>["'])(?P<value>.*?)(?P=quote)""",
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    def update_tag(tag_match: re.Match[str]) -> str:
+        nonlocal seen
+        tag = tag_match.group(0)
+        rel_match = re.search(r"""\brel\s*=\s*(["'])(.*?)\1""", tag, re.IGNORECASE)
+        if not rel_match:
+            return tag
+        relations = rel_match.group(2).lower().split()
+        is_stylesheet = "stylesheet" in relations
+        is_style_preload = (
+            "preload" in relations
+            and re.search(r"""\bas\s*=\s*(["'])style\1""", tag, re.IGNORECASE)
+        )
+        if not (is_stylesheet or is_style_preload):
+            return tag
+        href_match = href_pattern.search(tag)
+        if not href_match:
+            return tag
+        reference = unescape(href_match.group("value"))
+        resolved = _resolve_local_file(root, page.source, reference, page.source)
+        if resolved != "styles.css":
+            return tag
+        seen += 1
+        updated = escape(_replace_version(reference, version), quote=True)
+        start, end = href_match.span("value")
+        return tag[:start] + updated + tag[end:]
+
+    updated_source = link_pattern.sub(update_tag, source)
+    if seen != len(expected):
+        raise SiteDiscoveryError(
+            f"{page.source}: found {seen} updatable styles.css references, "
+            f"but discovery identified {len(expected)}."
+        )
+    return updated_source
