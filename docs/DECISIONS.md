@@ -264,3 +264,47 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 **Trade-offs:** The first dependency resolver deliberately supports a documented subset of front matter and local asset syntax. Unsupported or ambiguous cases fail visibly and can be extended later through a separate decision. Running the discovery generator on every main-branch push costs a small amount of Actions time but avoids missing arbitrary declared dependency changes.
 
 **Affected files:** New shared module, generator, validator, three test modules, and validator workflow; adapted sitemap/feed and stylesheet-cache workflows; documentation updates. Existing page content and the publishing configuration remain unchanged.
+
+
+## 12. Dependency-aware IndexNow page selection
+
+**Decision date:** 2026-12-12
+
+**Status:** Approved and implemented on `Development`. This decision supersedes the earlier section 11 statement that IndexNow page-notification behavior would remain unchanged during shared discovery work.
+
+**Problem addressed:** The source-format workflow maintained a separate hardcoded mapping from changed page paths to public URLs. It could become stale when pages were added, renamed, assigned custom permalinks, or gained dependencies. Shared page discovery already resolves each page's public URL and validated source/dependency set; IndexNow should consume that same information.
+
+### Decision
+
+- Add `scripts/site_indexnow.py` to map changed repository paths to affected discovered page URLs.
+- Reuse strict `discover_pages()` and each `Page.dependencies` set. Do not introduce another page-path-to-URL or page-path-to-dependency mapping.
+- A changed page source selects its own public URL.
+- A changed dependency selects every discovered page whose dependency set contains that path.
+- New pages are included automatically. A deleted page has no current URL to submit; renamed pages are selected through their new path in the Git diff.
+- Keep explicit all-pages selection for global layout/configuration changes and the existing notification infrastructure triggers that can affect all public pages.
+- Keep IndexNow notification restricted to pushes to `main`.
+- Preserve the existing key-file verification, request payload, endpoint, and accepted HTTP status handling.
+- If strict discovery fails, fail the selection step and do not submit a partial or empty URL list as though selection succeeded.
+- Keep formatting and auto-format file allowlists unchanged; these are safe-write boundaries, not page inventories.
+
+### Alternatives considered
+
+- Retaining the hardcoded mapping was rejected because it duplicates URL knowledge and can drift from shared discovery.
+- Submitting every page for every relevant change was rejected because it creates unnecessary notifications and loses page-specific dependency behavior.
+- Reading the sitemap as the only URL inventory was rejected because it can be stale or omit a newly added page. The sitemap remains a deliberate all-pages source only where the existing global notification policy requires it; normal selection is source-discovery based.
+
+### Trade-offs and limitations
+
+- The selector uses the dependency coverage supported by `site_pages.py`. Dynamic JavaScript behavior, CSS imports/URLs, and other unsupported runtime dependencies remain outside automatic inference and must be declared or handled through an existing global trigger where appropriate.
+- A removed page URL is not submitted because it is no longer present in current source discovery. IndexNow is used here for changed current URLs, not as a URL-removal protocol.
+- Strict discovery means an unrelated broken page or dependency can block notification selection. This is intentional: submitting a partial URL set could conceal a source integrity problem.
+
+### Affected files
+
+- `scripts/site_indexnow.py`
+- `tests/test_site_indexnow.py`
+- `.github/workflows/check-source-format.yml`
+- `docs/STRUCTURE.md`
+- `docs/IMPLEMENTATION.md`
+
+No public page content, publishing configuration, formatter allowlist, or `main` branch behavior was changed.
