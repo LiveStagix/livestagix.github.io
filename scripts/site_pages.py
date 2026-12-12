@@ -64,8 +64,9 @@ class _PageParser(HTMLParser):
         if tag.lower() == "link":
             rel = (values.get("rel") or "").lower().split()
             href = values.get("href")
-            if "stylesheet" in rel and href:
-                self.stylesheets.append(href.strip())
+            if ("stylesheet" in rel or "preload" in rel) and href:
+                if "preload" not in rel or (values.get("as") or "").lower() == "style":
+                    self.stylesheets.append(href.strip())
         for attribute in ASSET_ATTRIBUTES.get(tag.lower(), ()):
             value = values.get(attribute)
             if not value:
@@ -236,7 +237,12 @@ def _resolve_local_file(root: Path, page_path: str, reference: str, context: str
     return normalized
 
 
-def _include_dependencies(root: Path, include_name: str, stack: tuple[str, ...]) -> set[str]:
+def _include_dependencies(
+    root: Path,
+    include_name: str,
+    stack: tuple[str, ...],
+    page_path: str,
+) -> set[str]:
     include_path = _validate_repo_path(posixpath.join("_includes", include_name), "Liquid include")
     if not include_path.startswith("_includes/"):
         raise SiteDiscoveryError(f"Liquid include escapes _includes/: {include_name!r}.")
@@ -247,13 +253,21 @@ def _include_dependencies(root: Path, include_name: str, stack: tuple[str, ...])
         raise SiteDiscoveryError(f"Missing Liquid include: {include_path}.")
     source = _read_text(root, include_path)
     dependencies = {include_path}
+    parser = _PageParser()
+    parser.feed(source)
+    parser.close()
+    for attribute, reference in parser.asset_refs:
+        resolved = _resolve_local_file(root, page_path, reference, f"{include_path} {attribute}")
+        if resolved:
+            dependencies.add(resolved)
     for match in re.finditer(r"{%\s*include\s+([^%]+?)\s*%}", source):
         name = match.group(1).strip().strip("'\"")
         if not name or "/" in name or "\\" in name or name.startswith("."):
             raise SiteDiscoveryError(f"Unsupported Liquid include path: {name!r}.")
-        dependencies.update(_include_dependencies(root, name, (*stack, include_path)))
+        dependencies.update(
+            _include_dependencies(root, name, (*stack, include_path), page_path)
+        )
     return dependencies
-
 
 def analyze_page(root: Path, page_path: str) -> Page:
     root = root.resolve()
@@ -276,7 +290,7 @@ def analyze_page(root: Path, page_path: str) -> Page:
         name = match.group(1).strip().strip("'\"")
         if not name or "/" in name or "\\" in name or name.startswith("."):
             raise SiteDiscoveryError(f"{page_path}: unsupported Liquid include path {name!r}.")
-        dependencies.update(_include_dependencies(root, name, ()))
+        dependencies.update(_include_dependencies(root, name, (), page_path))
 
     for attribute, reference in parser.asset_refs:
         resolved = _resolve_local_file(root, page_path, reference, f"{page_path} {attribute}")
