@@ -95,6 +95,37 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
             "https://livestagix.github.io/\nhttps://livestagix.github.io/guide/\n",
         )
 
+    def test_missing_page_title_blocks_feed_generation(self) -> None:
+        page = Page(
+            source="index.html",
+            url="https://livestagix.github.io/",
+            title="",
+            description="",
+            stylesheets=(),
+            dependencies=("index.html",),
+        )
+        with self.assertRaisesRegex(ValueError, "missing HTML title"):
+            build_outputs(
+                [page],
+                {"index.html": datetime(2026, 12, 1, tzinfo=timezone.utc)},
+            )
+
+    def test_conflicting_page_titles_block_feed_generation(self) -> None:
+        page = Page(
+            source="index.html",
+            url="https://livestagix.github.io/",
+            title="First title",
+            description="Description",
+            stylesheets=(),
+            dependencies=("index.html",),
+            title_declarations=("First title", "Second title"),
+        )
+        with self.assertRaisesRegex(ValueError, "conflicting HTML title"):
+            build_outputs(
+                [page],
+                {"index.html": datetime(2026, 12, 1, tzinfo=timezone.utc)},
+            )
+
     def test_missing_descriptions_do_not_get_invented_fallback_copy(self) -> None:
         page = Page(
             source="index.html",
