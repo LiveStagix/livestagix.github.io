@@ -234,7 +234,10 @@ class SitePagesTests(unittest.TestCase):
             "<title>Missing include</title>{% include absent.html %}",
         )
 
-        with self.assertRaisesRegex(SiteDiscoveryError, "(?s)no closing delimiter.*Missing Liquid include"):
+        with self.assertRaisesRegex(
+            SiteDiscoveryError,
+            "(?s)no closing delimiter.*Missing Liquid include",
+        ):
             discover_pages(self.root)
 
     def test_duplicate_public_urls_are_rejected(self) -> None:
