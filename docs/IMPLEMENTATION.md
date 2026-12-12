@@ -186,10 +186,10 @@ The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-
 - Pending: `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
 - Pending: `.github/workflows/seo-validation.yml` — read-only validator workflow.
 
-**Existing files to adapt**
+**Adapted existing files**
 
-- `.github/workflows/update-sitemap-lastmod.yml` — use the generator and shared discovery; run on every push to `main` because declared dependencies may be anywhere in the repository; commit only changed generated outputs.
-- `.github/workflows/sync-stylesheet-cache.yml` — use shared discovery to find shared `styles.css` references, including preload links; remove the hardcoded page inventory and expected link counts; run when CSS or HTML sources change.
+- `.github/workflows/update-sitemap-lastmod.yml` — uses the generator and shared discovery; runs on every push to `main` because declared dependencies may be anywhere in the repository; commits only changed generated outputs.
+- `.github/workflows/sync-stylesheet-cache.yml` — uses shared discovery to find shared `styles.css` references, including preload links; the hardcoded page inventory and expected link counts have been removed; it runs when CSS or HTML sources change.
 
 **Explicitly unchanged in this implementation**
 
