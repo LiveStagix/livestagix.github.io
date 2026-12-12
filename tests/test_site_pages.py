@@ -99,7 +99,7 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "index.html")
         self.assertEqual(
             stylesheet_references(page),
-            ("styles.css?v=old", "styles.css?v=old"),
+            ("/styles.css?v=old", "/styles.css?v=old"),
         )
 
     def test_stylesheet_update_preserves_path_and_other_query_parameters(self) -> None:
