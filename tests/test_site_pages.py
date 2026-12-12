@@ -153,6 +153,37 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "index.html")
         self.assertEqual(page.url, "https://livestagix.github.io/custom/")
 
+    def test_source_paths_are_percent_encoded_in_public_urls(self) -> None:
+        self.standard_page("guides/space name/über.html")
+        page = analyze_page(self.root, "guides/space name/über.html")
+        self.assertEqual(
+            page.url,
+            "https://livestagix.github.io/guides/space%20name/%C3%BCber.html",
+        )
+
+    def test_custom_permalink_encodes_spaces_without_double_encoding_escapes(self) -> None:
+        self.standard_page(
+            extra='permalink: "/guides/a space/%E2%9C%93"
+'
+        )
+        page = analyze_page(self.root, "index.html")
+        self.assertEqual(
+            page.url,
+            "https://livestagix.github.io/guides/a%20space/%E2%9C%93",
+        )
+
+    def test_empty_first_meta_description_conflicts_with_later_value(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            """<title>Example</title>
+<meta name="description" content="">
+<meta name="description" content="A later description">
+""",
+        )
+        with self.assertRaisesRegex(SiteDiscoveryError, "Conflicting meta description"):
+            analyze_page(self.root, "index.html")
+
     def test_duplicate_public_urls_are_rejected(self) -> None:
         self.standard_page()
         self.standard_page("other.html", extra='permalink: "/"\n')
