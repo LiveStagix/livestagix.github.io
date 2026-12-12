@@ -23,18 +23,62 @@ jobs:
 
     steps:
       - name: Check out source
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Set up Python
+        id: python_setup
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Test shared page discovery
+        id: discovery_tests
+        continue-on-error: true
         run: python -m unittest discover -s tests -p 'test_site_pages.py' -v
 
       - name: Test technical SEO validator
+        id: validator_tests
+        continue-on-error: true
         run: python -m unittest discover -s tests -p 'test_seo_validator.py' -v
 
       - name: Validate website SEO
+        id: site_validation
+        continue-on-error: true
         run: python -m scripts.seo_validator
+
+      - name: Summarize validation results
+        if: always()
+        env:
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          PYTHON_SETUP: ${{ steps.python_setup.outcome }}
+          DISCOVERY_TESTS: ${{ steps.discovery_tests.outcome }}
+          VALIDATOR_TESTS: ${{ steps.validator_tests.outcome }}
+          SITE_VALIDATION: ${{ steps.site_validation.outcome }}
+        run: |
+          {
+            echo "## Technical SEO workflow"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Checkout | $CHECKOUT |"
+            echo "| Python setup | $PYTHON_SETUP |"
+            echo "| Shared page-discovery tests | $DISCOVERY_TESTS |"
+            echo "| SEO validator tests | $VALIDATOR_TESTS |"
+            echo "| Website SEO validation | $SITE_VALIDATION |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          failed=0
+          for result in "$CHECKOUT" "$PYTHON_SETUP" "$DISCOVERY_TESTS" "$VALIDATOR_TESTS" "$SITE_VALIDATION"; do
+            if [ "$result" != "success" ]; then
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            echo "**Overall result: FAILED.** Review all individual check logs above." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "**Overall result: PASSED.** All tests and website checks passed." >> "$GITHUB_STEP_SUMMARY"
