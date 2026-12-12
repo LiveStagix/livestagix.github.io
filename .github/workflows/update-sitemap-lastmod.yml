@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: website-discovery-resources-main
+  group: website-discovery-resources-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,10 +30,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ "${GITHUB_REF_NAME}" != "main" ]]; then
-            echo "::error::This maintenance workflow may only run against main."
-            exit 1
-          fi
+          case "${GITHUB_EVENT_NAME}:${GITHUB_REF_NAME}" in
+            push:main|workflow_dispatch:main|workflow_dispatch:Development)
+              ;;
+            *)
+              echo "::error::Push runs are restricted to main; manual runs may target main or Development."
+              exit 1
+              ;;
+          esac
 
           python3 -m scripts.update_site_discovery
 
@@ -52,4 +56,4 @@ jobs:
           fi
 
           git commit -m "Update sitemap and website feeds"
-          git push origin HEAD:main
+          git push origin "HEAD:${GITHUB_REF_NAME}"
