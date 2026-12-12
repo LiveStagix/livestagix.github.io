@@ -9,6 +9,7 @@ from scripts.site_pages import (
     analyze_page,
     discover_pages,
     stylesheet_references,
+    update_stylesheet_references,
 )
 
 
@@ -100,6 +101,38 @@ class SitePagesTests(unittest.TestCase):
             stylesheet_references(page),
             ("styles.css?v=old", "styles.css?v=old"),
         )
+
+    def test_stylesheet_update_preserves_path_and_other_query_parameters(self) -> None:
+        self.write_page(
+            "guide/index.html",
+            "layout: null",
+            """<title>Guide</title>
+<link rel="preload" href="../styles.css?v=old&amp;mode=dark" as="style">
+<link rel="stylesheet" href="../styles.css?v=old&amp;mode=dark">
+<link rel="icon" href="/favicon.png">
+""",
+        )
+        page = analyze_page(self.root, "guide/index.html")
+        source = (self.root / "guide/index.html").read_text(encoding="utf-8")
+        updated = update_stylesheet_references(
+            self.root,
+            page,
+            source,
+            "sha256-new",
+        )
+        self.assertEqual(updated.count("v=sha256-new&amp;mode=dark"), 2)
+        self.assertIn('href="/favicon.png"', updated)
+
+    def test_stylesheet_update_rejects_missing_version_parameter(self) -> None:
+        self.write_page(
+            "index.html",
+            "layout: null",
+            '<title>Example</title><link rel="stylesheet" href="styles.css">',
+        )
+        page = analyze_page(self.root, "index.html")
+        source = (self.root / "index.html").read_text(encoding="utf-8")
+        with self.assertRaisesRegex(SiteDiscoveryError, "exactly one v query parameter"):
+            update_stylesheet_references(self.root, page, source, "sha256-new")
 
     def test_root_relative_and_page_relative_asset_paths_resolve(self) -> None:
         self.write_page(
