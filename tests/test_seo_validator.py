@@ -37,6 +37,7 @@ layout: null
 </html>
 """
         self.write_page("index.html", self.page_source)
+        (self.root / "image.png").write_bytes(b"fixture image")
         self.write_sitemap(["https://livestagix.github.io/"])
         (self.root / "robots.txt").write_text(
             "User-agent: *\nAllow: /\n\nSitemap: https://livestagix.github.io/sitemap.xml\n",
