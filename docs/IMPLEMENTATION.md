@@ -301,25 +301,26 @@ This run verifies the repository checks above; it does not establish that IndexN
 **Research scope:**
 
 - Identify relevant audiences, their needs, and the problems they are trying to solve.
-- Research search intent, query wording, and relevant keyword opportunities.
-- Examine public search results across multiple accessible search engines, rather than assuming all audiences use one engine.
-- Use Google Search Console and Bing Webmaster Tools performance data when access and relevant data are available.
+- Use an engine-agnostic core methodology for audience research, search intent, query wording, keyword opportunities, competitor positioning, content gaps, and technical discoverability. Do not make the methodology dependent on one search provider.
+- **Traditional search:** Examine public results across multiple accessible web search engines. Use provider-specific webmaster/performance data when access and relevant data are available. Google Search Console and Bing Webmaster Tools are the initial data-source candidates, not exclusive or mandatory integrations. Other providers may be added when useful data and access are available.
+- **AI-powered search and answer engines:** Include these discovery surfaces from the beginning as a distinct research category. Examine relevant brand/product mentions, citations or linked sources, answer visibility, and the kinds of queries for which LiveStagix is surfaced, where these observations can be gathered reliably. Do not assume that conventional ranking, impression, click, or search-volume metrics exist or are comparable for these surfaces.
 - Review relevant competing apps, websites, product listings, and their positioning.
 - Identify content gaps and determine whether an existing page should be improved or a new page is justified.
 - Produce prioritized recommendations for page targeting, titles, descriptions, headings, and content where supported by evidence.
 
 **Evidence and product-fit requirements:**
 
-- Keep Google-specific and Bing-specific performance metrics separate.
-- Clearly label verified performance data, estimates, public search observations, and hypotheses. Do not present estimates as measured facts or combine engine-specific figures into a universal search-volume metric.
-- Identify the sources and limitations supporting important recommendations.
+- Keep performance metrics separated by their originating search engine, provider, and reporting definition. Do not combine them into a universal search-performance or search-volume figure.
+- Keep AI-search/answer-surface observations separate from conventional web-search performance metrics. Identify the platform and observation method; do not describe an observed mention or citation as a measured ranking unless the source actually provides that metric.
+- Clearly label verified performance data, estimates, public search observations, sampled AI-generated answers, and hypotheses. Do not present estimates or limited samples as measured facts.
+- Identify the sources, collection date where relevant, sampling limits, and other limitations supporting important recommendations.
 - Prioritize audience relevance and search intent over raw search volume.
 - Preserve LiveStagix's product positioning: it prepares and optimizes existing or built-in wallpaper content for the Android live-wallpaper experience. It does not create wallpapers from scratch and must not be positioned as a wallpaper maker or generator.
 - When useful, compare new findings with previous research, but do not require a large historical database or a fixed retention system.
 
-**Output:** A research report explaining the audience and intent targeted, evidence and sources, query opportunities, competitor observations, content gaps, affected or proposed pages, recommendation priority, and uncertainties or limitations.
+**Output:** A research report explaining the audience and intent targeted, discovery surfaces examined, evidence and sources, query opportunities, competitor observations, content gaps, affected or proposed pages, recommendation priority, and uncertainties or limitations. Report traditional search metrics and AI-search observations in distinct sections.
 
-**Implementation details still to be established:** The manual execution mechanism, available account/data access for Search Console and Bing Webmaster Tools, and any lightweight way to retain or compare reports. These must be investigated before choosing integrations or adding dependencies. No scheduled workflow is approved.
+**Implementation details still to be established:** The manual execution mechanism, available account/data access for provider-specific webmaster tools, the practical methods and coverage for observing AI-powered search and answer engines, and any lightweight way to retain or compare reports. Investigate these before choosing integrations or adding dependencies. No scheduled workflow is approved.
 
 ## 10. Planned work status
 
