@@ -8,7 +8,7 @@ LiveStagix's public website is a lightweight static site published through GitHu
 
 The repository does not contain a frontend framework, JavaScript bundler, or application build pipeline. GitHub Pages performs the Jekyll processing needed for the shared includes. The resulting public pages are static HTML; the browser does not fetch templates to assemble the page.
 
-There is no repository-level `_config.yml` at the time this document was written. Do not assume custom Jekyll configuration exists.
+There is no repository-level `_config.yml` or `.nojekyll` file in the current source tree. GitHub Pages therefore uses its built-in Jekyll processing and default exclusions; do not assume custom Jekyll configuration exists.
 
 ## 2. Published pages
 
@@ -80,7 +80,7 @@ The repository contains several public discovery resources:
 - `sitemap.txt` — plain-text list of public page URLs.
 - `feed.xml` — Atom feed containing the five public pages.
 - `rss.xml` — RSS feed containing the public pages.
-- `pages-map.xml` — additional page-map resource; its consumer and maintenance relationship have not been established in this documentation review.
+- `pages-map.xml` — an additional XML page map with the same five URLs as `sitemap.xml`, but older last-modified values. No in-repository consumer or maintenance relationship has been established.
 - `llms.txt` — orientation information for AI systems and other readers.
 
 These resources are not interchangeable. Before changing or removing one, inspect its current contents, workflow references, and intended consumers. In particular, do not assume that a file is unused merely because a repository search does not find an internal reference.
@@ -91,12 +91,12 @@ The repository currently has four workflows under `.github/workflows/`:
 
 | Workflow | Observed responsibility |
 | --- | --- |
-| `check-source-format.yml` | Runs the pinned Prettier checks for authored HTML/Liquid, CSS, and JavaScript; checks whitespace; produces formatting diagnostics; on non-pull-request runs it can commit formatting changes and submit changed public page URLs to IndexNow. |
-| `auto-format-website.yml` | Runs after a failed source-format workflow on `main`. It uses the diagnostic artifact to identify files needing formatting, checks that those files have not changed since the failed run, formats only eligible files, commits safe formatting changes, and dispatches a fresh formatting check. |
-| `sync-stylesheet-cache.yml` | Runs when `styles.css` changes (or manually). It calculates a content hash and updates the stylesheet version references in all five published pages. |
-| `update-sitemap-lastmod.yml` | Runs for relevant page/shared-source/release/sitemap changes (or manually). It derives page dates from Git history and updates `sitemap.xml` and `feed.xml`. |
+| `check-source-format.yml` | Runs the pinned Prettier checks for explicitly listed HTML/Liquid, CSS, and JavaScript files; checks whitespace; produces formatting diagnostics; on non-pull-request runs it can commit formatting changes and submit changed public page URLs to IndexNow. Its page and include file lists are currently explicit. |
+| `auto-format-website.yml` | Runs after a failed source-format workflow on `main`. It uses the diagnostic artifact to identify files needing formatting, checks that those files have not changed since the failed run, formats only eligible files, commits safe formatting changes, and dispatches a fresh formatting check. Its allowed page/include paths are explicitly enumerated. |
+| `sync-stylesheet-cache.yml` | Runs when `styles.css` changes (or manually). It calculates a content hash and updates stylesheet version references using a hardcoded mapping of the five current published pages. |
+| `update-sitemap-lastmod.yml` | Runs for explicitly listed page/shared-source/release/sitemap changes (or manually). It uses hardcoded page-path, title, and summary mappings, derives dates from Git history, and updates `sitemap.xml` and `feed.xml`. |
 
-Workflow behavior can change independently of this document. Inspect the workflow source before relying on this summary for a proposed change.
+The sitemap and stylesheet-cache workflows both maintain page-specific resources and currently duplicate the page inventory. The formatting and IndexNow workflow also contain page-specific path handling. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
 ## 9. Formatting configuration
 
