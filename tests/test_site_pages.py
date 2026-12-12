@@ -222,7 +222,7 @@ class SitePagesTests(unittest.TestCase):
 
     def test_discovery_collects_independent_page_errors(self) -> None:
         (self.root / "broken-front-matter.html").write_text(
-            "---\\nlayout: null\\n<title>Broken</title>",
+            "---\nlayout: null\n<title>Broken</title>",
             encoding="utf-8",
         )
         self.write_page(
@@ -240,7 +240,7 @@ class SitePagesTests(unittest.TestCase):
 
     def test_strict_discovery_reports_all_independent_errors(self) -> None:
         (self.root / "broken-front-matter.html").write_text(
-            "---\\nlayout: null\\n<title>Broken</title>",
+            "---\nlayout: null\n<title>Broken</title>",
             encoding="utf-8",
         )
         self.write_page(
