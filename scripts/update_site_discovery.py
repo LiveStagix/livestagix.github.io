@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import argparse
 from email.utils import format_datetime
 from pathlib import Path
 import subprocess
@@ -194,8 +195,52 @@ def generate(root: Path, git_ref: str = "HEAD") -> list[str]:
     return write_outputs(root, build_outputs(pages, updates))
 
 
+def check_outputs(root: Path, git_ref: str = "HEAD") -> list[str]:
+    """Return generated resources that are missing or differ, without writing."""
+    root = Path(root).resolve()
+    pages = discover_pages(root)
+    if not pages:
+        raise SiteDiscoveryError("No published front-matter HTML pages were discovered.")
+    updates = {
+        page.source: latest_dependency_update(root, page.dependencies, git_ref)
+        for page in pages
+    }
+    expected = build_outputs(pages, updates)
+    stale: list[str] = []
+    for relative, content in expected.items():
+        path = root / relative
+        try:
+            actual = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            stale.append(relative)
+            continue
+        except (OSError, UnicodeError) as exc:
+            raise SiteDiscoveryError(f"Cannot read generated resource {relative}: {exc}") from exc
+        if actual != content:
+            stale.append(relative)
+    return stale
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify generated resources without changing any files",
+    )
+    args = parser.parse_args()
+
     root = Path(__file__).resolve().parents[1]
+    if args.check:
+        stale = check_outputs(root)
+        if stale:
+            print("Generated discovery resources are out of date:")
+            for path in stale:
+                print(f" - {path}")
+            return 1
+        print("All generated discovery resources match the discovered pages and Git dates.")
+        return 0
+
     changed = generate(root)
     if changed:
         print("Updated generated discovery resources:")
