@@ -335,7 +335,7 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 **Operating procedure**
 
-1. The user independently signs in, adds the LiveStagix website property, and completes each platform's ownership verification. No account connection or permission grant is performed by this documentation change.
+1. The LiveStagix properties are already ownership-verified in Google Search Console and Bing Webmaster Tools. The user accesses each platform directly; this documentation does not connect accounts or grant permissions.
 2. For a research request, select a clear question, target market/language, relevant date range, and pages or query themes to examine.
 3. Review the corresponding report in GSC and Bing WMT. Record the property, date range, filters, report, collection date, and relevant metric definitions.
 4. Identify relevant queries and landing pages. Look for existing impressions/clicks, weak click-through opportunities, and pages that may not satisfy the observed intent. Treat missing rows or limited report data cautiously.
@@ -393,25 +393,32 @@ Global research must be market-aware. Record country, language, and relevant dev
 - Disclose expected charges and free alternatives before any paid activity. Do not incur costs or enable provider-side tracking without explicit approval.
 - Do not impose an arbitrary research time limit; report partial coverage and access failures honestly.
 
-**Proposed implementation phases**
+**Current status and remaining work**
 
-1. Finalize this provider-neutral specification and evidence/report format.
-2. Inventory actually available first-party sources, public research methods, and optional providers; record coverage and authorization requirements.
-3. Run small, free/manual capability checks where authorized. Do not treat a connection test as SEO research.
-4. Compare source coverage, reliability, effort, cost, and limitations before selecting optional integrations.
-5. Establish a repeatable manual research procedure and report template.
-6. Add provider-specific automation only if repeated use demonstrates a material benefit and the user separately approves it.
+The provider-independent research architecture and evidence/report requirements are finalized in [DECISIONS.md](DECISIONS.md#14-provider-independent-audience-focused-seo-research-architecture). Google Search Console and Bing Webmaster Tools are the selected primary first-party webmaster sources in [DECISIONS.md](DECISIONS.md#15-google-and-bing-as-the-primary-webmaster-data-sources). Both website properties have been ownership-verified.
 
-No new GitHub Actions workflow or repository-side research runner is proposed at this stage. Keep detailed research outputs outside the public repository by default.
+The confirmed operating setup is:
 
-**Implementation details still to be established:** The manual execution mechanism, available account/data access for provider-specific webmaster tools, the practical methods and coverage for observing AI-powered search and answer engines, and any lightweight way to retain or compare reports. Investigate these before choosing integrations or adding dependencies. No scheduled workflow is approved.
+- **Google Search Console:** Ownership is verified. Google has not successfully fetched the submitted sitemap; the user has been submitting individual URLs for indexing manually. This is a known external-platform issue and is not part of this documentation task.
+- **Bing Webmaster Tools:** Ownership is verified, the sitemap has been fetched, and IndexNow is implemented in the repository.
+- **Microsoft Clarity:** Installed on the website through the shared Clarity include. It provides visitor-behaviour observations, not search-ranking measurements.
 
-## 10. Planned work status
+The remaining audience-research work is operational rather than architectural:
+
+1. Establish a concise repeatable manual research procedure and report template.
+2. Review available GSC and Bing performance data separately, preserving each platform's definitions and coverage.
+3. Conduct public search, audience-intent, keyword, competitor, and content-gap research for a defined market and objective.
+4. Define a practical, free/manual sampling procedure for relevant AI-powered search and answer surfaces.
+5. Compare findings across research runs when useful, without requiring a permanent database or public-repository archive.
+
+No new GitHub Actions workflow, repository-side research runner, scheduled research, paid service, or website tracking change is approved. Detailed research outputs should remain outside the public repository by default.
+
+## 10. Current SEO work status
 
 Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Manual audience-focused SEO research remains planned and manual-only. The eight social-metadata warnings are non-blocking and remain outstanding.
 
 
-## 10. Dependency-aware IndexNow notifications
+## 11. Dependency-aware IndexNow notifications
 
 **Status:** Implemented and verified on `Development`. The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) passed the 67-test suite and the source-formatting checks. The IndexNow selector tests are included in that suite. This verifies selector logic and workflow source checks, not a live IndexNow endpoint submission.
 
