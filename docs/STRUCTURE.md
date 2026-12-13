@@ -115,7 +115,7 @@ The website source repository and the APK release repository have separate respo
 
 ## 11. Shared page-discovery maintenance
 
-**Status:** Shared discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). The validator collects independent discovery errors, validates page metadata and crawler resources, and does not write website files. The run reported zero blocking SEO errors and eight non-blocking social-metadata warnings. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design and [IMPLEMENTATION.md](IMPLEMENTATION.md#9-seo-tooling) for current status.
+**Status:** Shared discovery, discovery-resource generation, and the technical SEO validator are implemented. Repository verification run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903) completed successfully with all 15 steps passing and zero technical SEO errors or warnings. That run predates the latest homepage and User Guide copy commits; see [IMPLEMENTATION.md](IMPLEMENTATION.md#91-technical-seo-validator) for the current verification boundary. The validator collects independent discovery errors, validates page metadata and crawler resources, and does not write website files. See [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design) for the design.
 
 The maintenance layer uses one shared Python page-discovery module and reuses its page records in separate responsibilities:
 
