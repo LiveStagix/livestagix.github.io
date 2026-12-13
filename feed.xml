@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://livestagix.github.io/feed.xml</id>
   <title>LiveStagix Website</title>
-  <updated>2026-12-12T09:37:54Z</updated>
+  <updated>2026-12-13T02:20:02Z</updated>
   <author>
     <name>LiveStagix</name>
     <uri>https://livestagix.github.io/</uri>
@@ -20,28 +20,28 @@
   <entry>
     <id>https://livestagix.github.io/about/</id>
     <title>About LiveStagix — Project &amp; Developer</title>
-    <updated>2026-12-09T06:14:58Z</updated>
+    <updated>2026-12-13T02:20:02Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/about/" />
     <summary>Discover the LiveStagix Android live wallpaper app, its independent development, privacy approach, verified releases, Google Play listing and official APK.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/privacy-policy/</id>
     <title>Privacy Policy — LiveStagix</title>
-    <updated>2026-12-02T05:44:17Z</updated>
+    <updated>2026-12-13T02:20:02Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/privacy-policy/" />
     <summary>Learn how LiveStagix handles app media, settings, local backups, diagnostics, third-party services and Microsoft Clarity analytics.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/security/</id>
     <title>Security &amp; Integrity — LiveStagix</title>
-    <updated>2026-11-22T10:51:45Z</updated>
+    <updated>2026-12-13T02:20:02Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/security/" />
     <summary>Verify the official LiveStagix Android APK, signing certificate and VirusTotal scan for the package selected for your device.</summary>
   </entry>
   <entry>
     <id>https://livestagix.github.io/user-guide/</id>
     <title>LiveStagix User Guide — Setup, Motion, Tuning &amp; Backup</title>
-    <updated>2026-12-02T05:44:17Z</updated>
+    <updated>2026-12-13T02:20:02Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.github.io/user-guide/" />
     <summary>Learn how to set up LiveStagix, prepare photo and video wallpapers, configure motion and enhancements, use Media Tuner and manage backups.</summary>
   </entry>
