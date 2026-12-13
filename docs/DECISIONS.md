@@ -119,7 +119,7 @@ If a decision is replaced, mark the old entry as superseded and link to the repl
 - Do not impose an arbitrary execution-time limit. A research run may take the time needed to complete its requested scope; report genuine access failures or incomplete research transparently.
 - Research produces recommendations only. Do not change website content, metadata, or structure without the user's explicit approval.
 
-**Implementation status:** The technical validator and its automatic read-only workflow are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Eight social-metadata warnings remain non-blocking. Manual audience-focused research remains planned and manual-only. Detailed status and verification results belong in `docs/IMPLEMENTATION.md`.
+**Implementation status:** The technical validator and its automatic read-only workflow are implemented. The later repository verification run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903) completed successfully with all 15 steps passing and no warning events recorded. That run predates the latest homepage and User Guide copy commits, so the current pre-deployment candidate still requires final verification. Manual audience-focused research remains planned and manual-only. Detailed status and verification results belong in `docs/IMPLEMENTATION.md`.
 
 
 ## 10. Automatic published-page discovery
@@ -453,3 +453,24 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 **Rationale:** GSC and Bing WMT provide direct data from two major search ecosystems at no platform cost. Limiting the default setup to these two avoids an unmanageable country-by-country tool list while retaining a way to identify market-specific gaps through manual research.
 
 **Affected documentation:** `docs/DECISIONS.md` and `docs/IMPLEMENTATION.md`. No website source, search resource, workflow, account connection, or production branch change is authorized by this decision.
+
+
+## 16. Deployment before further website expansion
+
+**Decision date:** 2026-12-13
+
+**Decision:** Prioritize completing verification and deploying the current agreed website scope before starting additional page or content projects.
+
+**Problem addressed:** The pre-deployment scope has expanded through several rounds of SEO, documentation, and page-copy work. Continuing to add new projects risks delaying publication of the improvements already completed.
+
+**Scope boundary:**
+
+- Finish and review the current approved website changes on `Development`.
+- Run the agreed final verification against the actual pre-deployment candidate after the remaining content work is frozen. The last successful repository-wide verification run is [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903), but it predates the latest homepage and User Guide copy commits.
+- Reconcile and promote the reviewed candidate to `main` only through the established publishing process and with the user's explicit approval.
+- Do not add a Technical Capabilities page, expand audience-focused SEO research, or introduce other new content work before deployment.
+- Revisit the Technical Capabilities page after deployment. Its need and content should then be reassessed against the published Home, User Guide, and About pages and verified LiveWP Stable capabilities.
+
+**Alternatives considered:** Add the Technical Capabilities page before deployment, or defer it. Deferral is selected because the existing pages and approved copy changes are sufficient to proceed toward deployment; the proposed page is not a release blocker.
+
+**Affected files and systems:** This decision governs website scope and sequencing. It does not itself change published page structure, website behavior, workflows, or the production branch.
