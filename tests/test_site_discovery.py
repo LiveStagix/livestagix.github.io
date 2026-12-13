@@ -214,7 +214,12 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
     def test_latest_git_timestamp_tracks_any_dependency(self) -> None:
         (self.root / "index.html").write_text("<title>Home</title>", encoding="utf-8")
         (self.root / "release.json").write_text('{"version":1}', encoding="utf-8")
-        subprocess.run(["git", "init"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-c", "init.defaultBranch=main", "init"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
         subprocess.run(
             ["git", "config", "user.name", "Test User"],
             cwd=self.root,
