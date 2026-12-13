@@ -1,6 +1,6 @@
 # Website SEO Keyword Strategy
 
-**Status:** Research adaptation and page-targeting record. The homepage and User Guide copy and metadata updates described below were separately approved and completed on `Development`; further audience-focused SEO research remains deferred until after deployment.  
+**Status:** Research adaptation and page-targeting record. The homepage and User Guide copy and metadata updates described below were separately approved and completed on `Development`; further audience-focused SEO research remains deferred until after deployment.
 **Prepared:** 13 December 2026  
 **Research source:** [LiveWP `docs/aso-research.md`](https://github.com/LiveStagix/LiveWP/blob/development/docs/aso-research.md)  
 **Website branch reviewed:** `Development`
