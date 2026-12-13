@@ -1,6 +1,6 @@
 # Website SEO Keyword Strategy
 
-**Status:** Research adaptation and page-targeting proposal. No website content or metadata changes are approved by this document.  
+**Status:** Research adaptation and page-targeting record. The homepage and User Guide copy and metadata updates described below were separately approved and completed on `Development`; further audience-focused SEO research remains deferred until after deployment.  
 **Prepared:** 13 December 2026  
 **Research source:** [LiveWP `docs/aso-research.md`](https://github.com/LiveStagix/LiveWP/blob/development/docs/aso-research.md)  
 **Website branch reviewed:** `Development`
@@ -40,8 +40,8 @@ The following is a source inspection of the `Development` branch on 13 December 
 
 | Page | Current title | Current role and relevant content |
 |---|---|---|
-| Homepage `/` | `LiveStagix — Your screen, in motion.` | Product landing page, photo/video live-wallpaper positioning, motion and enhancement features, preparation workflow, downloads, and FAQ. Its meta description already identifies an Android live wallpaper app for personal photos and videos, gyro motion, video playback, and device-aware media tuning. |
-| User Guide `/user-guide/` | `LiveStagix User Guide — Setup, Motion, Tuning & Backup` | Public help centre covering setup, photo motion, video enhancements, framing, Media Tuner, applying wallpapers, prepared media, backup, settings, and troubleshooting. |
+| Homepage `/` | `LiveStagix – Android Live Wallpapers` | Product landing page, photo/video live-wallpaper positioning, motion and enhancement features, preparation workflow, downloads, and FAQ. Its current meta description is: `LiveStagix brings your photos and videos to life as Android live wallpapers, with motion effects, playback controls and tools to prepare them for your screen.` |
+| User Guide `/user-guide/` | `LiveStagix User Guide – Setup, Motion & Controls` | Public help centre covering setup, photo motion, video enhancements, framing, Media Tuner, applying wallpapers, prepared media, backup, settings, and troubleshooting. Its current meta description is: `Learn how to use LiveStagix, prepare wallpapers, adjust motion and visual settings, fine-tune media, apply wallpapers and manage prepared content.` |
 | About `/about/` | `About LiveStagix — Project & Developer` | Project background, development, app architecture, privacy, ownership, distribution, verification, and support. |
 | Security `/security/` | `Security & Integrity — LiveStagix` | Official package selection and release-verification information. |
 | Privacy Policy `/privacy-policy/` | Existing privacy-policy title | Legal and privacy information. Not a product-category landing page. |
@@ -130,29 +130,32 @@ Record source, collection date, platform, country/market, language, query, metho
 
 Do not combine unlike providers' metrics into one score. Do not infer global demand from a US-only ASO snapshot or a small number of public search observations.
 
-## 7. Content recommendations for a later approval discussion
+## 7. Implemented page updates
 
-These are discussion items for a separate Part B approval. They are not authorization to edit page source.
+The following homepage and User Guide changes were separately discussed, approved, and implemented on `Development`. They are recorded here as completed work, not pending recommendations.
 
 ### Homepage
 
-- Consider making the product category more explicit in the SEO title while preserving the existing brand identity.
-- Review the meta description for concise coverage of Android, photo and video live wallpapers, motion, and device-aware preparation.
-- Consider clarifying the hero introduction so a first-time visitor immediately understands that LiveStagix uses the visitor's existing photos and videos.
-- Review existing photo-motion, video, preparation, and how-it-works sections for natural terminology and clear distinctions.
-- Preserve accurate capability limits and existing download/distribution information.
+- SEO title: `LiveStagix – Android Live Wallpapers`.
+- Meta description: `LiveStagix brings your photos and videos to life as Android live wallpapers, with motion effects, playback controls and tools to prepare them for your screen.`
+- The hero introduction now makes clear that visitors use their own photos and videos and that LiveStagix prepares them for the screen.
+- The Smart Upscale explanation uses user-facing language rather than listing internal processing methods.
+- The Internet FAQ distinguishes offline local playback/rendering from online search and downloads.
+- The active-wallpaper update FAQ describes the fallback Android confirmation flow accurately.
 
 ### User Guide
 
-- Keep its help-centre purpose and detailed instructions.
-- Consider a more descriptive H1 and opening paragraph that state it explains how to prepare and apply photo/video live wallpapers.
-- Use existing sections to explain photo gyro motion, 3D/depth movement, video playback/enhancements, framing, and media tuning in the terms users are likely to search.
-- Link relevant guide sections to the homepage and vice versa where useful; avoid repetitive keyword blocks.
+- SEO title: `LiveStagix User Guide – Setup, Motion & Controls`.
+- Meta description: `Learn how to use LiveStagix, prepare wallpapers, adjust motion and visual settings, fine-tune media, apply wallpapers and manage prepared content.`
+- The H1 remains `Make your screen your own.`
+- The opening paragraph and section headings were revised for clearer setup, photo-motion, video-enhancement, framing, application, and prepared-media guidance.
+- The guide retains its help-centre purpose rather than becoming a second product landing page.
 
 ### Other pages
 
-- Keep About, Security, and Privacy focused on their current purposes.
-- Do not create new keyword landing pages until distinct search intent and useful, non-duplicative content are demonstrated.
+- About, Security, and Privacy retain their existing purposes.
+- No new keyword landing page was created.
+- Visual Effects wallpaper content remains excluded until the feature is released in LiveWP Stable.
 
 ## 8. Decisions and status
 
@@ -161,10 +164,10 @@ These are discussion items for a separate Part B approval. They are not authoriz
 | Use LiveWP ASO research as a source of candidate terms and product-accuracy constraints | Recorded |
 | Treat ASO metrics as website search-volume evidence | Rejected |
 | Use a global-first research direction while recording market/language evidence separately | Recorded |
-| Prioritise the homepage for core product-category intent and the User Guide for instructional intent | Proposed |
-| Edit homepage or User Guide content, titles, descriptions, headings, or metadata | Not approved; requires separate Part B discussion |
+| Prioritise the homepage for core product-category intent and the User Guide for instructional intent | Implemented in page targeting and copy |
+| Homepage and User Guide copy, titles, descriptions, headings, and metadata updates | Approved and implemented on Development |
 | Create new SEO landing pages | Deferred pending evidence of distinct search intent |
-| Conduct further audience/search research | Separate manual research task; not part of this document change |
+| Conduct further audience/search research | Deferred until after deployment; manual-only |
 
 ## 9. Source record
 
