@@ -24,12 +24,12 @@ jobs:
 
     steps:
       - name: Check out website source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -98,49 +98,23 @@ jobs:
           fi
 
           submit_all=false
-          declare -A selected_urls=()
-          declare -a urls=()
-
           while IFS= read -r file; do
             case "$file" in
-              index.html|release.json)
-                selected_urls["https://livestagix.github.io/"]=1
-                ;;
-              about/index.html)
-                selected_urls["https://livestagix.github.io/about/"]=1
-                ;;
-              privacy-policy/index.html)
-                selected_urls["https://livestagix.github.io/privacy-policy/"]=1
-                ;;
-              security/index.html)
-                selected_urls["https://livestagix.github.io/security/"]=1
-                ;;
-              user-guide/index.html)
-                selected_urls["https://livestagix.github.io/user-guide/"]=1
-                ;;
-              _includes/*|_layouts/*|_config.yml|styles.css|script.js|sitemap.xml|.github/workflows/check-source-format.yml|919e7cac8a65bc93669d5a83faa8b2dc.txt)
+              _layouts/*|_config.yml|sitemap.xml|.github/workflows/check-source-format.yml|919e7cac8a65bc93669d5a83faa8b2dc.txt)
                 submit_all=true
                 ;;
             esac
           done <<< "$changed_files"
 
           if [[ "$submit_all" == true ]]; then
-            mapfile -t urls < <(python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          from urllib.parse import urlsplit
+            urls_output="$(python3 -m scripts.site_indexnow --all)"
+          else
+            urls_output="$(python3 -m scripts.site_indexnow --changed-files "$changed_files")"
+          fi
 
-          sitemap = ET.parse("sitemap.xml").getroot()
-          namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-
-          for item in sitemap.findall("sm:url/sm:loc", namespace):
-              url = (item.text or "").strip()
-              parsed = urlsplit(url)
-              if parsed.scheme == "https" and parsed.netloc == "livestagix.github.io":
-                  print(url)
-          PY
-            )
-          elif ((${#selected_urls[@]} > 0)); then
-            mapfile -t urls < <(printf '%s\n' "${!selected_urls[@]}" | sort)
+          declare -a urls=()
+          if [[ -n "$urls_output" ]]; then
+            mapfile -t urls <<< "$urls_output"
           fi
 
           if ((${#urls[@]} == 0)); then

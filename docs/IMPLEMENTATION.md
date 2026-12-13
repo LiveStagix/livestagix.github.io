@@ -122,11 +122,11 @@ The existence of these files does not independently establish indexing, ranking,
 **Implemented workflows**
 
 - Read-only source-formatting and whitespace validation.
+- Manual, read-only repository verification, including Python syntax/tests, generated-resource consistency, and technical SEO validation.
 - A separate manual auto-format workflow that writes only to `Development`.
-- Manual, read-only repository verification.
-- IndexNow notifications from the source-format workflow for relevant public page changes on pushes to `main`.
+- Dependency-aware IndexNow notifications from the source-format workflow for affected public pages on pushes to `main`.
 - Stylesheet content-hash version synchronization.
-- Sitemap and Atom feed maintenance with last-modified dates derived from Git history. The current page paths, titles, and summaries are hardcoded; automatic discovery is planned but not implemented.
+- Sitemap, Atom, RSS, and plain-text feed maintenance from shared page discovery, with last-modified dates derived from Git history and page dependencies. Push-triggered maintenance runs on `main`; manual dispatch supports `main` or `Development` and commits generated outputs only to the selected branch. A read-only consistency mode checks the generated resources without writing them.
 
 See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and responsibilities. Always inspect the workflow source before changing automation.
 
@@ -134,11 +134,9 @@ See [STRUCTURE.md](STRUCTURE.md#8-automation) for the workflow file names and re
 
 The following are maintenance observations from the repository review, not claims about user-facing runtime failures:
 
-- The sitemap-maintenance workflow currently uses hardcoded page-path, title, and summary mappings. The stylesheet-cache workflow also hardcodes the five page paths and their stylesheet-link expectations. Both can become stale when pages are added, renamed, or removed; shared discovery should serve both page-aware maintenance tasks.
-- The source-format and auto-format workflows also enumerate page paths, and the IndexNow step maps page paths to public URLs. These are adjacent workflow concerns, not part of the read-only SEO validator; assess them separately rather than silently expanding the validator change.
-- The `pages-map.xml` file duplicates the current sitemap URL set with older dates. It is not referenced by `robots.txt`, and repository search found no in-repository consumer. Preserve it until its intended external consumer or compatibility role is understood.
-- The current `llms.txt` lists four official website pages and omits the User Guide, although other repository resources include it. Its update should be handled as a separately scoped public-discovery change.
-- `pages-map.xml` exists, but its consumer and maintenance process have not been established in this review. Do not remove or modify it without investigation.
+- Sitemap/feed maintenance, stylesheet-cache synchronization, and IndexNow URL selection now use shared page discovery and page dependency records rather than separate page inventories. The formatting workflows retain explicit file allowlists as safe-write boundaries.
+- The source-format and auto-format workflows retain explicit file allowlists. IndexNow URL selection is implemented separately in `scripts/site_indexnow.py` and does not expand the formatter's write scope.
+- `pages-map.xml` was an alternate sitemap filename created for an indexing test. The test failed, and the file was retired from `Development` on 2026-12-12. Repository inspection found no in-repository consumer or automated maintenance relationship.
 
 ## 8. Automatic page-discovery investigation
 
@@ -152,12 +150,12 @@ The following are maintenance observations from the repository review, not claim
 - The root Google verification HTML file has no front matter. It is a static verification resource, not a content page.
 - Jekyll processes files with valid front matter; files without front matter are copied as static files. GitHub Pages/Jekyll also applies default exclusions. See the Jekyll front-matter and GitHub Pages documentation.
 - The current sitemap-maintenance workflow updates only `sitemap.xml` and `feed.xml`. `rss.xml` and `sitemap.txt` are static five-page lists. `sitemap-index.xml` is a stable pointer to the primary sitemap.
-- `pages-map.xml` duplicates the current five sitemap URLs but has older dates. It is not declared in `robots.txt`; repository search found no in-repository consumer. Its external consumer, if any, remains unknown.
+- The former `pages-map.xml` duplicated the five primary sitemap URLs with stale dates. Repository history identified it as an indexing-test artifact; the user confirmed the test failed, so it was retired from `Development` on 2026-12-12.
 
 
-**Finalized discovery convention — approved 2026-12-12; not yet implemented**
+**Finalized discovery convention — approved 2026-12-12; implemented in the shared discovery module**
 
-The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-published-page-discovery). The implementation must follow these rules:
+The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-published-page-discovery). The shared discovery implementation follows these rules:
 
 - Discover only authored `.html` files with a Jekyll front-matter block beginning on the first line. Static HTML without front matter is not a content page for this inventory.
 - Respect current Jekyll default exclusions: hidden/dot-prefixed and underscore-prefixed paths, plus `vendor` and `node_modules`. Do not invent broad exclusions for ordinary directories.
@@ -169,48 +167,48 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 - Extract document title and meta description from page HTML; do not maintain per-page title/summary maps or fabricate missing metadata.
 - For lastmod, include each page's own Git history and the histories of dependencies that affect it. Detect Liquid includes and local assets when reliable. Declare runtime/data dependencies such as `release.json` through generic per-page front matter, validate those paths, and avoid changing unrelated pages' dates.
 - Limit the first implementation to HTML. Markdown page discovery requires a separately approved extension.
-- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; retain `sitemap-index.xml`, curated `llms.txt`, and untouched `pages-map.xml`.
+- Generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; retain `sitemap-index.xml` and curated `llms.txt`. The former `pages-map.xml` was left untouched during this initial implementation and was later retired after its failed indexing-test purpose was confirmed.
 - Adapt the existing sitemap and stylesheet-cache workflows. Formatting/auto-format and IndexNow remain out of scope.
 
 **Approved implementation design**
 
 The exact implementation contract is recorded in [DECISIONS.md](DECISIONS.md#11-shared-page-discovery-implementation-design). The approved file and workflow changes are:
 
-**New files**
+**Implemented shared-discovery and validator files**
 
-- `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution.
-- `scripts/update_site_discovery.py` — generation of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
+- `scripts/site_pages.py` — shared discovery, URL resolution, metadata extraction, stylesheet-reference discovery, and validated dependency resolution. Includes URL-segment encoding and conflicting-description detection.
+- `scripts/update_site_discovery.py` — generation and read-only consistency checking of `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`.
 - `scripts/seo_validator.py` — read-only technical SEO checks using shared discovery.
 - `tests/test_site_pages.py` — discovery, metadata, permalink, include, asset, and dependency tests.
 - `tests/test_site_discovery.py` — generated-resource and last-modified tests.
 - `tests/test_seo_validator.py` — validator findings, severity, and read-only tests.
 - `.github/workflows/seo-validation.yml` — read-only validator workflow.
 
-**Existing files to adapt**
+**Adapted existing files**
 
-- `.github/workflows/update-sitemap-lastmod.yml` — use the generator and shared discovery; run on every push to `main` because declared dependencies may be anywhere in the repository; commit only changed generated outputs.
-- `.github/workflows/sync-stylesheet-cache.yml` — use shared discovery to find shared `styles.css` references, including preload links; remove the hardcoded page inventory and expected link counts; run when CSS or HTML sources change.
+- `.github/workflows/update-sitemap-lastmod.yml` — uses the generator and shared discovery; runs on every push to `main` because declared dependencies may be anywhere in the repository. Manual dispatch is allowed on `main` or `Development`; branch/event guards and the push target keep commits on the selected branch. It commits only changed generated outputs.
+- `.github/workflows/sync-stylesheet-cache.yml` — uses shared discovery to find shared `styles.css` references, including preload links; the hardcoded page inventory and expected link counts have been removed; it runs when CSS or HTML sources change.
 
 **Explicitly unchanged in this implementation**
 
 - `.github/workflows/check-source-format.yml` and `.github/workflows/auto-format-website.yml`: retain explicit file lists as formatting/safe-write boundaries.
-- IndexNow mapping and notification behavior: separate follow-up review.
-- Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, curated `llms.txt`, and `pages-map.xml`.
-- No framework, build-system, or publishing-branch change.
+- IndexNow page selection is implemented separately in `scripts/site_indexnow.py`; its tests and source-format workflow integration are covered by the later dependency-aware IndexNow work in section 10.
+- Existing page content, Jekyll publishing configuration, `sitemap-index.xml`, and curated `llms.txt`.
+- No framework, build-system, or publishing-branch change. The previously preserved `pages-map.xml` was retired in a later, separately approved cleanup.
 
 **Dependency convention**
 
-The homepage will declare `release.json` using a generic `lastmod_dependencies` YAML block list in its front matter. The shared module will recursively resolve Liquid includes and supported local HTML assets, validate every dependency path, and use Git history to calculate page-specific timestamps. Dynamic JavaScript behavior and other dependencies that cannot be inferred reliably must be declared explicitly. Unsupported or ambiguous declarations/references fail visibly rather than producing guessed dates.
+The homepage declares `release.json` using the generic `lastmod_dependencies` YAML block list in its front matter. The shared module recursively resolves Liquid includes and supported local HTML assets, validates dependency paths, and uses Git history to calculate page-specific timestamps. Dynamic JavaScript behavior and other dependencies that cannot be inferred reliably must be declared explicitly. Unsupported or ambiguous declarations/references fail visibly rather than producing guessed dates.
 
 **Tests and safeguards**
 
 Use Python's standard library and `unittest` with temporary fixtures. Verify discovery and URL rules, recursive includes, dependency errors/cycles, local assets, per-page timestamps, stylesheet reference updates, all generated resources, validator errors versus warnings, and validator read-only behavior. Compare generated output with current repository files before enabling workflow commits.
 
-**Status:** Step 1 (discovery-rule finalization) and Step 2 (implementation design) are approved and documented. Implementation has not started; no scripts, tests, page sources, or workflows have been changed. The next step is implementation of the shared discovery module and its tests, after the user approves moving from design to code.
+**Status:** The shared discovery module, generator, tests, existing maintenance-workflow adaptations, and technical SEO validator are implemented on `Development`. Regression coverage includes encoded source paths, custom permalink escapes, conflicting meta descriptions, aggregated discovery errors, and validator severity behavior. The full read-only repository verification passed on 2026-12-12 in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125): 67 tests passed and every substantive verification step succeeded.
 
-## 9. Planned SEO tooling
+## 9. SEO tooling
 
-**Status:** Approved in principle on 2026-12-12. Neither capability described below has been implemented. The details in this section are planned behavior, not current workflow functionality.
+**Status:** The technical SEO validator, its unit tests, and its automatic read-only workflow are implemented on `Development` and have passed repository verification. Run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully with 67 tests passing. The validator reported zero blocking errors; eight social-metadata warnings remain non-blocking. Manual audience-focused SEO research remains planned and manual-only.
 
 The SEO initiative has two complementary capabilities.
 
@@ -218,21 +216,21 @@ The SEO initiative has two complementary capabilities.
 
 **Purpose:** Detect technical SEO regressions in every automatically discovered published page and the site's primary discovery resources.
 
-**Proposed files:**
+**Implemented files:**
 
 - `scripts/seo_validator.py` — read-only validator using Python's standard library.
 - `tests/test_seo_validator.py` — standard-library unit tests using temporary repository fixtures.
 - `.github/workflows/seo-validation.yml` — dedicated GitHub Actions workflow.
 
-**Page discovery design:**
+**Implemented page-discovery behavior:**
 
 - Follow the finalized page-source eligibility, URL-resolution, exclusion, metadata, and dependency rules in `docs/DECISIONS.md` section 10. Do not create a second discovery convention.
 - Treat newly added eligible front-matter HTML pages as part of validation automatically; renames and removals must naturally update the discovered set.
 - Discover from source independently, then compare the result with `sitemap.xml`; never use the sitemap as the only discovery source.
-- Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, newly added pages, duplicate URLs, invalid permalink declarations, and page renames/removals.
+- Centralize discovery and test root pages, nested index pages, standalone HTML pages, supported custom permalinks, static verification HTML, Jekyll-excluded paths, duplicate URLs, invalid permalink declarations, and aggregated independent discovery failures. New pages, renames, and removals are reflected by source-based discovery.
 - Use the same discovery implementation for sitemap/feed maintenance and the stylesheet-cache workflow.
 
-**Execution and constraints:**
+**Workflow and execution constraints:**
 
 - Run automatically on pushes to `main` and pull requests targeting `main`.
 - Use read-only repository permissions.
@@ -240,22 +238,23 @@ The SEO initiative has two complementary capabilities.
 - Keep the validator separate from sitemap/feed generation and other maintenance. It validates the generated/current sitemap; it does not write it.
 - Report errors and warnings separately. Errors fail the workflow; warnings do not.
 - Provide readable Actions logs and a GitHub Actions step summary.
-- Use a short defensive workflow timeout (recommended: five minutes) for this deterministic local validator. This does not apply to manual audience research.
+- The dedicated SEO workflow and manual repository-verification workflow use ten-minute job timeouts. This does not apply to manual audience research.
 
-**Proposed blocking checks:**
+**Blocking checks implemented:**
 
 | ID | Check |
 | --- | --- |
+| E00 | Page discovery or source inspection failed; all independent discovery errors are collected and reported. |
 | E01 | An automatically discovered published page has a missing or empty title. |
 | E02 | A page contains multiple conflicting title declarations. |
 | E03 | A canonical URL is malformed, duplicated/conflicting, or points to an unexpected URL for that page. |
 | E04 | A published page explicitly prohibits indexing, such as with applicable `noindex` or `none` directives. |
 | E05 | Sitemap XML is invalid. |
 | E06 | The sitemap has missing, duplicate, or unexpected discovered published-page URLs. |
-| E07 | Sitemap URLs conflict with the expected canonical URLs. |
+| E07 | Sitemap URLs must use HTTPS and the expected site origin. |
 | E08 | Applicable robots.txt rules explicitly disallow crawling of discovered published pages. |
 
-**Proposed non-blocking warnings:**
+**Non-blocking warnings implemented:**
 
 | ID | Check |
 | --- | --- |
@@ -263,7 +262,7 @@ The SEO initiative has two complementary capabilities.
 | W02 | Page titles are duplicated across different pages. |
 | W03 | Meta descriptions are duplicated across different pages. |
 | W04 | A meta description is outside the 25–160 character range used in previous Bing Webmaster guidance. This is a diagnostic heuristic, not a universal search-engine limit. |
-| W05 | A title is unusually long according to a documented heuristic, not a universal hard limit. |
+| W05 | A title exceeds the 60-character diagnostic heuristic; this is not a universal hard limit. |
 | W06 | Open Graph sharing metadata is missing or incomplete. |
 | W07 | Twitter/X Card sharing metadata is missing or incomplete. |
 | W08 | A canonical declaration is missing. Malformed, duplicate, conflicting, or unexpected canonical URLs are blocking errors under E03. |
@@ -280,19 +279,27 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Validate the primary `sitemap.xml` against the automatically discovered page set.
 - Validate the relevant `robots.txt` sitemap declaration and applicable crawl restrictions.
 - Do not require JSON-LD, social metadata, or a particular number of H1 elements on every page.
-- Do not initially validate `sitemap-index.xml`, `sitemap.txt`, `pages-map.xml`, or `llms.txt` as core technical requirements. Their roles and consumers differ; evaluate them separately through audience/discovery research or a later scoped decision.
+- Do not validate `sitemap-index.xml`, `sitemap.txt`, or `llms.txt` as core technical requirements. Their roles differ; evaluate them separately through audience/discovery research or a later scoped decision.
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
+- The generator rejects missing or conflicting page titles before calculating dependency dates or building feed resources. Missing descriptions remain empty in generated feed entries; no fallback copy is invented.
 
-**Verification plan:**
+**Verification record:** The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully on `Development`. Its successful steps covered Python syntax, unit and Git integration tests, generated discovery-resource consistency, technical SEO validation, JSON/XML validation, HTML/Liquid and CSS/JavaScript formatting, JavaScript syntax, and tracked-source conflict-marker checks. The test suite reported 67 passing tests. The technical SEO validator completed with zero blocking errors and eight non-blocking social-metadata warnings: incomplete Open Graph and Twitter/X metadata on the About, Privacy Policy, Security, and User Guide pages. Those page metadata gaps were subsequently corrected on Development; a fresh run is pending.
 
-- Test automatic discovery with temporary fixtures, including newly added and nested pages, custom permalinks, excluded verification HTML, and page removals/renames.
-- Confirm the current repository baseline and document existing warnings.
-- Exercise missing and duplicate metadata, canonical errors, `noindex`, invalid sitemap/XML, missing and unexpected sitemap entries, invalid JSON-LD, and robots restrictions.
-- Confirm missing social metadata and other warning-only findings do not fail the workflow.
-- Confirm blocking errors do fail it.
-- Confirm the validator makes no repository changes, performs no network requests, and the workflow has read-only permissions.
-- Verify sitemap/feed generation and stylesheet-cache maintenance consume the shared discovered page set without hardcoded page inventories. Preserve page-specific last-modified behavior using page source history, shared dependencies, and explicitly declared page-specific dependencies where needed.
-- Review the complete script and workflow diffs, then run the repository's required formatting and whitespace checks.
+This run verifies the repository checks above; it does not establish that IndexNow accepted a live submission or that the `Development` branch was deployed to production.
+
+### 9.1.1 Zero-warning verification follow-up
+
+**Requirement:** Repository verification must finish with **zero warnings**, not merely zero blocking errors. Warnings and warning-like tool output must be fixed at their source; do not hide, filter, downgrade, or suppress them.
+
+**Latest completed repository-wide verification:** Run [49060865753](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49060865753) completed successfully on `Development`, commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`. All 15 substantive verification steps passed, including Python syntax and tests, generated discovery-resource consistency, technical SEO, JSON/XML validation, formatting, JavaScript syntax, and tracked-source conflict-marker checks. Technical SEO reported zero errors and zero warnings.
+
+**Log review:** The run contained no GitHub Actions warning annotations and no Node.js or Actions runtime/deprecation warnings. It did contain Git's default-branch initialization hint because a Git integration test invoked `git init` without selecting an initial branch name. That hint is not a workflow annotation, but it violates the repository's zero-warning log standard. The test was corrected on `Development` in commit `753b1609baf615897b35994d50544db30916fa18` to initialize its temporary repository with an explicit `main` branch.
+
+**Verification boundary:** Run `49060865753` verifies only commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`. It predates the approved correction to the Git integration test and the documentation updates in this deployment-preparation task. Run repository verification again after those changes and review the complete logs, including post-job cleanup, before treating the candidate as ready for promotion.
+
+**Implemented fixes:** The four affected pages have complete Open Graph and Twitter/X Card metadata, using the existing `social-preview.png` while preserving page-specific titles, descriptions, and canonical URLs. All six workflows use the current `v7` releases of the applicable checkout, Node.js setup, and Python setup actions. No warning suppression or validator relaxation was introduced.
+
+**Change boundary:** The current fixes and approved page-copy updates are on `Development`. No change to `main` has been made.
 
 ### 9.2 Manual audience-focused SEO research
 
@@ -308,26 +315,140 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 **Research scope:**
 
 - Identify relevant audiences, their needs, and the problems they are trying to solve.
-- Research search intent, query wording, and relevant keyword opportunities.
-- Examine public search results across multiple accessible search engines, rather than assuming all audiences use one engine.
-- Use Google Search Console and Bing Webmaster Tools performance data when access and relevant data are available.
+- Use an engine-agnostic core methodology for audience research, search intent, query wording, keyword opportunities, competitor positioning, content gaps, and technical discoverability. Do not make the methodology dependent on one search provider.
+- **Traditional search:** Examine public results across multiple accessible web search engines when relevant. Google Search Console and Bing Webmaster Tools are the selected primary first-party performance sources for the current operating scope, subject to user-authorized access. Other webmaster platforms are not part of the default setup; consider them only when a specific market or research question justifies the added effort. Other providers may be added when useful data and access are available.
+- **AI-powered search and answer engines:** Include these discovery surfaces from the beginning as a distinct research category. Examine relevant brand/product mentions, citations or linked sources, answer visibility, and the kinds of queries for which LiveStagix is surfaced, where these observations can be gathered reliably. Do not assume that conventional ranking, impression, click, or search-volume metrics exist or are comparable for these surfaces.
 - Review relevant competing apps, websites, product listings, and their positioning.
 - Identify content gaps and determine whether an existing page should be improved or a new page is justified.
 - Produce prioritized recommendations for page targeting, titles, descriptions, headings, and content where supported by evidence.
 
 **Evidence and product-fit requirements:**
 
-- Keep Google-specific and Bing-specific performance metrics separate.
-- Clearly label verified performance data, estimates, public search observations, and hypotheses. Do not present estimates as measured facts or combine engine-specific figures into a universal search-volume metric.
-- Identify the sources and limitations supporting important recommendations.
+- Keep performance metrics separated by their originating search engine, provider, and reporting definition. Do not combine them into a universal search-performance or search-volume figure.
+- Keep AI-search/answer-surface observations separate from conventional web-search performance metrics. Identify the platform and observation method; do not describe an observed mention or citation as a measured ranking unless the source actually provides that metric.
+- Clearly label verified performance data, estimates, public search observations, sampled AI-generated answers, and hypotheses. Do not present estimates or limited samples as measured facts.
+- Identify the sources, collection date where relevant, sampling limits, and other limitations supporting important recommendations.
 - Prioritize audience relevance and search intent over raw search volume.
 - Preserve LiveStagix's product positioning: it prepares and optimizes existing or built-in wallpaper content for the Android live-wallpaper experience. It does not create wallpapers from scratch and must not be positioned as a wallpaper maker or generator.
 - When useful, compare new findings with previous research, but do not require a large historical database or a fixed retention system.
 
-**Output:** A research report explaining the audience and intent targeted, evidence and sources, query opportunities, competitor observations, content gaps, affected or proposed pages, recommendation priority, and uncertainties or limitations.
+**Output:** A research report explaining the audience and intent targeted, discovery surfaces examined, evidence and sources, query opportunities, competitor observations, content gaps, affected or proposed pages, recommendation priority, and uncertainties or limitations. Report traditional search metrics and AI-search observations in distinct sections.
 
-**Implementation details still to be established:** The manual execution mechanism, available account/data access for Search Console and Bing Webmaster Tools, and any lightweight way to retain or compare reports. These must be investigated before choosing integrations or adding dependencies. No scheduled workflow is approved.
+### Provider-independent operating model
 
-## 10. Planned work status
+**Architecture status:** Defined in [DECISIONS.md](DECISIONS.md#14-provider-independent-audience-focused-seo-research-architecture). The research framework is provider-independent; integrations and tools are optional evidence sources.
 
-The SEO tooling described in section 9 is approved as a project direction, and the shared-discovery implementation design is approved and documented in section 8 and DECISIONS.md section 11. Implementation has not started. Keep planned work clearly separated from implemented functionality. Update this document after each capability is implemented and verified; do not mark a planned item implemented based only on a design or workflow file being drafted.
+### Selected free webmaster platforms: Google and Bing
+
+**Decision status:** Approved on 2026-12-13. Google Search Console and Bing Webmaster Tools are the two primary first-party search-performance sources. This is a deliberately small operating scope; it does not claim that these engines represent every country or search engine.
+
+| Platform | How LiveStagix will use it |
+| --- | --- |
+| Google Search Console | Review Google Search queries and landing pages, clicks, impressions, click-through rate, average position, search appearance, and relevant indexing reports. Use query/page filters and date comparisons to find audience and content opportunities. |
+| Bing Webmaster Tools | Review Bing search queries and pages, clicks, impressions, click-through rate, average position, crawl/indexing diagnostics, and its keyword research where useful. Review AI Performance citations separately when that report is available. |
+
+**Operating procedure**
+
+1. The LiveStagix properties are already ownership-verified in Google Search Console and Bing Webmaster Tools. The user accesses each platform directly; this documentation does not connect accounts or grant permissions.
+2. For a research request, select a clear question, target market/language, relevant date range, and pages or query themes to examine.
+3. Review the corresponding report in GSC and Bing WMT. Record the property, date range, filters, report, collection date, and relevant metric definitions.
+4. Identify relevant queries and landing pages. Look for existing impressions/clicks, weak click-through opportunities, and pages that may not satisfy the observed intent. Treat missing rows or limited report data cautiously.
+5. Use Bing keyword research as an additional clue when relevant. Use public search results and other free sources to investigate questions not answered by either webmaster platform.
+6. Examine Bing AI Performance only as a separate AI-citation observation. Do not combine those observations with conventional search rankings, clicks, or impressions.
+7. Report Google and Bing findings separately, then make a shared recommendation only where the evidence supports it. Include confidence, coverage gaps, and limitations.
+8. Propose page/content changes; do not edit the website until the user separately approves the specific change.
+
+**Rules and limitations**
+
+- Both selected platforms are free for this intended use. Account registration, site verification, report availability, API quotas, and market-specific coverage may impose practical limits.
+- Never add Google and Bing metrics together or describe one platform's data as global search performance.
+- Public research may examine other engines when a particular audience or market makes that useful, but do not add country-specific webmaster platforms by default. Baidu is excluded from the selected setup.
+- No paid SEO suite, subscription, paid API usage, scheduled rank tracking, additional GitHub Actions workflow, or website tracking change is required.
+- Keep account credentials, private property data, and raw exports out of the public repository. Research remains manually requested and produces recommendations only.
+
+**Research categories**
+
+1. **Traditional search discovery:** Public result and query research across multiple accessible search engines. Record the engines and markets actually examined; do not infer universal coverage from one engine.
+2. **First-party performance data:** Search and website metrics from webmaster or analytics properties when the user has authorized access. Keep each provider's metrics and reporting definitions separate.
+3. **AI-powered search and answers:** Sampled observations from relevant AI search/answer platforms, reported separately from conventional search metrics.
+4. **External research:** Audience needs, intent, keyword opportunities, competitors, backlinks, market context, and content gaps.
+
+**Provider evaluation**
+
+Before selecting or connecting a provider, document the research need it serves, supported engines/platforms, geographic and language coverage, data freshness, collection method, API/export/interface options, permissions, usage limits, cost, and known limitations. Prefer first-party sources for the performance data they own. Third-party SEO platforms may supplement research but must not become mandatory dependencies or replace source-specific metrics with estimates presented as measured facts.
+
+OpenSEO is one optional candidate, not the framework or a prerequisite. No provider connection, project creation, subscription, paid query, or tracking setup is implied by this plan.
+
+**Evidence record**
+
+For each important finding, preserve the source/provider, research category and platform, original metric or observation, source definition, collection method and date, relevant market and language, device/interface context, query or prompt, sample size or coverage, confidence, and limitations. Label first-party measured data, third-party estimates, public search observations, sampled AI responses, and hypotheses distinctly. Retain original units and definitions; do not combine unlike metrics into a universal score.
+
+**AI visibility procedure**
+
+- Build a repeatable set of prompts from relevant audience needs and product use cases. Separate stable comparison prompts from exploratory prompts.
+- Run selected prompts manually across the chosen AI platforms and markets.
+- Record platform and model/version when available, prompt, language, market, interface/collection method, date, response availability, LiveStagix mentions, website citations/links, answer context, and relevant competitors.
+- Treat results as sampled observations affected by model changes, personalization, account state, market, and time. A failed or unavailable check is not evidence of absence.
+- Report sample size and limitations. Do not claim universal visibility, ranking, or search volume from prompt samples.
+
+**Coverage and reporting**
+
+Each report should state its objective, audience, intended markets/languages, scope, platforms examined, unavailable sources, collection period, evidence methods, and limitations. Present traditional search performance by provider and property, AI visibility in its own section, and external audience/competitor findings separately. Recommendations should identify supporting evidence, confidence, affected existing pages or justified new-page opportunities, and priority. Prioritize product relevance and search intent over raw volume.
+
+Global research must be market-aware. Record country, language, and relevant device/interface context; disclose unavailable markets and engines rather than implying comprehensive global coverage.
+
+**Execution and safeguards**
+
+- Research remains explicitly user-initiated and manual-only. No schedule, recurring tracking, push-triggered research, or pull-request-triggered research is approved.
+- ChatGPT is the manual coordination and reporting interface, not a provider lock-in requirement. Direct provider interfaces, exports, APIs, and optional connected tools may be used according to the task and authorization.
+- The existing technical SEO validator remains separate and read-only.
+- Reports produce recommendations only. Website edits, metadata changes, source changes, and workflow changes require separate explicit approval.
+- Do not store credentials, private account data, or detailed performance exports in the public website repository by default. Use a user-controlled/private report location when retention is requested.
+- Disclose expected charges and free alternatives before any paid activity. Do not incur costs or enable provider-side tracking without explicit approval.
+- Do not impose an arbitrary research time limit; report partial coverage and access failures honestly.
+
+**Current status and remaining work**
+
+The provider-independent research architecture and evidence/report requirements are finalized in [DECISIONS.md](DECISIONS.md#14-provider-independent-audience-focused-seo-research-architecture). Google Search Console and Bing Webmaster Tools are the selected primary first-party webmaster sources in [DECISIONS.md](DECISIONS.md#15-google-and-bing-as-the-primary-webmaster-data-sources). Both website properties have been ownership-verified.
+
+The confirmed operating setup is:
+
+- **Google Search Console:** Ownership is verified. Google has not successfully fetched the submitted sitemap; the user has been submitting individual URLs for indexing manually. This is a known external-platform issue and is not part of this documentation task.
+- **Bing Webmaster Tools:** Ownership is verified, the sitemap has been fetched, and IndexNow is implemented in the repository.
+- **Microsoft Clarity:** Installed on the website through the shared Clarity include. It provides visitor-behaviour observations, not search-ranking measurements.
+
+The remaining audience-research work is operational rather than architectural:
+
+1. Establish a concise repeatable manual research procedure and report template.
+2. Review available GSC and Bing performance data separately, preserving each platform's definitions and coverage.
+3. Conduct public search, audience-intent, keyword, competitor, and content-gap research for a defined market and objective.
+4. Define a practical, free/manual sampling procedure for relevant AI-powered search and answer surfaces.
+5. Compare findings across research runs when useful, without requiring a permanent database or public-repository archive.
+
+No new GitHub Actions workflow, repository-side research runner, scheduled research, paid service, or website tracking change is approved. Detailed research outputs should remain outside the public repository by default.
+
+## 10. Current SEO work status
+
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented. Run [49060865753](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49060865753) passed all 15 substantive steps on Development commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`, with zero technical SEO errors or warnings. Its log included a Git default-branch initialization hint from a temporary-repository test; the test correction is now on `Development`; verification must be repeated after the correction and documentation updates. Manual audience-focused SEO research remains deferred until after deployment and manual-only. Per the deployment-first scope decision in [DECISIONS.md](DECISIONS.md#16-deployment-before-further-website-expansion), additional page/content projects are deferred until after deployment.
+
+
+## 11. Dependency-aware IndexNow notifications
+
+**Status:** Implemented and verified on `Development`. The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) passed the 67-test suite and the source-formatting checks. The IndexNow selector tests are included in that suite. This verifies selector logic and workflow source checks, not a live IndexNow endpoint submission.
+
+**Files**
+- `scripts/site_indexnow.py` — maps changed repository paths to affected discovered page URLs using each page's validated dependency set.
+- `tests/test_site_indexnow.py` — standard-library tests for page-specific, shared, explicit, unrelated, and invalid changes.
+- `.github/workflows/check-source-format.yml` — invokes the selector only for pushes to `main`; preserves the existing IndexNow key verification and HTTP submission flow.
+
+**Behavior**
+- Page-source changes select their own discovered URL.
+- Changes to shared local assets select only pages whose dependency sets include those assets.
+- Explicit front-matter dependencies, including the homepage's `release.json`, are handled without page-specific mappings.
+- New pages participate automatically through shared discovery.
+- Deleted pages have no current URL to submit. Renamed pages are represented by the new path in the Git diff and select the newly discovered page URL.
+- Existing global triggers for layout/configuration and notification infrastructure retain all-pages selection.
+- A strict discovery failure stops URL selection and fails the workflow instead of being swallowed by process substitution.
+- Notifications remain limited to pushes on `main`; the workflow's formatter allowlists and repository write permissions are unchanged.
+
+**Verification boundary:** Automated tests and repository source-format checks passed in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125). The run does not prove that a real IndexNow request was accepted by the external endpoint.

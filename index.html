@@ -1,6 +1,8 @@
 ---
 layout: null
 active_nav: "home"
+lastmod_dependencies:
+  - release.json
 ---
 <!doctype html>
 <html lang="en">
@@ -12,7 +14,7 @@ active_nav: "home"
     <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
     <meta
       name="description"
-      content="LiveStagix is an Android live wallpaper app for your own photos and videos, with gyro motion, video playback and device-aware media tuning."
+      content="LiveStagix brings your photos and videos to life as Android live wallpapers, with motion effects, playback controls and tools to prepare them for your screen."
     />
     <meta name="robots" content="index,follow" />
     <meta property="og:type" content="website" />
@@ -49,7 +51,7 @@ active_nav: "home"
       name="twitter:image"
       content="https://raw.githubusercontent.com/LiveStagix/livestagix.github.io/2add717f38d9af7eb66cb84465174a260d442db7/social-preview.png"
     />
-    <title>LiveStagix — Your screen, in motion.</title>
+    <title>LiveStagix – Android Live Wallpapers</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -130,8 +132,8 @@ active_nav: "home"
             <div class="eyebrow"><span class="eyebrow-line"></span> A new kind of wallpaper</div>
             <h1>Your screen,<br />in <span class="gradient-word">motion.</span></h1>
             <p class="hero-lead">
-              LiveStagix is an Android live wallpaper app for your own photos and videos, with
-              motion, thoughtful controls and an engine built to adapt to your device.
+              Use your own photos and videos as live wallpapers. LiveStagix helps you prepare them
+              for your screen, add motion to photos and fine-tune the experience on your device.
             </p>
             <div class="hero-actions">
               <a
@@ -313,11 +315,9 @@ active_nav: "home"
               </div>
               <h3>Smart Upscale</h3>
               <p>
-                Video-only enhancement uses an Adreno-optimized, SGSR-inspired edge-aware
-                reconstruction, AMD RCAS (FidelityFX), or a generic Linear Sharpener. Auto selects
-                the most suitable backend based on GPU and renderer capabilities. Under sustained
-                load, enhancement can switch to a lighter processing path or temporarily pause to
-                protect rendering performance.
+                Smart Upscale improves video clarity using available enhancement methods. LiveStagix
+                selects a suitable processing path based on your device, while adapting when
+                performance conditions require it.
               </p>
               <div class="feature-tags"><span>VIDEO</span><span>DEVICE-DEPENDENT</span></div>
             </article>
@@ -753,9 +753,8 @@ active_nav: "home"
                 ><span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <p>
-                Local media playback, gyro motion and on-device rendering do not need a cloud AI
-                service. Web Wallpaper Search and online downloads do require an internet
-                connection.
+                Local media playback, gyro motion and on-device rendering work without a cloud
+                service. Web Wallpaper Search and online downloads require an internet connection.
               </p>
             </details>
             <details class="faq-item reveal">
@@ -826,9 +825,8 @@ active_nav: "home"
                 ><span class="faq-plus" aria-hidden="true"></span>
               </summary>
               <p>
-                LiveStagix attempts an in-place update up to three times. If those attempts fail, it
-                falls back to the wallpaper replacement flow and opens Android's wallpaper preview
-                and confirmation.
+                LiveStagix first tries to update the active wallpaper without replacing it. If that
+                isn't possible, Android opens the wallpaper preview and confirmation flow.
               </p>
             </details>
             <details class="faq-item reveal">

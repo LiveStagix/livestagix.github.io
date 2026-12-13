@@ -16,8 +16,9 @@ Agents should not read every document by default. Follow the routing in `AGENTS.
 - [Website structure](docs/STRUCTURE.md) — pages, shared includes, styles, scripts, assets, discovery resources, workflows, and publishing.
 - [Implementation status](docs/IMPLEMENTATION.md) — functionality currently present in the website source, external integrations, automation, and known documentation-maintenance observations.
 - [Website decisions](docs/DECISIONS.md) — established conventions, constraints, and rationale where it is supported by repository evidence.
+- [Website SEO keyword strategy](docs/SEO-KEYWORD-STRATEGY.md) — website-focused adaptation of LiveWP's ASO research, candidate keyword-to-page mapping, evidence requirements, and proposed content discussion. Does not authorize page edits.
 
-The three `docs/` references are task-specific. Their presence in this index does not mean agents must read all of them for every task.
+These `docs/` references are task-specific. Their presence in this index does not mean agents must read all of them for every task.
 
 ## Public website
 
