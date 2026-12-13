@@ -36,7 +36,7 @@ A term must not be adopted merely because a competitor uses it or a third-party 
 
 ## 3. Existing website page inventory
 
-The following is a source inspection of the `Development` branch on 13 December 2026. It describes current page purpose and metadata; it does not approve changes.
+The following is a source inspection of the `Development` branch on 13 December 2026. It records current page purpose and metadata; the approved homepage and User Guide updates are summarised in section 7.
 
 | Page | Current title | Current role and relevant content |
 |---|---|---|
