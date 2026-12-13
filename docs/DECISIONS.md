@@ -332,3 +332,83 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 **Verification:** Confirm the file is absent on `Development`, no current source or documentation treats it as an active resource, canonical sitemap resources remain unchanged, and the final diff contains only the approved deletion and documentation corrections.
 
 **Affected files:** `pages-map.xml`, `docs/STRUCTURE.md`, `docs/IMPLEMENTATION.md`, and `docs/DECISIONS.md`.
+
+## 14. Provider-independent audience-focused SEO research architecture
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved for documentation and future planning. This decision defines the research architecture; it does not authorize provider connections, paid research, new workflows, website changes, or data collection.
+
+**Problem addressed:** The audience-focused research capability must cover multiple traditional search engines and AI-powered discovery surfaces without making its methodology, evidence model, or execution dependent on one SEO platform, search engine, or AI provider.
+
+### Core architecture
+
+- Keep the research methodology provider-independent. Research objectives, audience and intent analysis, query discovery, competitor analysis, content-gap analysis, prioritization, and reporting must remain usable when any individual provider is unavailable or replaced.
+- Treat providers as optional evidence sources, not as the research system or its source of truth. No single SEO platform, search engine, webmaster service, analytics product, or AI service is mandatory.
+- Organize evidence into distinct categories:
+  1. Traditional public search discovery and result observations across multiple accessible web search engines.
+  2. First-party search and website performance data supplied by webmaster and analytics services when authorized and available.
+  3. AI-powered search and answer-surface observations, kept distinct from conventional search metrics.
+  4. External audience, keyword, competitor, backlink, and market research.
+- A research report may combine findings from multiple providers, but it must preserve each finding's original source, definition, collection method, and limitations.
+- Missing access to one provider must be reported as a coverage limitation, not treated as a reason to stop otherwise useful research or to substitute another provider's data as though it were equivalent.
+
+### Provider selection and interchangeability
+
+- Evaluate a provider only against a defined research need. Record its actual capabilities, engine/platform and geographic/language coverage, freshness, collection method, permissions, export/API availability, cost, usage limits, and known limitations.
+- Distinguish first-party measured data, third-party estimates, public result observations, and sampled responses. Provider marketing claims do not establish that a metric is available, comprehensive, or comparable.
+- Prefer direct first-party sources for the performance data they own when access is authorized. Use third-party tools for the additional capabilities they demonstrably provide, not as substitutes for source-specific first-party metrics.
+- Keep provider-specific adapters and credentials separate from the common research methodology and report format. Replacing or disconnecting a provider must not require redesigning the research framework.
+- OpenSEO and other SEO platforms are optional providers. No project, integration, subscription, paid query, or scheduled tracking is required by this architecture.
+- Do not connect accounts, grant permissions, incur charges, or enable provider-side tracking without the user's explicit authorization.
+
+### Evidence and metric integrity
+
+- Preserve the source's original metric name, value, unit, and definition. Do not normalize unlike metrics into a fabricated universal search-performance, demand, or visibility score.
+- Keep traditional search metrics separate by originating engine, property, report type, and definition. For example, impressions, clicks, click-through rate, average position, and estimated search volume must retain their source context.
+- Keep AI visibility observations separate from traditional search performance. A mention, citation, linked source, or sampled answer is not a conventional ranking, impression, click, or search-volume measurement unless the source explicitly defines and supplies that metric.
+- Where relevant, record at least: source/provider; research category and platform; original metric or observation; definition; collection method; collection date/time; country/market; language; device or interface context; query/prompt; sample size or coverage; confidence; and limitations.
+- Label evidence as first-party measured data, third-party estimate, public search-result observation, sampled AI response, or hypothesis as applicable. Do not present estimates or limited samples as verified facts.
+- Preserve raw source exports or references when practical and authorized. Do not silently discard missing rows, API limits, sampling rules, or provider-side filtering.
+- Do not compare figures across sources unless their definitions, time windows, markets, and collection methods make the comparison defensible. Explain any remaining mismatch.
+
+### Coverage and global research
+
+- Research multiple accessible traditional search engines where relevant to the objective and target market. Do not assume that one engine's results or performance data represent the whole market.
+- Select engines and providers according to audience geography, language, device context, and available evidence. A provider's absence from a market must be recorded; it must not be hidden by a global aggregate.
+- Record which relevant platforms were examined, which were unavailable, and which were intentionally out of scope for each research run.
+- Treat global coverage as a set of market-specific observations where evidence permits, not as an unsupported claim that every country, language, or engine was covered.
+
+### AI-powered search and answer-surface observations
+
+- Include relevant AI-powered search and answer platforms as a separate research category from the beginning.
+- Use repeatable, explicitly recorded questions/prompts that reflect real audience needs and product-relevant intent. Where practical, keep a stable comparison set and separately label newly added exploratory prompts.
+- Record the platform, model/version when exposed, market, language, interface or collection method, prompt, collection date, response availability, LiveStagix mention, website citation/link, answer context, and relevant competing products.
+- Treat results as samples affected by model changes, personalization, account state, geography, interface, and time. A failed or unavailable check is not evidence that LiveStagix is absent.
+- Do not claim universal AI visibility, search volume, or ranking from a small prompt sample. Report sample size, repetition, and limitations.
+
+### Execution, privacy, and change control
+
+- Start audience-focused research only after an explicit user request. Do not create scheduled, recurring, push-triggered, or pull-request-triggered research.
+- The research framework may use ChatGPT, direct provider interfaces, APIs, exports, or optional connected tools as appropriate. The execution interface must not determine or narrow the research methodology.
+- Keep technical SEO validation separate: its existing automated workflow remains read-only and does not become an audience-research runner.
+- Research produces findings and recommendations only. Do not edit public pages, metadata, source files, discovery resources, or workflows without separate explicit approval.
+- Do not commit private account data, credentials, raw webmaster exports, or detailed performance reports to the public website repository by default. Retain reports in a user-controlled/private location when requested.
+- Do not incur paid research costs, subscribe to a service, or enable tracking without explicit approval for that action. Report expected costs and free alternatives before requesting approval.
+- Do not impose an arbitrary research execution-time limit. Report incomplete coverage and genuine access failures transparently.
+
+### Alternatives rejected
+
+- Making one SEO platform the central research system was rejected because its engine coverage, metrics, pricing, and availability would constrain the methodology and create provider lock-in.
+- Treating one search engine's webmaster data as global search performance was rejected because it represents only that provider's reporting scope.
+- Combining traditional search metrics and AI answer observations into one visibility score was rejected because the underlying measurements are not equivalent.
+- Requiring a permanent historical database or public-repository report archive was rejected because it adds maintenance and privacy costs before a demonstrated need exists.
+
+### Consequences and implementation boundary
+
+- The research specification and evidence format are shared across providers; integrations are optional and replaceable.
+- Provider coverage, access, and cost must be investigated before selecting or connecting tools.
+- Initial implementation should favor a manually operated workflow and lightweight report format. Add provider-specific adapters only where they materially improve evidence quality or reduce repeated manual effort.
+- This decision does not approve any provider connection, project creation, API integration, workflow, paid usage, scheduled tracking, or website modification.
+
+**Affected documentation:** `docs/DECISIONS.md` and `docs/IMPLEMENTATION.md`. No website source, configuration, workflow, generated resource, or production branch change is authorized by this decision.
