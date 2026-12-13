@@ -4,13 +4,13 @@
     <title>LiveStagix Website</title>
     <link>https://livestagix.github.io/</link>
     <description>Official pages of the LiveStagix website.</description>
-    <lastBuildDate>Sun, 13 Dec 2026 02:20:02 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 03:06:35 +0000</lastBuildDate>
     <item>
-      <title>LiveStagix — Your screen, in motion.</title>
+      <title>LiveStagix – Android Live Wallpapers</title>
       <link>https://livestagix.github.io/</link>
       <guid isPermaLink="true">https://livestagix.github.io/</guid>
-      <description>LiveStagix is an Android live wallpaper app for your own photos and videos, with gyro motion, video playback and device-aware media tuning.</description>
-      <pubDate>Sat, 12 Dec 2026 09:37:54 +0000</pubDate>
+      <description>LiveStagix brings your photos and videos to life as Android live wallpapers, with motion effects, playback controls and tools to prepare them for your screen.</description>
+      <pubDate>Sun, 13 Dec 2026 03:06:35 +0000</pubDate>
     </item>
     <item>
       <title>About LiveStagix — Project &amp; Developer</title>
@@ -34,11 +34,11 @@
       <pubDate>Sun, 13 Dec 2026 02:20:02 +0000</pubDate>
     </item>
     <item>
-      <title>LiveStagix User Guide — Setup, Motion, Tuning &amp; Backup</title>
+      <title>LiveStagix User Guide – Setup, Motion &amp; Controls</title>
       <link>https://livestagix.github.io/user-guide/</link>
       <guid isPermaLink="true">https://livestagix.github.io/user-guide/</guid>
-      <description>Learn how to set up LiveStagix, prepare photo and video wallpapers, configure motion and enhancements, use Media Tuner and manage backups.</description>
-      <pubDate>Sun, 13 Dec 2026 02:20:02 +0000</pubDate>
+      <description>Learn how to use LiveStagix, prepare wallpapers, adjust motion and visual settings, fine-tune media, apply wallpapers and manage prepared content.</description>
+      <pubDate>Sun, 13 Dec 2026 03:01:50 +0000</pubDate>
     </item>
   </channel>
 </rss>
