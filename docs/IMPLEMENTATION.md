@@ -289,17 +289,17 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 ### 9.1.1 Zero-warning verification follow-up
 
-**Requirement:** Repository verification must finish with **zero warnings**, not merely zero blocking errors. Warnings must be fixed at their source; do not hide, filter, downgrade, or suppress them.
+**Requirement:** Repository verification must finish with **zero warnings**, not merely zero blocking errors. Warnings and warning-like tool output must be fixed at their source; do not hide, filter, downgrade, or suppress them.
 
-**Latest successful repository-wide verification:** Run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903) completed successfully on `Development`, commit `02c023bdddcbc296fd70fe78d0215fdc0c7e3117`. All 15 verification steps passed, including Python syntax and tests, generated discovery-resource consistency, technical SEO, JSON/XML validation, formatting, JavaScript syntax, and tracked-source conflict-marker checks. The technical SEO validator reported zero errors and zero warnings. The run log also contained no GitHub Actions runtime/deprecation or Node.js deprecation warning events.
+**Latest completed repository-wide verification:** Run [49060865753](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49060865753) completed successfully on `Development`, commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`. All 15 substantive verification steps passed, including Python syntax and tests, generated discovery-resource consistency, technical SEO, JSON/XML validation, formatting, JavaScript syntax, and tracked-source conflict-marker checks. Technical SEO reported zero errors and zero warnings.
 
-**Verification boundary:** This successful run predates the later User Guide copy commit `23ddba04dca8c8c43fef8bac493d7475bda5b9b9` and homepage copy commit `2522f6908a10335a7384edaa185791c7ecc7f6cb`. It therefore does **not** verify the current Development head. Do not describe the current candidate as fully verified until the final repository verification has been run against the frozen pre-deployment candidate and its complete logs have been reviewed.
+**Log review:** The run contained no GitHub Actions warning annotations and no Node.js or Actions runtime/deprecation warnings. It did contain Git's default-branch initialization hint because a Git integration test invoked `git init` without selecting an initial branch name. That hint is not a workflow annotation, but it violates the repository's zero-warning log standard. The test is being corrected to initialize its temporary repository with an explicit `main` branch.
+
+**Verification boundary:** Run `49060865753` verifies only commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`. It predates the approved correction to the Git integration test and the documentation updates in this deployment-preparation task. Run repository verification again after those changes and review the complete logs, including post-job cleanup, before treating the candidate as ready for promotion.
 
 **Implemented fixes:** The four affected pages have complete Open Graph and Twitter/X Card metadata, using the existing `social-preview.png` while preserving page-specific titles, descriptions, and canonical URLs. All six workflows use the current `v7` releases of the applicable checkout, Node.js setup, and Python setup actions. No warning suppression or validator relaxation was introduced.
 
-**Remaining pre-deployment verification:** Once the user confirms that current content work is complete, run repository verification on the final candidate. Confirm successful completion, zero technical SEO errors and warnings, zero Node.js deprecation warnings, and zero GitHub Actions runtime/deprecation warnings. Review the full logs, including post-job cleanup, rather than relying only on the workflow conclusion or step summary.
-
-**Change boundary:** The metadata and workflow-action fixes are implemented on `Development`. The latest successful run is evidence for its own commit only; the current candidate still needs final verification. No change to `main` has been made.
+**Change boundary:** The current fixes and approved page-copy updates are on `Development`. No change to `main` has been made.
 
 ### 9.2 Manual audience-focused SEO research
 
