@@ -123,11 +123,11 @@ The maintenance layer uses one shared Python page-discovery module and reuses it
 - Stylesheet-cache synchronization discovers local references to the shared `styles.css` without a hardcoded page list or expected reference counts.
 - The technical SEO validator independently discovers pages, reports multiple independent discovery errors, and compares them with the primary sitemap. It remains read-only and does not run the generator.
 
-For accurate page-specific last-modified dates, the shared module will track each page's own source, recursively referenced Liquid includes, supported local HTML assets, and explicitly declared runtime dependencies. The homepage's `release.json` dependency will use the generic `lastmod_dependencies` front-matter field.
+For accurate page-specific last-modified dates, the shared module tracks each page's own source, recursively referenced Liquid includes, supported local HTML assets, and explicitly declared runtime dependencies. The homepage declares its `release.json` dependency through the generic `lastmod_dependencies` front-matter field.
 
-The existing sitemap-maintenance workflow will be adapted and run on every push to `main` so arbitrary declared dependency changes cannot be missed by a fixed path filter. The stylesheet-cache workflow will run for CSS and HTML source changes. Both maintenance workflows will remain separate.
+The sitemap-maintenance workflow runs on every push to `main` so arbitrary declared dependency changes cannot be missed by a fixed path filter. The stylesheet-cache workflow runs for CSS and HTML source changes. These maintenance workflows remain separate.
 
-The formatting and auto-format workflows retain their explicit file allowlists as safe-write boundaries. IndexNow URL selection is now dependency-aware through the shared page records. Existing website page structure, Jekyll publishing configuration, sitemap index, and curated `llms.txt` remain unchanged. The failed experimental `pages-map.xml` was retired from Development after its purpose was confirmed.
+The formatting and auto-format workflows retain their explicit file allowlists as safe-write boundaries. IndexNow URL selection is dependency-aware through the shared page records. Existing website page structure, Jekyll publishing configuration, sitemap index, and curated `llms.txt` remain unchanged. The failed experimental `pages-map.xml` was retired from Development after its purpose was confirmed.
 
 
 ## 12. IndexNow page selection
