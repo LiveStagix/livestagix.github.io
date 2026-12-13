@@ -429,7 +429,7 @@ No new GitHub Actions workflow, repository-side research runner, scheduled resea
 
 ## 10. Current SEO work status
 
-Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented. The latest successful repository-wide verification is run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903), which passed all 15 steps with zero technical SEO errors or warnings. That run predates the latest homepage and User Guide copy commits, so final verification of the current candidate remains outstanding. Manual audience-focused SEO research remains planned and manual-only. Per the deployment-first scope decision in [DECISIONS.md](DECISIONS.md#16-deployment-before-further-website-expansion), additional page/content projects are deferred until after deployment.
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented. Run [49060865753](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49060865753) passed all 15 substantive steps on Development commit `d98cecbc866047824cfecac5334e0444f4bdf7dc`, with zero technical SEO errors or warnings. Its log included a Git default-branch initialization hint from a temporary-repository test; that test is being corrected, and verification must be repeated after the correction and documentation updates. Manual audience-focused SEO research remains deferred until after deployment and manual-only. Per the deployment-first scope decision in [DECISIONS.md](DECISIONS.md#16-deployment-before-further-website-expansion), additional page/content projects are deferred until after deployment.
 
 
 ## 11. Dependency-aware IndexNow notifications
