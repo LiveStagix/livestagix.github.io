@@ -302,7 +302,7 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 - Identify relevant audiences, their needs, and the problems they are trying to solve.
 - Use an engine-agnostic core methodology for audience research, search intent, query wording, keyword opportunities, competitor positioning, content gaps, and technical discoverability. Do not make the methodology dependent on one search provider.
-- **Traditional search:** Examine public results across multiple accessible web search engines. Use provider-specific webmaster/performance data when access and relevant data are available. Google Search Console and Bing Webmaster Tools are the initial data-source candidates, not exclusive or mandatory integrations. Other providers may be added when useful data and access are available.
+- **Traditional search:** Examine public results across multiple accessible web search engines when relevant. Google Search Console and Bing Webmaster Tools are the selected primary first-party performance sources for the current operating scope, subject to user-authorized access. Other webmaster platforms are not part of the default setup; consider them only when a specific market or research question justifies the added effort. Other providers may be added when useful data and access are available.
 - **AI-powered search and answer engines:** Include these discovery surfaces from the beginning as a distinct research category. Examine relevant brand/product mentions, citations or linked sources, answer visibility, and the kinds of queries for which LiveStagix is surfaced, where these observations can be gathered reliably. Do not assume that conventional ranking, impression, click, or search-volume metrics exist or are comparable for these surfaces.
 - Review relevant competing apps, websites, product listings, and their positioning.
 - Identify content gaps and determine whether an existing page should be improved or a new page is justified.
@@ -323,6 +323,34 @@ This run verifies the repository checks above; it does not establish that IndexN
 ### Provider-independent operating model
 
 **Architecture status:** Defined in [DECISIONS.md](DECISIONS.md#14-provider-independent-audience-focused-seo-research-architecture). The research framework is provider-independent; integrations and tools are optional evidence sources.
+
+### Selected free webmaster platforms: Google and Bing
+
+**Decision status:** Approved on 2026-12-13. Google Search Console and Bing Webmaster Tools are the two primary first-party search-performance sources. This is a deliberately small operating scope; it does not claim that these engines represent every country or search engine.
+
+| Platform | How LiveStagix will use it |
+| --- | --- |
+| Google Search Console | Review Google Search queries and landing pages, clicks, impressions, click-through rate, average position, search appearance, and relevant indexing reports. Use query/page filters and date comparisons to find audience and content opportunities. |
+| Bing Webmaster Tools | Review Bing search queries and pages, clicks, impressions, click-through rate, average position, crawl/indexing diagnostics, and its keyword research where useful. Review AI Performance citations separately when that report is available. |
+
+**Operating procedure**
+
+1. The user independently signs in, adds the LiveStagix website property, and completes each platform's ownership verification. No account connection or permission grant is performed by this documentation change.
+2. For a research request, select a clear question, target market/language, relevant date range, and pages or query themes to examine.
+3. Review the corresponding report in GSC and Bing WMT. Record the property, date range, filters, report, collection date, and relevant metric definitions.
+4. Identify relevant queries and landing pages. Look for existing impressions/clicks, weak click-through opportunities, and pages that may not satisfy the observed intent. Treat missing rows or limited report data cautiously.
+5. Use Bing keyword research as an additional clue when relevant. Use public search results and other free sources to investigate questions not answered by either webmaster platform.
+6. Examine Bing AI Performance only as a separate AI-citation observation. Do not combine those observations with conventional search rankings, clicks, or impressions.
+7. Report Google and Bing findings separately, then make a shared recommendation only where the evidence supports it. Include confidence, coverage gaps, and limitations.
+8. Propose page/content changes; do not edit the website until the user separately approves the specific change.
+
+**Rules and limitations**
+
+- Both selected platforms are free for this intended use. Account registration, site verification, report availability, API quotas, and market-specific coverage may impose practical limits.
+- Never add Google and Bing metrics together or describe one platform's data as global search performance.
+- Public research may examine other engines when a particular audience or market makes that useful, but do not add country-specific webmaster platforms by default. Baidu is excluded from the selected setup.
+- No paid SEO suite, subscription, paid API usage, scheduled rank tracking, additional GitHub Actions workflow, or website tracking change is required.
+- Keep account credentials, private property data, and raw exports out of the public repository. Research remains manually requested and produces recommendations only.
 
 **Research categories**
 
