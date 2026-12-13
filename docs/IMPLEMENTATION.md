@@ -289,23 +289,17 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 ### 9.1.1 Zero-warning verification follow-up
 
-**Requirement recorded:** The user requires repository verification to finish with **zero warnings**, not merely zero blocking errors. Warnings must be fixed at their source; do not hide, filter, downgrade, or suppress them just to produce a clean log.
+**Requirement:** Repository verification must finish with **zero warnings**, not merely zero blocking errors. Warnings must be fixed at their source; do not hide, filter, downgrade, or suppress them.
 
-**Latest evidence:** Repository verification run [49054119840](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49054119840) completed successfully on the reconciled `Development` commit, but its log contained 13 warning events across three categories.
+**Latest successful repository-wide verification:** Run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903) completed successfully on `Development`, commit `02c023bdddcbc296fd70fe78d0215fdc0c7e3117`. All 15 verification steps passed, including Python syntax and tests, generated discovery-resource consistency, technical SEO, JSON/XML validation, formatting, JavaScript syntax, and tracked-source conflict-marker checks. The technical SEO validator reported zero errors and zero warnings. The run log also contained no GitHub Actions runtime/deprecation or Node.js deprecation warning events.
 
-**Implementation completed on Development:** The four affected pages now have complete Open Graph and Twitter/X Card metadata. The existing `social-preview.png` is used consistently, and page-specific titles, descriptions, and canonical URLs are preserved. All six workflows now reference the current `v7` releases of `actions/checkout`, `actions/setup-node`, and/or `actions/setup-python`, as applicable. Static source inspection confirms the required metadata fields are present once per page and no old `v4`/`v5` action references remain. A fresh workflow run is still required to verify runtime results.
+**Verification boundary:** This successful run predates the later User Guide copy commit `23ddba04dca8c8c43fef8bac493d7475bda5b9b9` and homepage copy commit `2522f6908a10335a7384edaa185791c7ecc7f6cb`. It therefore does **not** verify the current Development head. Do not describe the current candidate as fully verified until the final repository verification has been run against the frozen pre-deployment candidate and its complete logs have been reviewed.
 
-**Remaining runtime verification:**
+**Implemented fixes:** The four affected pages have complete Open Graph and Twitter/X Card metadata, using the existing `social-preview.png` while preserving page-specific titles, descriptions, and canonical URLs. All six workflows use the current `v7` releases of the applicable checkout, Node.js setup, and Python setup actions. No warning suppression or validator relaxation was introduced.
 
-| Source | Previously observed warning | Current status |
-| --- | --- | --- |
-| Technical SEO validator W06/W07 | Eight warnings: incomplete Open Graph and Twitter/X Card metadata on `about/index.html`, `privacy-policy/index.html`, `security/index.html`, and `user-guide/index.html`. | Metadata has been completed on all four pages. Confirm zero warnings in a fresh validator run. |
-| GitHub Actions runtime | One warning that older action releases targeted Node.js 20 and were being forced to run on Node.js 24. | All six workflow files now use the current `v7` action releases. Confirm the runtime warning is gone in a fresh run. |
-| Node.js DEP0040 | Four `punycode` deprecation warnings appeared during action setup and post-job cleanup; the exact emitting dependency/action was not established. | Recheck complete logs after the action upgrades. If the warning persists, trace and fix its actual source. Do not suppress it. |
+**Remaining pre-deployment verification:** Once the user confirms that current content work is complete, run repository verification on the final candidate. Confirm successful completion, zero technical SEO errors and warnings, zero Node.js deprecation warnings, and zero GitHub Actions runtime/deprecation warnings. Review the full logs, including post-job cleanup, rather than relying only on the workflow conclusion or step summary.
 
-**Acceptance criteria:** A fresh run of repository verification on the final candidate must complete successfully with zero validator warnings, zero Node.js deprecation warnings, and zero GitHub Actions runtime/deprecation warnings. Review the complete logs, including post-job cleanup, rather than relying only on the workflow conclusion or step summary.
-
-**Change boundary:** The approved page-metadata and workflow-action changes are implemented on `Development`. No warning suppression, validator relaxation, or change to `main` has been made.
+**Change boundary:** The metadata and workflow-action fixes are implemented on `Development`. The latest successful run is evidence for its own commit only; the current candidate still needs final verification. No change to `main` has been made.
 
 ### 9.2 Manual audience-focused SEO research
 
@@ -435,7 +429,7 @@ No new GitHub Actions workflow, repository-side research runner, scheduled resea
 
 ## 10. Current SEO work status
 
-Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Manual audience-focused SEO research remains planned and manual-only. The eight social-metadata warnings were addressed on Development by completing page-specific Open Graph and Twitter/X metadata. Fresh verification is pending.
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented. The latest successful repository-wide verification is run [49055919903](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49055919903), which passed all 15 steps with zero technical SEO errors or warnings. That run predates the latest homepage and User Guide copy commits, so final verification of the current candidate remains outstanding. Manual audience-focused SEO research remains planned and manual-only. Per the deployment-first scope decision in [DECISIONS.md](DECISIONS.md#16-deployment-before-further-website-expansion), additional page/content projects are deferred until after deployment.
 
 
 ## 11. Dependency-aware IndexNow notifications
