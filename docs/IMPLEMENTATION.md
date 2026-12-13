@@ -283,7 +283,7 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 - Do not reproduce sitemap last-modified generation in the validator. The existing sitemap-maintenance workflow remains responsible for generation and date maintenance.
 - The generator rejects missing or conflicting page titles before calculating dependency dates or building feed resources. Missing descriptions remain empty in generated feed entries; no fallback copy is invented.
 
-**Verification record:** The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully on `Development`. Its successful steps covered Python syntax, unit and Git integration tests, generated discovery-resource consistency, technical SEO validation, JSON/XML validation, HTML/Liquid and CSS/JavaScript formatting, JavaScript syntax, and tracked-source conflict-marker checks. The test suite reported 67 passing tests. The technical SEO validator completed with zero blocking errors and eight non-blocking social-metadata warnings: incomplete Open Graph and Twitter/X metadata on the About, Privacy Policy, Security, and User Guide pages.
+**Verification record:** The repository verification run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125) completed successfully on `Development`. Its successful steps covered Python syntax, unit and Git integration tests, generated discovery-resource consistency, technical SEO validation, JSON/XML validation, HTML/Liquid and CSS/JavaScript formatting, JavaScript syntax, and tracked-source conflict-marker checks. The test suite reported 67 passing tests. The technical SEO validator completed with zero blocking errors and eight non-blocking social-metadata warnings: incomplete Open Graph and Twitter/X metadata on the About, Privacy Policy, Security, and User Guide pages. Those page metadata gaps were subsequently corrected on Development; a fresh run is pending.
 
 This run verifies the repository checks above; it does not establish that IndexNow accepted a live submission or that the `Development` branch was deployed to production.
 
@@ -291,19 +291,21 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 **Requirement recorded:** The user requires repository verification to finish with **zero warnings**, not merely zero blocking errors. Warnings must be fixed at their source; do not hide, filter, downgrade, or suppress them just to produce a clean log.
 
-**Latest evidence:** Repository verification run [49054119840](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49054119840) completed successfully on the reconciled `Development` commit. All verification steps passed, but its log was not warning-free.
+**Latest evidence:** Repository verification run [49054119840](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49054119840) completed successfully on the reconciled `Development` commit, but its log contained 13 warning events across three categories.
 
-**Outstanding warning register:**
+**Implementation completed on Development:** The four affected pages now have complete Open Graph and Twitter/X Card metadata. The existing `social-preview.png` is used consistently, and page-specific titles, descriptions, and canonical URLs are preserved. All six workflows now reference the current `v7` releases of `actions/checkout`, `actions/setup-node`, and/or `actions/setup-python`, as applicable. Static source inspection confirms the required metadata fields are present once per page and no old `v4`/`v5` action references remain. A fresh workflow run is still required to verify runtime results.
 
-| Source | Observed warning | Scope to resolve |
+**Remaining runtime verification:**
+
+| Source | Previously observed warning | Current status |
 | --- | --- | --- |
-| Technical SEO validator W06/W07 | Eight warnings: incomplete Open Graph and Twitter/X Card metadata on `about/index.html`, `privacy-policy/index.html`, `security/index.html`, and `user-guide/index.html`. | Inspect the shared head/metadata implementation and affected page metadata; provide complete, accurate social-sharing metadata without inventing page content or unsuitable preview assets. |
-| GitHub Actions runtime | GitHub warned that `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5` target Node.js 20 and are being forced to run on Node.js 24. | Check supported current action releases and compatibility, then update the workflow references consistently. |
-| Node.js DEP0040 | Four `punycode` deprecation warnings appeared during action setup and post-job cleanup. The exact emitting dependency/action has not yet been established. | Trace the warning origin and remove or upgrade the dependency/action responsible. Do not suppress the warning. |
+| Technical SEO validator W06/W07 | Eight warnings: incomplete Open Graph and Twitter/X Card metadata on `about/index.html`, `privacy-policy/index.html`, `security/index.html`, and `user-guide/index.html`. | Metadata has been completed on all four pages. Confirm zero warnings in a fresh validator run. |
+| GitHub Actions runtime | One warning that older action releases targeted Node.js 20 and were being forced to run on Node.js 24. | All six workflow files now use the current `v7` action releases. Confirm the runtime warning is gone in a fresh run. |
+| Node.js DEP0040 | Four `punycode` deprecation warnings appeared during action setup and post-job cleanup; the exact emitting dependency/action was not established. | Recheck complete logs after the action upgrades. If the warning persists, trace and fix its actual source. Do not suppress it. |
 
 **Acceptance criteria:** A fresh run of repository verification on the final candidate must complete successfully with zero validator warnings, zero Node.js deprecation warnings, and zero GitHub Actions runtime/deprecation warnings. Review the complete logs, including post-job cleanup, rather than relying only on the workflow conclusion or step summary.
 
-**Change boundary:** This register records required follow-up; it does not itself authorize changes to page metadata, workflows, action versions, or dependencies. Inspect the relevant source and propose the smallest changes before implementation approval.
+**Change boundary:** The approved page-metadata and workflow-action changes are implemented on `Development`. No warning suppression, validator relaxation, or change to `main` has been made.
 
 ### 9.2 Manual audience-focused SEO research
 
@@ -433,7 +435,7 @@ No new GitHub Actions workflow, repository-side research runner, scheduled resea
 
 ## 10. Current SEO work status
 
-Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Manual audience-focused SEO research remains planned and manual-only. The eight social-metadata warnings are non-blocking and remain outstanding.
+Shared page discovery, discovery-resource generation, and the technical SEO validator are implemented and passed repository verification on `Development` (run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125); 67 tests passed). Manual audience-focused SEO research remains planned and manual-only. The eight social-metadata warnings were addressed on Development by completing page-specific Open Graph and Twitter/X metadata. Fresh verification is pending.
 
 
 ## 11. Dependency-aware IndexNow notifications
