@@ -358,6 +358,7 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 - Evaluate a provider only against a defined research need. Record its actual capabilities, engine/platform and geographic/language coverage, freshness, collection method, permissions, export/API availability, cost, usage limits, and known limitations.
 - Distinguish first-party measured data, third-party estimates, public result observations, and sampled responses. Provider marketing claims do not establish that a metric is available, comprehensive, or comparable.
 - Prefer direct first-party sources for the performance data they own when access is authorized. Use third-party tools for the additional capabilities they demonstrably provide, not as substitutes for source-specific first-party metrics.
+- The selected primary first-party webmaster sources for the current operating scope are Google Search Console and Bing Webmaster Tools. Use each for its own search ecosystem; this selection is a practical starting scope, not a claim that Google and Bing cover every country or search engine.
 - Keep provider-specific adapters and credentials separate from the common research methodology and report format. Replacing or disconnecting a provider must not require redesigning the research framework.
 - OpenSEO and other SEO platforms are optional providers. No project, integration, subscription, paid query, or scheduled tracking is required by this architecture.
 - Do not connect accounts, grant permissions, incur charges, or enable provider-side tracking without the user's explicit authorization.
@@ -412,3 +413,43 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 - This decision does not approve any provider connection, project creation, API integration, workflow, paid usage, scheduled tracking, or website modification.
 
 **Affected documentation:** `docs/DECISIONS.md` and `docs/IMPLEMENTATION.md`. No website source, configuration, workflow, generated resource, or production branch change is authorized by this decision.
+
+
+## 15. Google and Bing as the primary webmaster data sources
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved. Google Search Console and Bing Webmaster Tools are the two primary, free first-party webmaster platforms for LiveStagix's current SEO research. No other country-specific webmaster platform is part of the default setup.
+
+**Problem addressed:** The research plan needs a small, manageable set of trustworthy first-party search-performance sources without requiring paid SEO platforms or separate webmaster accounts for every country.
+
+### Selected platforms and responsibilities
+
+- **Google Search Console (GSC):** Use Google's own reports to understand how people discover LiveStagix through Google Search. Review queries, pages, clicks, impressions, click-through rate, average position, search appearance, and available indexing/page-experience reports as relevant to a research question.
+- **Bing Webmaster Tools (Bing WMT):** Use Bing's own reports to understand discovery through Bing. Review search performance, queries, pages, clicks, impressions, click-through rate, average position, available keyword research, crawl/indexing diagnostics, and AI Performance reporting where the account and report support it.
+- Both platforms are free to use for the approved scope. Account registration, site ownership verification, and any provider-specific eligibility requirements still apply. Do not assume every report, API, or feature is available in every account or market.
+- Keep GSC and Bing WMT metrics separate. Their data coverage, definitions, reporting windows, and sampling may differ; do not add their clicks, impressions, positions, or query counts into a combined score.
+
+### How the platforms will be used
+
+1. **Establish a baseline:** After the user has independently completed account access and site verification, review the available historical period in each platform. Record the date range, property, filters, and report used.
+2. **Find real audience queries:** Identify queries that already lead people to LiveStagix, including relevant impressions with weak click-through or positions that suggest an opportunity. Review the associated landing pages before recommending changes.
+3. **Find page-level opportunities:** Compare queries and landing pages within each engine. Identify pages that attract relevant impressions, pages with clicks, and relevant topics for which the site has little or no observed visibility. Absence from a limited report is not proof that no demand exists.
+4. **Investigate keyword opportunities:** Use Bing Webmaster keyword research as a supplementary source where useful. Use GSC's query data as observed Google performance, not as a complete keyword-volume database. Use public search research and other free evidence for questions neither platform answers.
+5. **Check technical discovery:** Use each platform's indexing, crawl, and diagnostics reports when investigating a specific discovery problem. The existing repository SEO validator remains the automated source-level check; webmaster reports complement it and do not replace it.
+6. **Review AI citations separately:** Use Bing AI Performance observations when available. Record the report's scope and limitations. Keep AI citations separate from conventional search clicks, impressions, and rankings.
+7. **Make recommendations:** Produce a concise report with evidence by platform, affected existing page, recommended action, confidence, and limitations. Website changes still require separate user approval.
+
+### Scope, cost, and exclusions
+
+- Keep the common research method provider-independent, but use Google and Bing as the default first-party data sources for this operating scope.
+- Public-result research may examine other accessible search engines when a specific audience or market justifies it. Do not create additional webmaster accounts or country-specific integrations by default.
+- No Baidu integration is planned. Its Chinese-language platform and account workflow are outside the chosen maintenance scope.
+- Do not add paid SEO platforms, subscriptions, credit-based research, or paid API usage. If a future task cannot be completed with free sources, explain the gap and offer a free alternative rather than incurring a charge.
+- Do not connect accounts, request permissions, or configure data collection on the user's behalf without separate explicit authorization.
+- Do not create scheduled research, automatic rank tracking, new GitHub Actions workflows, or website tracking changes for these platforms.
+- Do not store credentials, private account data, or raw webmaster exports in the public repository.
+
+**Rationale:** GSC and Bing WMT provide direct data from two major search ecosystems at no platform cost. Limiting the default setup to these two avoids an unmanageable country-by-country tool list while retaining a way to identify market-specific gaps through manual research.
+
+**Affected documentation:** `docs/DECISIONS.md` and `docs/IMPLEMENTATION.md`. No website source, search resource, workflow, account connection, or production branch change is authorized by this decision.
