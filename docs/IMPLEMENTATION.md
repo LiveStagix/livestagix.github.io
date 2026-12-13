@@ -320,6 +320,62 @@ This run verifies the repository checks above; it does not establish that IndexN
 
 **Output:** A research report explaining the audience and intent targeted, discovery surfaces examined, evidence and sources, query opportunities, competitor observations, content gaps, affected or proposed pages, recommendation priority, and uncertainties or limitations. Report traditional search metrics and AI-search observations in distinct sections.
 
+### Provider-independent operating model
+
+**Architecture status:** Defined in [DECISIONS.md](DECISIONS.md#14-provider-independent-audience-focused-seo-research-architecture). The research framework is provider-independent; integrations and tools are optional evidence sources.
+
+**Research categories**
+
+1. **Traditional search discovery:** Public result and query research across multiple accessible search engines. Record the engines and markets actually examined; do not infer universal coverage from one engine.
+2. **First-party performance data:** Search and website metrics from webmaster or analytics properties when the user has authorized access. Keep each provider's metrics and reporting definitions separate.
+3. **AI-powered search and answers:** Sampled observations from relevant AI search/answer platforms, reported separately from conventional search metrics.
+4. **External research:** Audience needs, intent, keyword opportunities, competitors, backlinks, market context, and content gaps.
+
+**Provider evaluation**
+
+Before selecting or connecting a provider, document the research need it serves, supported engines/platforms, geographic and language coverage, data freshness, collection method, API/export/interface options, permissions, usage limits, cost, and known limitations. Prefer first-party sources for the performance data they own. Third-party SEO platforms may supplement research but must not become mandatory dependencies or replace source-specific metrics with estimates presented as measured facts.
+
+OpenSEO is one optional candidate, not the framework or a prerequisite. No provider connection, project creation, subscription, paid query, or tracking setup is implied by this plan.
+
+**Evidence record**
+
+For each important finding, preserve the source/provider, research category and platform, original metric or observation, source definition, collection method and date, relevant market and language, device/interface context, query or prompt, sample size or coverage, confidence, and limitations. Label first-party measured data, third-party estimates, public search observations, sampled AI responses, and hypotheses distinctly. Retain original units and definitions; do not combine unlike metrics into a universal score.
+
+**AI visibility procedure**
+
+- Build a repeatable set of prompts from relevant audience needs and product use cases. Separate stable comparison prompts from exploratory prompts.
+- Run selected prompts manually across the chosen AI platforms and markets.
+- Record platform and model/version when available, prompt, language, market, interface/collection method, date, response availability, LiveStagix mentions, website citations/links, answer context, and relevant competitors.
+- Treat results as sampled observations affected by model changes, personalization, account state, market, and time. A failed or unavailable check is not evidence of absence.
+- Report sample size and limitations. Do not claim universal visibility, ranking, or search volume from prompt samples.
+
+**Coverage and reporting**
+
+Each report should state its objective, audience, intended markets/languages, scope, platforms examined, unavailable sources, collection period, evidence methods, and limitations. Present traditional search performance by provider and property, AI visibility in its own section, and external audience/competitor findings separately. Recommendations should identify supporting evidence, confidence, affected existing pages or justified new-page opportunities, and priority. Prioritize product relevance and search intent over raw volume.
+
+Global research must be market-aware. Record country, language, and relevant device/interface context; disclose unavailable markets and engines rather than implying comprehensive global coverage.
+
+**Execution and safeguards**
+
+- Research remains explicitly user-initiated and manual-only. No schedule, recurring tracking, push-triggered research, or pull-request-triggered research is approved.
+- ChatGPT is the manual coordination and reporting interface, not a provider lock-in requirement. Direct provider interfaces, exports, APIs, and optional connected tools may be used according to the task and authorization.
+- The existing technical SEO validator remains separate and read-only.
+- Reports produce recommendations only. Website edits, metadata changes, source changes, and workflow changes require separate explicit approval.
+- Do not store credentials, private account data, or detailed performance exports in the public website repository by default. Use a user-controlled/private report location when retention is requested.
+- Disclose expected charges and free alternatives before any paid activity. Do not incur costs or enable provider-side tracking without explicit approval.
+- Do not impose an arbitrary research time limit; report partial coverage and access failures honestly.
+
+**Proposed implementation phases**
+
+1. Finalize this provider-neutral specification and evidence/report format.
+2. Inventory actually available first-party sources, public research methods, and optional providers; record coverage and authorization requirements.
+3. Run small, free/manual capability checks where authorized. Do not treat a connection test as SEO research.
+4. Compare source coverage, reliability, effort, cost, and limitations before selecting optional integrations.
+5. Establish a repeatable manual research procedure and report template.
+6. Add provider-specific automation only if repeated use demonstrates a material benefit and the user separately approves it.
+
+No new GitHub Actions workflow or repository-side research runner is proposed at this stage. Keep detailed research outputs outside the public repository by default.
+
 **Implementation details still to be established:** The manual execution mechanism, available account/data access for provider-specific webmaster tools, the practical methods and coverage for observing AI-powered search and answer engines, and any lightweight way to retain or compare reports. Investigate these before choosing integrations or adding dependencies. No scheduled workflow is approved.
 
 ## 10. Planned work status
