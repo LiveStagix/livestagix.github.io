@@ -287,6 +287,24 @@ Missing Open Graph and Twitter/X metadata must remain warnings. They must not fa
 
 This run verifies the repository checks above; it does not establish that IndexNow accepted a live submission or that the `Development` branch was deployed to production.
 
+### 9.1.1 Zero-warning verification follow-up
+
+**Requirement recorded:** The user requires repository verification to finish with **zero warnings**, not merely zero blocking errors. Warnings must be fixed at their source; do not hide, filter, downgrade, or suppress them just to produce a clean log.
+
+**Latest evidence:** Repository verification run [49054119840](https://github.com/LiveStagix/livestagix.github.io/actions/runs/49054119840) completed successfully on the reconciled `Development` commit. All verification steps passed, but its log was not warning-free.
+
+**Outstanding warning register:**
+
+| Source | Observed warning | Scope to resolve |
+| --- | --- | --- |
+| Technical SEO validator W06/W07 | Eight warnings: incomplete Open Graph and Twitter/X Card metadata on `about/index.html`, `privacy-policy/index.html`, `security/index.html`, and `user-guide/index.html`. | Inspect the shared head/metadata implementation and affected page metadata; provide complete, accurate social-sharing metadata without inventing page content or unsuitable preview assets. |
+| GitHub Actions runtime | GitHub warned that `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5` target Node.js 20 and are being forced to run on Node.js 24. | Check supported current action releases and compatibility, then update the workflow references consistently. |
+| Node.js DEP0040 | Four `punycode` deprecation warnings appeared during action setup and post-job cleanup. The exact emitting dependency/action has not yet been established. | Trace the warning origin and remove or upgrade the dependency/action responsible. Do not suppress the warning. |
+
+**Acceptance criteria:** A fresh run of repository verification on the final candidate must complete successfully with zero validator warnings, zero Node.js deprecation warnings, and zero GitHub Actions runtime/deprecation warnings. Review the complete logs, including post-job cleanup, rather than relying only on the workflow conclusion or step summary.
+
+**Change boundary:** This register records required follow-up; it does not itself authorize changes to page metadata, workflows, action versions, or dependencies. Inspect the relevant source and propose the smallest changes before implementation approval.
+
 ### 9.2 Manual audience-focused SEO research
 
 **Purpose:** Help LiveStagix reach audiences whose needs and search intent match the actual product. Technical validation alone does not satisfy this goal.
