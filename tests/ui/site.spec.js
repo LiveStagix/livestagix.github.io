@@ -256,7 +256,7 @@ test("User Guide table-of-contents links point to existing sections", async ({ p
   expect(links.length).toBeGreaterThan(0);
 
   for (const id of links) {
-    await expect(page.locator("#" + CSS.escape(id))).toHaveCount(1);
+    await expect(page.locator("#" + id)).toHaveCount(1);
   }
 });
 
