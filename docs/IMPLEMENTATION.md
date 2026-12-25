@@ -452,3 +452,21 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 - Notifications remain limited to pushes on `main`; the workflow's formatter allowlists and repository write permissions are unchanged.
 
 **Verification boundary:** Automated tests and repository source-format checks passed in run [48989743125](https://github.com/LiveStagix/livestagix.github.io/actions/runs/48989743125). The run does not prove that a real IndexNow request was accepted by the external endpoint.
+
+
+## 12. Browser UI auditor
+
+**Status:** Initial implementation committed to `Development`; first GitHub Actions execution and review are pending.
+
+**Implementation**
+- `tests/ui/package.json` pins Playwright Test and axe-core without adding dependencies to the website runtime.
+- `tests/ui/playwright.config.js` runs Chromium against a local server serving the generated Jekyll output.
+- `tests/ui/site.spec.js` covers all five published pages, shared structure, three viewport widths, navigation/footer behavior, homepage release selection and checksum, Security package metadata, first-party browser diagnostics, and axe WCAG 2.1 A/AA rules.
+- Test fixtures provide deterministic release metadata and Security scan-status responses. Live external release services are not used as test oracles.
+- `.github/workflows/ui-audit.yml` builds the site with the GitHub Pages Jekyll build action, installs pinned Node dependencies and Chromium, and runs the suite. It triggers on `Development` and `main` pushes, pull requests to `main`, and manual dispatch. It cancels superseded runs and retains failure diagnostics for seven days.
+
+**Change boundary:** Only auditor tooling, workflow configuration, and documentation are changed. No website HTML, CSS, shared JavaScript, page-specific scripts, or publishing configuration is modified. The workflow does not deploy.
+
+**Verification boundary:** The source commits are present on `Development`; the first workflow result must be reviewed before calling the auditor operational. A passing run will cover only the configured Chromium version, viewport sizes, controlled fixture data, and assertions. It does not establish cross-browser/device correctness or live external-service health.
+
+**Not yet implemented:** Visual-regression baselines and screenshot comparisons remain a follow-up phase after the initial browser suite is stable and the initial images have been reviewed. Baselines will not be auto-updated.
