@@ -1,4 +1,6 @@
 const { test, expect } = require("@playwright/test");
+const fs = require("node:fs/promises");
+const path = require("node:path");
 const AxeBuilder = require("@axe-core/playwright").default;
 
 const pages = [
@@ -258,6 +260,38 @@ test("User Guide table-of-contents links point to existing sections", async ({ p
 
   for (const id of links) {
     await expect(page.locator("#" + id)).toHaveCount(1);
+  }
+});
+
+
+test("capture visual baseline review screenshots", async ({ page }, testInfo) => {
+  test.skip(
+    process.env.CAPTURE_VISUAL_BASELINES !== "true",
+    "Run manually with capture_visual_baselines enabled after selecting Development.",
+  );
+
+  const viewports = [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "desktop", width: 1440, height: 900 },
+  ];
+
+  for (const item of pages) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await installDeterministicReleaseResponses(page);
+      await page.goto(item.path, { waitUntil: "networkidle" });
+      await page.locator("main h1").first().waitFor({ state: "visible" });
+      await page.evaluate(() => document.fonts.ready);
+
+      const slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const screenshotPath = testInfo.outputPath("visual-review", slug + "-" + viewport.name + ".png");
+      await fs.mkdir(path.dirname(screenshotPath), { recursive: true });
+      await page.screenshot({
+        path: screenshotPath,
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
   }
 });
 
