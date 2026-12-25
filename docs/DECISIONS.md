@@ -474,3 +474,36 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 **Alternatives considered:** Add the Technical Capabilities page before deployment, or defer it. Deferral is selected because the existing pages and approved copy changes are sufficient to proceed toward deployment; the proposed page is not a release blocker.
 
 **Affected files and systems:** This decision governs website scope and sequencing. It does not itself change published page structure, website behavior, workflows, or the production branch.
+
+
+## 17. Automated browser UI auditing
+
+**Decision date:** 2026-12-26
+
+**Status:** Approved for implementation on `Development`.
+
+**Problem addressed:** Source formatting and technical SEO checks do not execute the website in a browser. They cannot establish that published pages render, remain within the viewport, expose working interactions, or satisfy automated accessibility rules.
+
+### Decision
+
+- Add an isolated Playwright Test environment under `tests/ui/`, with pinned Playwright and axe-core dependencies.
+- Build the repository with the GitHub Pages Jekyll build action before browser testing. Do not serve raw Liquid templates as though they were rendered pages.
+- Run Chromium checks against all five published pages.
+- Cover page smoke checks, shared navigation/footer presence, mobile/tablet/desktop horizontal overflow, mobile navigation behavior, footer disclosure behavior, homepage release selection/checksum display, Security package metadata, browser exceptions, same-origin console errors, same-origin failed requests, and WCAG 2.1 A/AA axe checks.
+- Mock the homepage release metadata and Security release/status responses in browser tests. These fixtures make UI behavior deterministic and keep external release-service availability separate from the UI result.
+- Run the audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. Cancel superseded runs for the same ref.
+- Keep the workflow read-only, bounded, and independent of deployment. Retain failure diagnostics for a short period.
+- Do not change published page content, styles, shared runtime scripts, or production behavior as part of auditor implementation.
+- Implement visual-regression baselines only after the initial browser suite is established and its baseline images can be reviewed. Baselines must not be updated automatically.
+
+### Alternatives rejected
+
+- Testing raw source files directly was rejected because Liquid front matter and includes must be processed to represent the pages GitHub Pages publishes.
+- Using live release APIs as the expected data source for every test was rejected because service availability and changing release metadata would make UI tests nondeterministic.
+- Treating source formatting or static SEO validation as a substitute for browser execution was rejected because neither exercises browser layout or interaction behavior.
+
+### Verification boundary
+
+A passing automated audit establishes only the checks it actually runs in its configured Chromium environment and controlled test data. It does not prove rendering on every browser/device, verify live release-service health, or replace manual visual review. Visual regression remains a separately documented phase.
+
+**Affected files:** `tests/ui/`, `.github/workflows/ui-audit.yml`, `docs/STRUCTURE.md`, and `docs/IMPLEMENTATION.md`. No website runtime source or production publishing configuration is changed.
