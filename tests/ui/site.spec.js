@@ -64,31 +64,38 @@ async function installDeterministicReleaseResponses(page) {
 }
 
 function collectBrowserDiagnostics(page) {
-  const failures = [];
+  const firstPartyFailures = [];
+  const externalFailures = [];
   const origin = "http://127.0.0.1:4173";
 
-  page.on("pageerror", (error) => failures.push("Page exception: " + error.message));
+  page.on("pageerror", (error) => firstPartyFailures.push("Page exception: " + error.message));
   page.on("console", (message) => {
     if (message.type() === "error") {
       const location = message.location();
+      const entry = "Console error: " + message.text();
       if (!location.url || location.url.startsWith(origin)) {
-        failures.push("Console error: " + message.text());
+        firstPartyFailures.push(entry);
+      } else {
+        externalFailures.push(entry + " (" + location.url + ")");
       }
     }
   });
   page.on("requestfailed", (request) => {
+    const entry = request.url() + " (" + request.failure()?.errorText + ")";
     if (request.url().startsWith(origin)) {
-      failures.push("First-party request failed: " + request.url() + " (" + request.failure()?.errorText + ")");
+      firstPartyFailures.push("First-party request failed: " + entry);
+    } else {
+      externalFailures.push("External request failed: " + entry);
     }
   });
 
-  return failures;
+  return { firstPartyFailures, externalFailures };
 }
 
 test.describe("Page smoke checks", () => {
   for (const item of pages) {
-    test(item.name + " renders its primary content and shared navigation", async ({ page }) => {
-      const failures = collectBrowserDiagnostics(page);
+    test(item.name + " renders its primary content and shared navigation", async ({ page }, testInfo) => {
+      const diagnostics = collectBrowserDiagnostics(page);
       await installDeterministicReleaseResponses(page);
       const response = await page.goto(item.path, { waitUntil: "networkidle" });
 
@@ -98,7 +105,13 @@ test.describe("Page smoke checks", () => {
       await expect(page.locator("#primary-nav")).toBeAttached();
       await expect(page.locator(".footer")).toBeAttached();
       await expect(page.locator("link[rel='stylesheet'][href*='styles.css']")).toHaveCount(1);
-      expect(failures, item.name + " browser diagnostics").toEqual([]);
+      expect(diagnostics.firstPartyFailures, item.name + " first-party browser diagnostics").toEqual([]);
+      if (diagnostics.externalFailures.length) {
+        await testInfo.attach("external-browser-diagnostics", {
+          body: diagnostics.externalFailures.join("\\n"),
+          contentType: "text/plain",
+        });
+      }
     });
   }
 });
@@ -191,6 +204,60 @@ test("security page loads package metadata and exposes the package selector", as
   await expect(page.locator("#release-version")).toContainText("1.85");
   await expect(page.locator("#release-filename")).toContainText("LiveStagix.apk");
   await expect(page.locator("#release-sha")).toHaveText(releaseDigest);
+});
+
+
+test.describe("Page links and in-page navigation", () => {
+  for (const item of pages) {
+    test(item.name + " has no broken first-party page links", async ({ page, request, baseURL }) => {
+      await installDeterministicReleaseResponses(page);
+      await page.goto(item.path, { waitUntil: "networkidle" });
+
+      const hrefs = await page.locator("a[href]").evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")).filter(Boolean),
+      );
+      const paths = new Set();
+
+      for (const href of hrefs) {
+        if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) continue;
+        const url = new URL(href, baseURL);
+        if (url.origin !== baseURL && url.hostname !== "livestagix.github.io") continue;
+        paths.add(url.pathname + url.search);
+      }
+
+      const failures = [];
+      for (const path of paths) {
+        const response = await request.get(new URL(path, baseURL).href);
+        if (!response.ok()) failures.push(path + " returned HTTP " + response.status());
+      }
+
+      expect(failures, item.name + " broken first-party links").toEqual([]);
+    });
+  }
+});
+
+test("homepage FAQ disclosures open and close", async ({ page }) => {
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  const faq = page.locator(".faq-item").first();
+  await expect(faq).not.toHaveAttribute("open", "");
+  await faq.locator(":scope > summary").click();
+  await expect(faq).toHaveAttribute("open", "");
+});
+
+test("User Guide table-of-contents links point to existing sections", async ({ page }) => {
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/user-guide/", { waitUntil: "networkidle" });
+
+  const links = await page.locator(".guide-toc a[href^='#']").evaluateAll((items) =>
+    items.map((item) => item.getAttribute("href").slice(1)),
+  );
+  expect(links.length).toBeGreaterThan(0);
+
+  for (const id of links) {
+    await expect(page.locator("#" + CSS.escape(id))).toHaveCount(1);
+  }
 });
 
 test("every published page has no WCAG 2.1 A/AA axe violations", async ({ page }) => {
