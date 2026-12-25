@@ -149,7 +149,9 @@ test.describe("Shared header layout", () => {
   for (const item of pages) {
     for (const viewport of [
       { name: "compact desktop", width: 1280, height: 900, compact: true },
-      { name: "wide desktop", width: 1440, height: 900, compact: false },
+      { name: "compact wide desktop", width: 1440, height: 900, compact: true },
+      { name: "compact near-breakpoint desktop", width: 1559, height: 900, compact: true },
+      { name: "full-navigation desktop", width: 1600, height: 900, compact: false },
     ]) {
       test(item.name + " header fits at " + viewport.name, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });

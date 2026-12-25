@@ -188,14 +188,14 @@ summary:focus-visible {
   position: sticky;
   top: 12px;
   z-index: 100;
-  width: min(calc(100% - var(--page-gutter) - var(--page-gutter)), 1290px);
+  width: min(calc(100% - var(--page-gutter) - var(--page-gutter)), 1540px);
   max-width: 100%;
   min-width: 0;
   min-height: 76px;
   margin: 12px auto 0;
   padding: 11px 13px 11px 18px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   border: 1px solid transparent;
@@ -2657,7 +2657,7 @@ summary:focus-visible {
   }
 }
 
-@container site-shell (max-width: 1320px) {
+@container site-shell (max-width: 1599px) {
   /* Switch navigation using the available width of the shared page container. */
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -4051,7 +4051,7 @@ canvas {
   }
 }
 
-@container site-shell (max-width: 1320px) {
+@container site-shell (max-width: 1599px) {
   /* Keep the grouped dropdown layout inside the compact container mode. */
   .topbar > .nav {
     max-height: min(72dvh, 560px);

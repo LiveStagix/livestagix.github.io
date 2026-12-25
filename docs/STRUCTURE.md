@@ -38,6 +38,7 @@ These files are shared sources. A change to an include can affect multiple publi
 
 - `styles.css` is the shared stylesheet for the site.
 - It contains global tokens and base rules, shared navigation and footer styles, homepage sections, and page-specific layouts for the About, Privacy Policy, and Security pages.
+- The shared header uses a wider capped container and switches to compact navigation through container queries when the available site-shell width is 1599px or less; full desktop navigation is reserved for wider containers.
 - Responsive behavior and reduced-motion handling are part of the stylesheet's organization.
 - Some page-specific presentation and interactive logic also exists inline in page HTML. Inspect the relevant page before assuming all presentation or behavior lives in the shared files.
 
@@ -52,6 +53,7 @@ The stylesheet cache workflow updates version query parameters on all five pages
 - Latest release metadata loading and APK selection, including supported ABI choices and a universal fallback.
 - Release-card details and checksum-copy interaction where the relevant elements exist.
 - Responsive primary-navigation interactions and keyboard dismissal.
+- The User Guide search field is an ARIA combobox controlling a listbox of matching guide topics; its expanded state follows the visibility of that result list.
 - Smooth in-page navigation and reveal effects, with reduced-motion consideration.
 - A custom overlay scrollbar with pointer and keyboard interaction.
 
@@ -95,7 +97,8 @@ The repository currently has six workflows under `.github/workflows`:
 | `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, generated discovery-resource consistency, technical SEO validation, JSON/XML resources, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
 | `sync-stylesheet-cache.yml` | Runs on `main` when `styles.css` or HTML sources change (or manually). It uses shared page discovery to find and update local shared-stylesheet and style-preload references. |
 | `update-sitemap-lastmod.yml` | Runs automatically on every push to `main`; manual dispatch supports `main` or `Development`. It uses shared page discovery and dependency Git history to generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`, committing only changed outputs to the selected branch. |
-| `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |\n| `ui-audit.yml` | Builds the Jekyll site and runs the isolated Playwright Chromium UI audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. It does not deploy or modify website source. |
+| `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |
+| `ui-audit.yml` | Builds the Jekyll site and runs the isolated Playwright Chromium UI audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. It does not deploy or modify website source. |
 
 The sitemap, stylesheet-cache, and IndexNow URL-selection logic now share page records through `scripts/site_pages.py`. IndexNow uses `scripts/site_indexnow.py` to select pages whose source or validated dependencies changed. The formatting and auto-format workflows retain explicit file allowlists as safe-write boundaries. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
