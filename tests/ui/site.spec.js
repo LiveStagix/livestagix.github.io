@@ -197,6 +197,27 @@ test.describe("Shared header layout", () => {
   }
 });
 
+test("User Guide search opens its listbox and navigates to a matching topic", async ({ page }) => {
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/user-guide/", { waitUntil: "networkidle" });
+
+  const input = page.getByRole("combobox", {
+    name: "Search features, settings or questions",
+  });
+  const results = page.getByRole("listbox", { name: "Matching guide topics" });
+
+  await input.fill("gyro");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await expect(results).toBeVisible();
+
+  const firstResult = results.getByRole("option").first();
+  await expect(firstResult).toBeVisible();
+  await firstResult.click();
+
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/#.+/);
+});
+
 test("mobile navigation opens, closes with Escape, and closes after choosing a link", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await installDeterministicReleaseResponses(page);
