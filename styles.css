@@ -333,6 +333,7 @@ summary:focus-visible {
 .nav-cta {
   justify-self: end;
   display: inline-flex;
+  white-space: nowrap;
   gap: 17px;
   align-items: center;
   padding: 11px 15px;
@@ -2656,7 +2657,7 @@ summary:focus-visible {
   }
 }
 
-@container site-shell (max-width: 1200px) {
+@container site-shell (max-width: 1320px) {
   /* Switch navigation using the available width of the shared page container. */
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -4050,7 +4051,7 @@ canvas {
   }
 }
 
-@container site-shell (max-width: 1200px) {
+@container site-shell (max-width: 1320px) {
   /* Keep the grouped dropdown layout inside the compact container mode. */
   .topbar > .nav {
     max-height: min(72dvh, 560px);
