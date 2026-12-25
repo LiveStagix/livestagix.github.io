@@ -456,7 +456,7 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 
 ## 12. Browser UI auditor
 
-**Status:** Initial implementation committed to `Development`; first GitHub Actions execution and review are pending.
+**Status:** Initial browser suite implemented and executed on `Development`. Run [51833157185](https://github.com/LiveStagix/livestagix.github.io/actions/runs/51833157185) completed the build and browser checks; 31 checks passed and the accessibility assertion failed on one existing User Guide issue.
 
 **Implementation**
 - `tests/ui/package.json` pins Playwright Test and axe-core without adding dependencies to the website runtime.
@@ -467,6 +467,10 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 
 **Change boundary:** Only auditor tooling, workflow configuration, and documentation are changed. No website HTML, CSS, shared JavaScript, page-specific scripts, or publishing configuration is modified. The workflow does not deploy.
 
-**Verification boundary:** The source commits are present on `Development`; the first workflow result must be reviewed before calling the auditor operational. A passing run will cover only the configured Chromium version, viewport sizes, controlled fixture data, and assertions. It does not establish cross-browser/device correctness or live external-service health.
+**Observed first audit:** All five page smoke checks, all 15 responsive viewport checks, navigation/footer behavior, homepage release selection/checksum, Security package metadata, first-party page-link checks, FAQ behavior, and User Guide table-of-contents checks passed (31 checks total). The axe scan found one critical `aria-allowed-attr` violation on `#guide-search-input` on the User Guide. The input currently exposes `aria-expanded`, which axe reports as unsupported for its present role. This is a website-source finding, not an auditor setup failure. No website UI source was changed; the correction requires a separate approved UI change.
+
+**Workflow cleanliness:** The audit runner is pinned to Ubuntu 24.04 because Playwright 1.56.1 cannot install Chromium dependencies on the runner's Ubuntu 26.04 image. The artifact uploader is pinned to `actions/upload-artifact@v6` to use Node 24; the verified run had no Actions warning annotations or Node 20 deprecation warning.
+
+**Verification boundary:** The run covers the configured Chromium version, viewport sizes, controlled fixture data, and assertions. It does not establish cross-browser/device correctness or live external-service health. The audit is expected to remain red while the confirmed accessibility issue exists; the rule is not excluded or downgraded.
 
 **Not yet implemented:** Visual-regression baselines and screenshot comparisons remain a follow-up phase after the initial browser suite is stable and the initial images have been reviewed. Baselines will not be auto-updated.
