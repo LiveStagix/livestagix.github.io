@@ -101,7 +101,8 @@ test.describe("Page smoke checks", () => {
 
       expect(response, item.name + " response").not.toBeNull();
       expect(response.status(), item.name + " HTTP status").toBe(200);
-      await expect(page.locator("main h1").first()).toBeVisible();\n      await expect(page.locator("main h1").first()).not.toBeEmpty();
+      await expect(page.locator("main h1").first()).toBeVisible();
+      await expect(page.locator("main h1").first()).not.toBeEmpty();
       await expect(page.locator("#primary-nav")).toBeAttached();
       await expect(page.locator(".footer")).toBeAttached();
       await expect(page.locator("link[rel='stylesheet'][href*='styles.css']")).toHaveCount(1);
