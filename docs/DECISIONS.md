@@ -489,7 +489,7 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 - Add an isolated Playwright Test environment under `tests/ui/`, with pinned Playwright and axe-core dependencies.
 - Build the repository with the GitHub Pages Jekyll build action before browser testing. Do not serve raw Liquid templates as though they were rendered pages.
 - Run Chromium checks against all five published pages.
-- Cover page smoke checks, shared navigation/footer presence, mobile/tablet/desktop horizontal overflow, mobile navigation behavior, footer disclosure behavior, homepage release selection/checksum display, Security package metadata, browser exceptions, same-origin console errors, same-origin failed requests, and WCAG 2.1 A/AA axe checks.
+- Cover page smoke checks, shared navigation/footer presence, first-party page links, mobile/tablet/desktop horizontal overflow, mobile navigation behavior, footer disclosure and homepage FAQ behavior, User Guide table-of-contents targets, homepage release selection/checksum display, Security package metadata, browser exceptions, same-origin console errors, same-origin failed requests, and WCAG 2.1 A/AA axe checks.
 - Mock the homepage release metadata and Security release/status responses in browser tests. These fixtures make UI behavior deterministic and keep external release-service availability separate from the UI result.
 - Run the audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. Cancel superseded runs for the same ref.
 - Keep the workflow read-only, bounded, and independent of deployment. Retain failure diagnostics for a short period.
