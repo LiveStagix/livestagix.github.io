@@ -145,6 +145,56 @@ test.describe("Responsive layout", () => {
   }
 });
 
+test.describe("Shared header layout", () => {
+  for (const item of pages) {
+    for (const viewport of [
+      { name: "compact desktop", width: 1280, height: 900, compact: true },
+      { name: "wide desktop", width: 1440, height: 900, compact: false },
+    ]) {
+      test(item.name + " header fits at " + viewport.name, async ({ page }) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await installDeterministicReleaseResponses(page);
+        await page.goto(item.path, { waitUntil: "networkidle" });
+
+        const brand = page.locator(".topbar > .brand");
+        const toggle = page.locator("#menu-toggle");
+        const nav = page.locator("#primary-nav");
+        const cta = page.locator(".topbar > .nav-cta");
+
+        await expect(brand).toBeVisible();
+        await expect(cta).toBeVisible();
+        await expect(cta).toHaveCSS("white-space", "nowrap");
+
+        if (viewport.compact) {
+          await expect(toggle).toBeVisible();
+          await expect(nav).toBeHidden();
+        } else {
+          await expect(toggle).toBeHidden();
+          await expect(nav).toBeVisible();
+        }
+
+        const boxes = await Promise.all(
+          [brand, ...(viewport.compact ? [toggle] : [nav]), cta].map((element) =>
+            element.boundingBox(),
+          ),
+        );
+        for (let first = 0; first < boxes.length; first++) {
+          for (let second = first + 1; second < boxes.length; second++) {
+            const a = boxes[first];
+            const b = boxes[second];
+            const overlaps =
+              a.x < b.x + b.width - 1 &&
+              a.x + a.width > b.x + 1 &&
+              a.y < b.y + b.height - 1 &&
+              a.y + a.height > b.y + 1;
+            expect(overlaps, item.name + " header elements " + first + " and " + second + " overlap").toBe(false);
+          }
+        }
+      });
+    }
+  }
+});
+
 test("mobile navigation opens, closes with Escape, and closes after choosing a link", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await installDeterministicReleaseResponses(page);
