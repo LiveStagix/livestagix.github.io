@@ -153,9 +153,9 @@ The browser UI auditor lives under `tests/ui/` and is separate from the website'
 
 - `package.json` pins Playwright Test and axe-core for repeatable browser and accessibility checks.
 - `playwright.config.js` starts a local static server against the generated Jekyll output in `_site/` and records failure traces, screenshots, and video.
-- `site.spec.js` checks the five published pages, shared navigation and footer, mobile/tablet/desktop horizontal overflow, navigation and footer interactions, homepage release selection, Security package metadata, browser exceptions/first-party request failures, and WCAG 2.1 A/AA rules through axe-core.
+- `site.spec.js` checks the five published pages, shared navigation and footer, first-party page links, mobile/tablet/desktop horizontal overflow, navigation/footer/FAQ interactions, User Guide table-of-contents targets, homepage release selection, Security package metadata, browser exceptions and same-origin request failures, and WCAG 2.1 A/AA rules through axe-core.
 - Release metadata and Security status responses are controlled test fixtures. This keeps those UI checks deterministic and avoids treating live release-service availability as a layout result.
 - `.github/workflows/ui-audit.yml` builds the same Jekyll/Liquid output model used by GitHub Pages, installs Chromium, and runs the browser suite. Superseded runs are cancelled. Failure diagnostics are retained for seven days.
-- External-service request failures are not classified as first-party site failures. JavaScript exceptions, same-origin console errors, and failed same-origin requests fail the audit.
+- External-service request failures and external console errors are attached as separate diagnostics rather than treated as first-party site failures. JavaScript exceptions, same-origin console errors, and failed same-origin requests fail the audit.
 
 The initial auditor phase covers browser rendering, responsive behavior, core interactions, first-party browser diagnostics, and automated accessibility checks. Visual-regression baselines and image comparisons are a separate follow-up phase; no screenshot baseline is automatically accepted or updated.
