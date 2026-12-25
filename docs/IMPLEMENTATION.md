@@ -461,7 +461,7 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 **Implementation**
 - `tests/ui/package.json` pins Playwright Test and axe-core without adding dependencies to the website runtime.
 - `tests/ui/playwright.config.js` runs Chromium against a local server serving the generated Jekyll output.
-- `tests/ui/site.spec.js` covers all five published pages, shared structure, three viewport widths, navigation/footer behavior, homepage release selection and checksum, Security package metadata, first-party browser diagnostics, and axe WCAG 2.1 A/AA rules.
+- `tests/ui/site.spec.js` covers all five published pages, shared structure, first-party page links, three viewport widths, navigation/footer/FAQ behavior, User Guide table-of-contents targets, homepage release selection and checksum, Security package metadata, first-party browser diagnostics, separately attached external-service diagnostics, and axe WCAG 2.1 A/AA rules.
 - Test fixtures provide deterministic release metadata and Security scan-status responses. Live external release services are not used as test oracles.
 - `.github/workflows/ui-audit.yml` builds the site with the GitHub Pages Jekyll build action, installs pinned Node dependencies and Chromium, and runs the suite. It triggers on `Development` and `main` pushes, pull requests to `main`, and manual dispatch. It cancels superseded runs and retains failure diagnostics for seven days.
 
