@@ -95,7 +95,7 @@ The repository currently has six workflows under `.github/workflows`:
 | `verify-repository.yml` | Manual, read-only repository verification for Python syntax/tests, generated discovery-resource consistency, technical SEO validation, JSON/XML resources, formatting, JavaScript syntax, and tracked-source conflict markers. It never modifies or commits source files. |
 | `sync-stylesheet-cache.yml` | Runs on `main` when `styles.css` or HTML sources change (or manually). It uses shared page discovery to find and update local shared-stylesheet and style-preload references. |
 | `update-sitemap-lastmod.yml` | Runs automatically on every push to `main`; manual dispatch supports `main` or `Development`. It uses shared page discovery and dependency Git history to generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`, committing only changed outputs to the selected branch. |
-| `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |
+| `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |\n| `ui-audit.yml` | Builds the Jekyll site and runs the isolated Playwright Chromium UI audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. It does not deploy or modify website source. |
 
 The sitemap, stylesheet-cache, and IndexNow URL-selection logic now share page records through `scripts/site_pages.py`. IndexNow uses `scripts/site_indexnow.py` to select pages whose source or validated dependencies changed. The formatting and auto-format workflows retain explicit file allowlists as safe-write boundaries. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
@@ -145,3 +145,17 @@ The source-format workflow continues to notify IndexNow only for pushes to `main
 - The existing key-file verification, request payload, endpoint, and accepted HTTP status handling remain unchanged.
 
 Unit tests cover page-specific changes, shared dependencies, explicit dependencies, unrelated/deleted paths, all-pages mode, invalid paths, and discovery failures. The workflow remains read-only with respect to repository contents.
+
+
+## 13. Browser UI auditing
+
+The browser UI auditor lives under `tests/ui/` and is separate from the website's runtime source.
+
+- `package.json` pins Playwright Test and axe-core for repeatable browser and accessibility checks.
+- `playwright.config.js` starts a local static server against the generated Jekyll output in `_site/` and records failure traces, screenshots, and video.
+- `site.spec.js` checks the five published pages, shared navigation and footer, mobile/tablet/desktop horizontal overflow, navigation and footer interactions, homepage release selection, Security package metadata, browser exceptions/first-party request failures, and WCAG 2.1 A/AA rules through axe-core.
+- Release metadata and Security status responses are controlled test fixtures. This keeps those UI checks deterministic and avoids treating live release-service availability as a layout result.
+- `.github/workflows/ui-audit.yml` builds the same Jekyll/Liquid output model used by GitHub Pages, installs Chromium, and runs the browser suite. Superseded runs are cancelled. Failure diagnostics are retained for seven days.
+- External-service request failures are not classified as first-party site failures. JavaScript exceptions, same-origin console errors, and failed same-origin requests fail the audit.
+
+The initial auditor phase covers browser rendering, responsive behavior, core interactions, first-party browser diagnostics, and automated accessibility checks. Visual-regression baselines and image comparisons are a separate follow-up phase; no screenshot baseline is automatically accepted or updated.
