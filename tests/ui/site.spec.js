@@ -262,6 +262,8 @@ test("User Guide table-of-contents links point to existing sections", async ({ p
 });
 
 test("every published page has no WCAG 2.1 A/AA axe violations", async ({ page }) => {
+  const violationsByPage = [];
+
   for (const item of pages) {
     await installDeterministicReleaseResponses(page);
     await page.goto(item.path, { waitUntil: "networkidle" });
@@ -270,14 +272,16 @@ test("every published page has no WCAG 2.1 A/AA axe violations", async ({ page }
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
 
-    expect(
-      results.violations.map((violation) => ({
+    for (const violation of results.violations) {
+      violationsByPage.push({
+        page: item.name,
         id: violation.id,
         impact: violation.impact,
         description: violation.description,
         nodes: violation.nodes.map((node) => node.target),
-      })),
-      item.name + " accessibility violations",
-    ).toEqual([]);
+      });
+    }
   }
+
+  expect(violationsByPage, "Accessibility violations across all published pages").toEqual([]);
 });
