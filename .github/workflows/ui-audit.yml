@@ -1,0 +1,62 @@
+name: Website UI audit
+
+on:
+  push:
+    branches:
+      - Development
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: livestagix-website-ui-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-audit:
+    name: Build and audit website in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out website source
+        uses: actions/checkout@v7
+
+      - name: Build the Jekyll site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install pinned browser-audit dependencies
+        working-directory: tests/ui
+        run: npm install --no-save --package-lock=false --ignore-scripts
+
+      - name: Install Chromium and operating-system dependencies
+        working-directory: tests/ui
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser, responsive, interaction and accessibility audits
+        working-directory: tests/ui
+        env:
+          CI: "true"
+        run: npm test
+
+      - name: Preserve failure diagnostics
+        if: always() && hashFiles('test-results/ui/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-ui-audit-diagnostics
+          path: test-results/ui/
+          if-no-files-found: error
+          retention-days: 7
