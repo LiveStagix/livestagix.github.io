@@ -494,7 +494,7 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 - Run the audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. Cancel superseded runs for the same ref.
 - Keep the workflow read-only, bounded, and independent of deployment. Retain failure diagnostics for a short period.
 - Do not change published page content, styles, shared runtime scripts, or production behavior as part of auditor implementation.
-- Implement visual-regression baselines only after the initial browser suite is established and its baseline images can be reviewed. Baselines must not be updated automatically.
+- Provide an opt-in manual capture of full-page mobile and desktop screenshots for all five pages. Use the resulting artifact for baseline review. Implement visual-regression comparisons only after the images are reviewed and explicitly approved; baselines must not be updated automatically.
 
 ### Alternatives rejected
 
