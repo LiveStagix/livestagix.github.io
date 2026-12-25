@@ -473,4 +473,6 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 
 **Verification boundary:** The run covers the configured Chromium version, viewport sizes, controlled fixture data, and assertions. It does not establish cross-browser/device correctness or live external-service health. The audit is expected to remain red while the confirmed accessibility issue exists; the rule is not excluded or downgraded.
 
-**Not yet implemented:** Visual-regression baselines and screenshot comparisons remain a follow-up phase after the initial browser suite is stable and the initial images have been reviewed. Baselines will not be auto-updated.
+**Visual baseline review:** Manual dispatch supports `capture_visual_baselines`. When enabled on `Development`, the suite captures full-page mobile (390×844) and desktop (1440×900) screenshots for all five pages and uploads them as an Actions artifact. Normal push and pull-request runs skip this capture. The screenshots are review material, not approved baselines.
+
+**Not yet implemented:** Image-diff comparison against committed visual baselines. This is deliberately held until the initial screenshots have been reviewed and the baseline set is explicitly approved. Baselines will not be auto-updated.
