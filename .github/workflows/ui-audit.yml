@@ -9,6 +9,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      capture_visual_baselines:
+        description: Capture mobile and desktop screenshots for visual baseline review
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -50,10 +56,11 @@ jobs:
         working-directory: tests/ui
         env:
           CI: "true"
+          CAPTURE_VISUAL_BASELINES: ${{ inputs.capture_visual_baselines || false }}
         run: npm test
 
       - name: Preserve failure diagnostics
-        if: failure()
+        if: always() && hashFiles('test-results/ui/**') != ''
         uses: actions/upload-artifact@v6
         with:
           name: website-ui-audit-diagnostics
