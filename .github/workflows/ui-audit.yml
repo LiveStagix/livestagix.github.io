@@ -53,10 +53,10 @@ jobs:
         run: npm test
 
       - name: Preserve failure diagnostics
-        if: always() && hashFiles('test-results/ui/**') != ''
-        uses: actions/upload-artifact@v4
+        if: failure()
+        uses: actions/upload-artifact@v5
         with:
           name: website-ui-audit-diagnostics
           path: test-results/ui/
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
