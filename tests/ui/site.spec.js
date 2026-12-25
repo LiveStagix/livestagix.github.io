@@ -1,0 +1,215 @@
+const { test, expect } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
+
+const pages = [
+  { path: "/", name: "Home", heading: /LiveStagix/i },
+  { path: "/user-guide/", name: "User Guide", heading: /Make your screen your own/i },
+  { path: "/about/", name: "About", heading: /about/i },
+  { path: "/privacy-policy/", name: "Privacy Policy", heading: /privacy/i },
+  { path: "/security/", name: "Security", heading: /security|integrity/i },
+];
+
+const releaseDigest = "a".repeat(64);
+const releaseAsset = (name) => ({
+  name,
+  size: 12345678,
+  digest: "sha256:" + releaseDigest,
+  browser_download_url: "https://example.invalid/" + name,
+});
+
+async function installDeterministicReleaseResponses(page) {
+  await page.route("**/release.json", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tag_name: "v1.85",
+        published_at: "2026-12-01T00:00:00Z",
+        html_url: "https://github.com/LiveStagix/LiveWP-Releases/releases/tag/v1.85",
+        assets: {
+          "arm64-v8a": releaseAsset("LiveStagix_arm64-v8a.apk"),
+          universal: releaseAsset("LiveStagix.apk"),
+        },
+        asset: releaseAsset("LiveStagix.apk"),
+      }),
+    }),
+  );
+
+  await page.route("https://api.github.com/repos/LiveStagix/LiveWP-Releases/releases/latest", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tag_name: "v1.85",
+        published_at: "2026-12-01T00:00:00Z",
+        html_url: "https://github.com/LiveStagix/LiveWP-Releases/releases/tag/v1.85",
+        assets: [
+          releaseAsset("LiveStagix.apk"),
+          releaseAsset("LiveStagix_arm64-v8a.apk"),
+        ],
+      }),
+    }),
+  );
+
+  await page.route("https://raw.githubusercontent.com/LiveStagix/LiveWP-Releases/Stable/security/scan-status.json", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        schemaVersion: 2,
+        packages: {},
+      }),
+    }),
+  );
+}
+
+function collectBrowserDiagnostics(page) {
+  const failures = [];
+  const origin = "http://127.0.0.1:4173";
+
+  page.on("pageerror", (error) => failures.push("Page exception: " + error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      const location = message.location();
+      if (!location.url || location.url.startsWith(origin)) {
+        failures.push("Console error: " + message.text());
+      }
+    }
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().startsWith(origin)) {
+      failures.push("First-party request failed: " + request.url() + " (" + request.failure()?.errorText + ")");
+    }
+  });
+
+  return failures;
+}
+
+test.describe("Page smoke checks", () => {
+  for (const item of pages) {
+    test(item.name + " renders its primary content and shared navigation", async ({ page }) => {
+      const failures = collectBrowserDiagnostics(page);
+      await installDeterministicReleaseResponses(page);
+      const response = await page.goto(item.path, { waitUntil: "networkidle" });
+
+      expect(response, item.name + " response").not.toBeNull();
+      expect(response.status(), item.name + " HTTP status").toBe(200);
+      await expect(page.locator("main h1").first()).toContainText(item.heading);
+      await expect(page.locator("#primary-nav")).toBeAttached();
+      await expect(page.locator(".footer")).toBeAttached();
+      await expect(page.locator("link[rel='stylesheet'][href*='styles.css']")).toHaveCount(1);
+      expect(failures, item.name + " browser diagnostics").toEqual([]);
+    });
+  }
+});
+
+test.describe("Responsive layout", () => {
+  for (const item of pages) {
+    for (const viewport of [
+      { name: "mobile", width: 390, height: 844 },
+      { name: "tablet", width: 768, height: 1024 },
+      { name: "desktop", width: 1440, height: 900 },
+    ]) {
+      test(item.name + " has no horizontal page overflow at " + viewport.name, async ({ page }) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await installDeterministicReleaseResponses(page);
+        await page.goto(item.path, { waitUntil: "networkidle" });
+
+        const dimensions = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+        }));
+
+        expect(
+          dimensions.document,
+          item.name + " document width " + dimensions.document + " exceeds viewport " + dimensions.viewport,
+        ).toBeLessThanOrEqual(dimensions.viewport + 1);
+      });
+    }
+  }
+});
+
+test("mobile navigation opens, closes with Escape, and closes after choosing a link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  const toggle = page.locator("#menu-toggle");
+  const nav = page.locator("#primary-nav");
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(nav).toHaveClass(/is-open/);
+
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await nav.getByRole("link", { name: "User Guide" }).click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/\/user-guide\/$/);
+});
+
+test("footer groups collapse on mobile and remain open on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  const group = page.locator(".footer-nav-group").first();
+  await expect(group).not.toHaveAttribute("open", "");
+
+  await group.locator(":scope > summary").click();
+  await expect(group).toHaveAttribute("open", "");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(group).toHaveAttribute("open", "");
+});
+
+test("homepage release selector updates the selected APK and checksum", async ({ page }) => {
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  await expect(page.locator("#release-version")).toContainText("1.85");
+  await expect(page.locator("#download-apk")).toHaveAttribute("href", /LiveStagix\.apk/);
+  await expect(page.locator("#checksum-details")).toBeVisible();
+  await expect(page.locator("#release-checksum")).toHaveText(releaseDigest.toUpperCase());
+
+  const selector = page.locator("#abi-download-select");
+  if (await selector.count()) {
+    await selector.selectOption("arm64-v8a");
+    await expect(page.locator("#download-apk")).toHaveAttribute("href", /LiveStagix_arm64-v8a\.apk/);
+  }
+});
+
+test("security page loads package metadata and exposes the package selector", async ({ page }) => {
+  await installDeterministicReleaseResponses(page);
+  await page.goto("/security/", { waitUntil: "networkidle" });
+
+  await expect(page.locator("#package-select")).toBeEnabled();
+  await expect(page.locator("#release-version")).toContainText("1.85");
+  await expect(page.locator("#release-filename")).toContainText("LiveStagix.apk");
+  await expect(page.locator("#release-sha")).toHaveText(releaseDigest);
+});
+
+test("every published page has no WCAG 2.1 A/AA axe violations", async ({ page }) => {
+  for (const item of pages) {
+    await installDeterministicReleaseResponses(page);
+    await page.goto(item.path, { waitUntil: "networkidle" });
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+
+    expect(
+      results.violations.map((violation) => ({
+        id: violation.id,
+        impact: violation.impact,
+        description: violation.description,
+        nodes: violation.nodes.map((node) => node.target),
+      })),
+      item.name + " accessibility violations",
+    ).toEqual([]);
+  }
+});
