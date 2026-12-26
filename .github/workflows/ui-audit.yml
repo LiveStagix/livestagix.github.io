@@ -82,9 +82,9 @@ jobs:
               echo "- Capture requested: **yes**"
               echo "- Expected output: **10 screenshots** (five pages × mobile and desktop)."
               if [ "$DIAGNOSTICS_UPLOAD_OUTCOME" = "success" ]; then
-                echo "- Diagnostics artifact: **uploaded**. Download `website-ui-audit-diagnostics` to review the screenshots."
+                echo "- Diagnostics artifact: **uploaded**. Download the website-ui-audit-diagnostics artifact to review the screenshots."
               else
-                echo "- Diagnostics artifact: **not uploaded** (outcome: `$DIAGNOSTICS_UPLOAD_OUTCOME`). Check the test log for the capture failure."
+                echo "- Diagnostics artifact: **not uploaded** (outcome: $DIAGNOSTICS_UPLOAD_OUTCOME). Check the test log for the capture failure."
               fi
               if [ "$AUDIT_JOB_STATUS" = "success" ]; then
                 echo "- Capture test and browser audit: **passed**."
