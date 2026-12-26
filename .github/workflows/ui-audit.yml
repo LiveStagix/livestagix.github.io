@@ -22,7 +22,7 @@ permissions:
 # Keep deliberate screenshot captures independent from ordinary audits. A later
 # documentation or source push must not cancel a capture already in progress.
 concurrency:
-  group: livestagix-website-ui-audit-${{ github.ref }}-${{ (inputs.capture_visual_baselines || (github.event_name == 'push' && contains(github.event.head_commit.message, '[capture-visual-baselines]'))) && 'visual-capture' || 'standard-audit' }}
+  group: livestagix-website-ui-audit-${{ github.ref }}-${{ ((github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]'))) && 'visual-capture' || 'standard-audit' }}
   cancel-in-progress: true
 
 jobs:
