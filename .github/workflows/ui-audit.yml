@@ -56,7 +56,7 @@ jobs:
         working-directory: tests/ui
         env:
           CI: "true"
-          CAPTURE_VISUAL_BASELINES: ${{ inputs.capture_visual_baselines || false }}
+          CAPTURE_VISUAL_BASELINES: ${{ inputs.capture_visual_baselines || (github.event_name == 'push' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
         run: npm test
 
       - name: Preserve failure diagnostics
