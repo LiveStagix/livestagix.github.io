@@ -39,6 +39,7 @@ These files are shared sources. A change to an include can affect multiple publi
 - `styles.css` is the shared stylesheet for the site.
 - It contains global tokens and base rules, shared navigation and footer styles, homepage sections, and page-specific layouts for the About, Privacy Policy, and Security pages.
 - The shared header uses a wider capped container and switches to compact navigation through container queries when the available site-shell width is 1599px or less; full desktop navigation is reserved for wider containers.
+- The homepage hero uses a wider text column than illustration column on wide desktop so its authored heading break fits at the 1440px review width; the separate layout at 1080px and below and mobile-specific rules remain in place.
 - Responsive behavior and reduced-motion handling are part of the stylesheet's organization.
 - Some page-specific presentation and interactive logic also exists inline in page HTML. Inspect the relevant page before assuming all presentation or behavior lives in the shared files.
 
