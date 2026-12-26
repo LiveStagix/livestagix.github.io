@@ -340,7 +340,7 @@ test("User Guide table-of-contents links point to existing sections", async ({ p
 test("capture visual baseline review screenshots", async ({ page }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_BASELINES !== "true",
-    "Run manually with capture_visual_baselines enabled after selecting Development.",
+    "Enable capture_visual_baselines on manual dispatch or push a Development commit containing [capture-visual-baselines].",
   );
 
   const viewports = [
