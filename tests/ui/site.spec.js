@@ -338,6 +338,8 @@ test("User Guide table-of-contents links point to existing sections", async ({ p
 
 
 test("capture visual baseline review screenshots", async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+
   test.skip(
     process.env.CAPTURE_VISUAL_BASELINES !== "true",
     "Enable capture_visual_baselines on manual dispatch or push a Development commit containing [capture-visual-baselines].",
