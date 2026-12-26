@@ -58,7 +58,7 @@ jobs:
         working-directory: tests/ui
         env:
           CI: "true"
-          CAPTURE_VISUAL_BASELINES: ${{ inputs.capture_visual_baselines || (github.event_name == 'push' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
+          CAPTURE_VISUAL_BASELINES: ${{ (github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
         run: npm test
 
       - name: Preserve failure and visual-review diagnostics
@@ -74,7 +74,7 @@ jobs:
       - name: Summarize visual-review capture status
         if: always()
         env:
-          CAPTURE_VISUAL_BASELINES: ${{ inputs.capture_visual_baselines || (github.event_name == 'push' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
+          CAPTURE_VISUAL_BASELINES: ${{ (github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
           AUDIT_JOB_STATUS: ${{ job.status }}
           DIAGNOSTICS_UPLOAD_OUTCOME: ${{ steps.upload-diagnostics.outcome }}
         run: |
