@@ -347,6 +347,7 @@ test("capture visual baseline review screenshots", async ({ page }, testInfo) =>
     { name: "mobile", width: 390, height: 844 },
     { name: "desktop", width: 1440, height: 900 },
   ];
+  let screenshotsCaptured = 0;
 
   for (const item of pages) {
     for (const viewport of viewports) {
@@ -405,8 +406,13 @@ test("capture visual baseline review screenshots", async ({ page }, testInfo) =>
         fullPage: true,
         animations: "disabled",
       });
+      screenshotsCaptured += 1;
     }
   }
+
+  expect(screenshotsCaptured, "all page and viewport screenshots must be captured").toBe(
+    pages.length * viewports.length,
+  );
 });
 
 test("every published page has no WCAG 2.1 A/AA axe violations", async ({ page }) => {
