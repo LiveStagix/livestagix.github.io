@@ -1,0 +1,100 @@
+name: Website UI audit
+
+on:
+  push:
+    branches:
+      - Development
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      capture_visual_baselines:
+        description: Capture mobile and desktop screenshots for visual baseline review
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# Keep deliberate screenshot captures independent from ordinary audits. A later
+# documentation or source push must not cancel a capture already in progress.
+concurrency:
+  group: livestagix-website-ui-audit-${{ github.ref }}-${{ ((github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]'))) && 'visual-capture' || 'standard-audit' }}
+  cancel-in-progress: true
+
+jobs:
+  browser-audit:
+    name: Build and audit website in Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out website source
+        uses: actions/checkout@v7
+
+      - name: Build the Jekyll site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install pinned browser-audit dependencies
+        working-directory: tests/ui
+        run: npm install --no-save --package-lock=false --ignore-scripts
+
+      - name: Install Chromium and operating-system dependencies
+        working-directory: tests/ui
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser, responsive, interaction and accessibility audits
+        working-directory: tests/ui
+        env:
+          CI: "true"
+          CAPTURE_VISUAL_BASELINES: ${{ (github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
+        run: npm test
+
+      - name: Preserve failure and visual-review diagnostics
+        id: upload-diagnostics
+        if: always() && hashFiles('test-results/ui/**') != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: website-ui-audit-diagnostics
+          path: test-results/ui/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Summarize visual-review capture status
+        if: always()
+        env:
+          CAPTURE_VISUAL_BASELINES: ${{ (github.event_name == 'workflow_dispatch' && inputs.capture_visual_baselines) || (github.event_name == 'push' && github.ref == 'refs/heads/Development' && contains(github.event.head_commit.message, '[capture-visual-baselines]')) }}
+          AUDIT_JOB_STATUS: ${{ job.status }}
+          DIAGNOSTICS_UPLOAD_OUTCOME: ${{ steps.upload-diagnostics.outcome }}
+        run: |
+          {
+            echo "## Visual-review screenshots"
+            if [ "$CAPTURE_VISUAL_BASELINES" = "true" ]; then
+              echo "- Capture requested: **yes**"
+              echo "- Expected output: **10 screenshots** (five pages × mobile and desktop)."
+              if [ "$DIAGNOSTICS_UPLOAD_OUTCOME" = "success" ]; then
+                echo "- Diagnostics artifact: **uploaded**. Download the website-ui-audit-diagnostics artifact to review the screenshots."
+              else
+                echo "- Diagnostics artifact: **not uploaded** (outcome: $DIAGNOSTICS_UPLOAD_OUTCOME). Check the test log for the capture failure."
+              fi
+              if [ "$AUDIT_JOB_STATUS" = "success" ]; then
+                echo "- Capture test and browser audit: **passed**."
+              else
+                echo "- Capture test or browser audit: **did not complete successfully**. A successful artifact upload does not mean the capture assertions passed."
+              fi
+            else
+              echo "- Capture requested: **no**."
+              echo "- The screenshot test is intentionally skipped on ordinary runs. To capture screenshots, push a commit to Development with [capture-visual-baselines] in its commit message. Manual dispatch is also available when GitHub exposes the workflow on the selected branch."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

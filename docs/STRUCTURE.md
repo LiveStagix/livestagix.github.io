@@ -38,6 +38,8 @@ These files are shared sources. A change to an include can affect multiple publi
 
 - `styles.css` is the shared stylesheet for the site.
 - It contains global tokens and base rules, shared navigation and footer styles, homepage sections, and page-specific layouts for the About, Privacy Policy, and Security pages.
+- The shared header uses a wider capped container and switches to compact navigation through container queries when the available site-shell width is 1599px or less; full desktop navigation is reserved for wider containers.
+- The homepage hero uses a wider text column than illustration column on wide desktop so its authored heading break fits at the 1440px review width; the separate layout at 1080px and below and mobile-specific rules remain in place.
 - Responsive behavior and reduced-motion handling are part of the stylesheet's organization.
 - Some page-specific presentation and interactive logic also exists inline in page HTML. Inspect the relevant page before assuming all presentation or behavior lives in the shared files.
 
@@ -52,6 +54,7 @@ The stylesheet cache workflow updates version query parameters on all five pages
 - Latest release metadata loading and APK selection, including supported ABI choices and a universal fallback.
 - Release-card details and checksum-copy interaction where the relevant elements exist.
 - Responsive primary-navigation interactions and keyboard dismissal.
+- The User Guide search field is an ARIA combobox controlling a listbox of matching guide topics; its expanded state follows the visibility of that result list.
 - Smooth in-page navigation and reveal effects, with reduced-motion consideration.
 - A custom overlay scrollbar with pointer and keyboard interaction.
 
@@ -96,6 +99,7 @@ The repository currently has six workflows under `.github/workflows`:
 | `sync-stylesheet-cache.yml` | Runs on `main` when `styles.css` or HTML sources change (or manually). It uses shared page discovery to find and update local shared-stylesheet and style-preload references. |
 | `update-sitemap-lastmod.yml` | Runs automatically on every push to `main`; manual dispatch supports `main` or `Development`. It uses shared page discovery and dependency Git history to generate `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`, committing only changed outputs to the selected branch. |
 | `seo-validation.yml` | Runs on pushes to `main` and pull requests targeting `main`. It tests shared discovery, runs the read-only technical SEO validator, and fails on blocking errors while keeping warnings non-blocking. |
+| `ui-audit.yml` | Builds the Jekyll site and runs the isolated Playwright Chromium UI audit on pushes to `Development` and `main`, pull requests targeting `main`, and manual dispatch. A `Development` push whose commit message contains `[capture-visual-baselines]` also captures mobile and desktop review screenshots. It does not deploy or modify website source. |
 
 The sitemap, stylesheet-cache, and IndexNow URL-selection logic now share page records through `scripts/site_pages.py`. IndexNow uses `scripts/site_indexnow.py` to select pages whose source or validated dependencies changed. The formatting and auto-format workflows retain explicit file allowlists as safe-write boundaries. Workflow behavior can change independently of this document; inspect the source before relying on this summary for a proposed change.
 
@@ -145,3 +149,17 @@ The source-format workflow continues to notify IndexNow only for pushes to `main
 - The existing key-file verification, request payload, endpoint, and accepted HTTP status handling remain unchanged.
 
 Unit tests cover page-specific changes, shared dependencies, explicit dependencies, unrelated/deleted paths, all-pages mode, invalid paths, and discovery failures. The workflow remains read-only with respect to repository contents.
+
+
+## 13. Browser UI auditing
+
+The browser UI auditor lives under `tests/ui/` and is separate from the website's runtime source.
+
+- `package.json` pins Playwright Test and axe-core for repeatable browser and accessibility checks.
+- `playwright.config.js` starts a local static server against the generated Jekyll output in `_site/` and records failure traces, screenshots, and video.
+- `site.spec.js` checks the five published pages, including shared-header compact/wide desktop layout, element overlap, and CTA wrapping, shared navigation and footer, first-party page links, mobile/tablet/desktop horizontal overflow, navigation/footer/FAQ interactions, User Guide table-of-contents targets, homepage release selection, Security package metadata, browser exceptions and same-origin request failures, and WCAG 2.1 A/AA rules through axe-core.
+- Release metadata and Security status responses are controlled test fixtures. This keeps those UI checks deterministic and avoids treating live release-service availability as a layout result.
+- `.github/workflows/ui-audit.yml` builds the same Jekyll/Liquid output model used by GitHub Pages, installs Chromium, and runs the browser suite. Superseded runs are cancelled. Failure diagnostics are retained for seven days.
+- External-service request failures and external console errors are attached as separate diagnostics rather than treated as first-party site failures. JavaScript exceptions, same-origin console errors, and failed same-origin requests fail the audit.
+
+The initial auditor phase covers browser rendering, responsive behavior, core interactions, first-party browser diagnostics, and automated accessibility checks. Manual workflow dispatch can optionally capture full-page mobile and desktop screenshots for all five pages as a review artifact. A push to `Development` whose commit message contains `[capture-visual-baselines]` can request the same capture; ordinary pushes and pull requests do not capture screenshots. Before each full-page capture, the test scrolls through the page to activate viewport-triggered reveal content, waits for images and transitions, returns to the top, and checks that reveal elements are visible. The test has a dedicated 120-second timeout and asserts that all ten page/viewport screenshots were produced. The workflow summary reports whether capture was requested, why it was skipped on ordinary runs, the expected screenshot count, and whether the diagnostics artifact was uploaded. Standard audits and deliberate visual captures use separate concurrency groups, so a later ordinary push cannot cancel an active capture; newer runs supersede older runs only within their own category. The summary uses shell-safe plain text for its branch and marker instructions. This marker-based path is useful when GitHub does not expose manual dispatch because the workflow is not yet present on the default branch. These images are not accepted as baselines automatically; visual comparisons remain pending review and explicit baseline approval.

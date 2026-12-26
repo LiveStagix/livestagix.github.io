@@ -1,0 +1,14 @@
+{
+  "name": "livestagix-website-ui-audit",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser-based UI regression and accessibility checks for the LiveStagix website.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.56.1"
+  }
+}
