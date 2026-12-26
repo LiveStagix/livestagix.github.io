@@ -365,7 +365,7 @@ summary:focus-visible {
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(420px, 1.06fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(400px, 0.92fr);
   gap: clamp(24px, 5vw, 74px);
   align-items: center;
   padding-top: clamp(78px, 10vw, 142px);
