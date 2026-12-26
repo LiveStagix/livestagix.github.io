@@ -356,6 +356,47 @@ test("capture visual baseline review screenshots", async ({ page }, testInfo) =>
       await page.locator("main h1").first().waitFor({ state: "visible" });
       await page.evaluate(() => document.fonts.ready);
 
+      // Scroll through the document so IntersectionObserver-backed reveal effects
+      // and viewport-triggered content are activated before the full-page capture.
+      await page.evaluate(async () => {
+        const step = Math.max(1, Math.floor(window.innerHeight * 0.75));
+        let previousHeight = 0;
+        let stableHeightPasses = 0;
+
+        while (stableHeightPasses < 2) {
+          const height = document.documentElement.scrollHeight;
+          if (height === previousHeight) {
+            stableHeightPasses += 1;
+          } else {
+            previousHeight = height;
+            stableHeightPasses = 0;
+          }
+
+          for (let position = 0; position < height; position += step) {
+            window.scrollTo(0, position);
+            await new Promise((resolve) => window.setTimeout(resolve, 100));
+          }
+
+          window.scrollTo(0, height);
+          await new Promise((resolve) => window.setTimeout(resolve, 150));
+        }
+
+        await Promise.all(
+          Array.from(document.images, (image) =>
+            image.complete ? Promise.resolve() : image.decode().catch(() => undefined),
+          ),
+        );
+        window.scrollTo(0, 0);
+      });
+
+      await page.waitForTimeout(750);
+      const unrevealedElements = await page.locator(".reveal").evaluateAll((elements) =>
+        elements
+          .filter((element) => Number.parseFloat(getComputedStyle(element).opacity) < 0.99)
+          .map((element) => element.className),
+      );
+      expect(unrevealedElements, item.name + " elements remain hidden before screenshot").toEqual([]);
+
       const slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const screenshotPath = testInfo.outputPath("visual-review", slug + "-" + viewport.name + ".png");
       await fs.mkdir(path.dirname(screenshotPath), { recursive: true });
