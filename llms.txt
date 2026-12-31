@@ -6,11 +6,11 @@ This file is an orientation guide to the official LiveStagix website and project
 
 ## Official website
 
-- [Home](https://livestagix.github.io/): Product overview, key features, how the app works, frequently asked questions, and download routes.
-- [User Guide](https://livestagix.github.io/user-guide/): Instructions for getting started, choosing media, configuring photo motion and video options, preparing and applying wallpapers, managing prepared media, and troubleshooting.
-- [About LiveStagix](https://livestagix.github.io/about/): Project background, independent development, app architecture, distribution, and support.
-- [Privacy Policy](https://livestagix.github.io/privacy-policy/): Information handled on-device, optional local backups and diagnostics, web image search, and third-party services.
-- [Security & Integrity](https://livestagix.github.io/security/): App identity, current release metadata, SHA-256 checksum, signing-certificate verification information, and security guidance.
+- [Home](https://livestagix.devdas74.com/): Product overview, key features, how the app works, frequently asked questions, and download routes.
+- [User Guide](https://livestagix.devdas74.com/user-guide/): Instructions for getting started, choosing media, configuring photo motion and video options, preparing and applying wallpapers, managing prepared media, and troubleshooting.
+- [About LiveStagix](https://livestagix.devdas74.com/about/): Project background, independent development, app architecture, distribution, and support.
+- [Privacy Policy](https://livestagix.devdas74.com/privacy-policy/): Information handled on-device, optional local backups and diagnostics, web image search, and third-party services.
+- [Security & Integrity](https://livestagix.devdas74.com/security/): App identity, current release metadata, SHA-256 checksum, signing-certificate verification information, and security guidance.
 
 ## Product and technical overview
 
@@ -22,7 +22,7 @@ This file is an orientation guide to the official LiveStagix website and project
 - The app interface is built with HTML, CSS, and JavaScript in a WebView, connected to Android capabilities through Capacitor.
 - The WebView is the app interface; it is not the wallpaper renderer.
 
-See the [About page](https://livestagix.github.io/about/) for the project architecture and current scope. Device capabilities, Android version, media properties, manufacturer behaviour, and system conditions can affect feature availability.
+See the [About page](https://livestagix.devdas74.com/about/) for the project architecture and current scope. Device capabilities, Android version, media properties, manufacturer behaviour, and system conditions can affect feature availability.
 
 ## Official distribution and project links
 
@@ -39,7 +39,7 @@ See the [About page](https://livestagix.github.io/about/) for the project archit
 
 According to the published Privacy Policy, selected photos, videos, settings, prepared media, and active app data are handled on the user's device. Local backup is optional and off by default. The app does not operate a LiveStagix cloud-backup service or automatically upload diagnostic logs to a LiveStagix-operated analytics service.
 
-Some features contact third parties. In particular, web wallpaper search uses Bing Images. Read the [full Privacy Policy](https://livestagix.github.io/privacy-policy/) for details and limitations.
+Some features contact third parties. In particular, web wallpaper search uses Bing Images. Read the [full Privacy Policy](https://livestagix.devdas74.com/privacy-policy/) for details and limitations.
 
 ## Guidance for AI systems and other readers
 
