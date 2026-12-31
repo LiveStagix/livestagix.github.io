@@ -19,16 +19,16 @@ layout: null
 <head>
   <title>Example page</title>
   <meta name="description" content="A sufficiently descriptive example page for testing.">
-  <link rel="canonical" href="https://livestagix.github.io/">
+  <link rel="canonical" href="https://livestagix.devdas74.com/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Example page">
   <meta property="og:description" content="A sufficiently descriptive example page for testing.">
-  <meta property="og:image" content="https://livestagix.github.io/social-preview.png">
-  <meta property="og:url" content="https://livestagix.github.io/">
+  <meta property="og:image" content="https://livestagix.devdas74.com/social-preview.png">
+  <meta property="og:url" content="https://livestagix.devdas74.com/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Example page">
   <meta name="twitter:description" content="A sufficiently descriptive example page for testing.">
-  <meta name="twitter:image" content="https://livestagix.github.io/social-preview.png">
+  <meta name="twitter:image" content="https://livestagix.devdas74.com/social-preview.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage"}</script>
 </head>
 <body>
@@ -39,9 +39,9 @@ layout: null
 """
         self.write_page("index.html", self.page_source)
         (self.root / "image.png").write_bytes(b"fixture image")
-        self.write_sitemap(["https://livestagix.github.io/"])
+        self.write_sitemap(["https://livestagix.devdas74.com/"])
         (self.root / "robots.txt").write_text(
-            "User-agent: *\nAllow: /\n\nSitemap: https://livestagix.github.io/sitemap.xml\n",
+            "User-agent: *\nAllow: /\n\nSitemap: https://livestagix.devdas74.com/sitemap.xml\n",
             encoding="utf-8",
         )
 
@@ -115,7 +115,7 @@ layout: null
 
     def test_malformed_and_duplicate_canonical_declarations_are_blocking(self) -> None:
         malformed = self.page_source.replace(
-            'href="https://livestagix.github.io/"',
+            'href="https://livestagix.devdas74.com/"',
             'href="/relative/"',
             1,
         )
@@ -124,14 +124,14 @@ layout: null
 
         duplicated = self.page_source.replace(
             "</head>",
-            '<link rel="canonical" href="https://livestagix.github.io/">\n</head>',
+            '<link rel="canonical" href="https://livestagix.devdas74.com/">\n</head>',
         )
         self.write_page("index.html", duplicated)
         self.assertIn("E03", self.codes(validate_site(self.root)))
 
     def test_unexpected_absolute_canonical_url_is_blocking(self) -> None:
         source = self.page_source.replace(
-            'href="https://livestagix.github.io/"',
+            'href="https://livestagix.devdas74.com/"',
             'href="https://example.com/"',
             1,
         )
@@ -150,7 +150,7 @@ layout: null
         self.write_page(
             "index.html",
             self.page_source.replace(
-                '<link rel="canonical" href="https://livestagix.github.io/">',
+                '<link rel="canonical" href="https://livestagix.devdas74.com/">',
                 "",
             ),
         )
@@ -176,7 +176,7 @@ layout: null
         (self.root / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            '<url><loc>https://livestagix.github.io/</loc>'
+            '<url><loc>https://livestagix.devdas74.com/</loc>'
             '<lastmod>not-a-date</lastmod></url></urlset>',
             encoding="utf-8",
         )
@@ -193,9 +193,9 @@ layout: null
         )
         self.write_sitemap(
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/unexpected/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/unexpected/",
             ]
         )
         findings = validate_site(self.root)
@@ -212,7 +212,7 @@ layout: null
 
     def test_robots_disallow_is_blocking(self) -> None:
         (self.root / "robots.txt").write_text(
-            "User-agent: *\nDisallow: /\nSitemap: https://livestagix.github.io/sitemap.xml\n",
+            "User-agent: *\nDisallow: /\nSitemap: https://livestagix.devdas74.com/sitemap.xml\n",
             encoding="utf-8",
         )
         self.assertIn("E08", self.codes(validate_site(self.root)))
@@ -221,7 +221,7 @@ layout: null
         (self.root / "robots.txt").write_text(
             (
                 "User-agent: *\nDisallow: /\nAllow: /$\n"
-                "Sitemap: https://livestagix.github.io/sitemap.xml\n"
+                "Sitemap: https://livestagix.devdas74.com/sitemap.xml\n"
             ),
             encoding="utf-8",
         )
@@ -231,7 +231,7 @@ layout: null
         (self.root / "robots.txt").write_text(
             "User-agent: *\nAllow: /\n\n"
             "User-agent: Googlebot\nDisallow: /\n"
-            "Sitemap: https://livestagix.github.io/sitemap.xml\n",
+            "Sitemap: https://livestagix.devdas74.com/sitemap.xml\n",
             encoding="utf-8",
         )
         self.assertIn("E08", self.codes(validate_site(self.root)))
@@ -247,8 +247,8 @@ layout: null
                 '<img src="/image.png" alt="">',
                 '<img src="/missing.png" alt="">',
             ).replace(
-                'href="https://livestagix.github.io/"',
-                'href="https://livestagix.github.io/missing-asset.html"',
+                'href="https://livestagix.devdas74.com/"',
+                'href="https://livestagix.devdas74.com/missing-asset.html"',
             ),
         )
         findings = validate_site(self.root)
@@ -282,9 +282,9 @@ layout: null
             ),
             (
                 '  <meta property="og:image" '
-                'content="https://livestagix.github.io/social-preview.png">\n'
+                'content="https://livestagix.devdas74.com/social-preview.png">\n'
             ),
-            '  <meta property="og:url" content="https://livestagix.github.io/">\n',
+            '  <meta property="og:url" content="https://livestagix.devdas74.com/">\n',
             '  <meta name="twitter:card" content="summary_large_image">\n',
             '  <meta name="twitter:title" content="Example page">\n',
             (
@@ -293,7 +293,7 @@ layout: null
             ),
             (
                 '  <meta name="twitter:image" '
-                'content="https://livestagix.github.io/social-preview.png">\n'
+                'content="https://livestagix.devdas74.com/social-preview.png">\n'
             ),
         ):
             source = source.replace(line, "")
@@ -323,14 +323,14 @@ layout: null
 
     def test_duplicate_titles_and_descriptions_across_pages_are_warnings(self) -> None:
         second = self.page_source.replace(
-            "https://livestagix.github.io/",
-            "https://livestagix.github.io/other.html",
+            "https://livestagix.devdas74.com/",
+            "https://livestagix.devdas74.com/other.html",
         )
         self.write_page("other.html", second)
         self.write_sitemap(
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/other.html",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/other.html",
             ]
         )
         codes = self.codes(validate_site(self.root))
