@@ -72,8 +72,8 @@ class SitePagesTests(unittest.TestCase):
         self.assertEqual(
             [page.url for page in pages],
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/guide/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/guide/",
             ],
         )
 
@@ -152,7 +152,7 @@ class SitePagesTests(unittest.TestCase):
     def test_custom_permalink_is_supported_and_normalized(self) -> None:
         self.standard_page(extra='permalink: "/custom/index.html"\n')
         page = analyze_page(self.root, "index.html")
-        self.assertEqual(page.url, "https://livestagix.github.io/custom/")
+        self.assertEqual(page.url, "https://livestagix.devdas74.com/custom/")
 
     def test_page_renames_and_removals_update_discovered_pages(self) -> None:
         self.standard_page()
@@ -174,7 +174,7 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "guides/space name/über.html")
         self.assertEqual(
             page.url,
-            "https://livestagix.github.io/guides/space%20name/%C3%BCber.html",
+            "https://livestagix.devdas74.com/guides/space%20name/%C3%BCber.html",
         )
 
     def test_literal_percent_in_source_path_is_encoded(self) -> None:
@@ -182,7 +182,7 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "guides/100%20-real.html")
         self.assertEqual(
             page.url,
-            "https://livestagix.github.io/guides/100%2520-real.html",
+            "https://livestagix.devdas74.com/guides/100%2520-real.html",
         )
 
     def test_custom_permalink_encodes_spaces_without_double_encoding_escapes(self) -> None:
@@ -190,7 +190,7 @@ class SitePagesTests(unittest.TestCase):
         page = analyze_page(self.root, "index.html")
         self.assertEqual(
             page.url,
-            "https://livestagix.github.io/guides/a%20space/%E2%9C%93/",
+            "https://livestagix.devdas74.com/guides/a%20space/%E2%9C%93/",
         )
 
     def test_empty_first_meta_description_conflicts_with_later_value(self) -> None:
