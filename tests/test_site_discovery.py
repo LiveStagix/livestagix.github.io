@@ -32,7 +32,7 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
         return [
             Page(
                 source="index.html",
-                url="https://livestagix.github.io/",
+                url="https://livestagix.devdas74.com/",
                 title="Home & Motion",
                 description="Homepage description.",
                 stylesheets=("styles.css?v=1",),
@@ -40,7 +40,7 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
             ),
             Page(
                 source="guide/index.html",
-                url="https://livestagix.github.io/guide/",
+                url="https://livestagix.devdas74.com/guide/",
                 title="User Guide",
                 description="Guide description.",
                 stylesheets=("styles.css?v=1",),
@@ -68,8 +68,8 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
         self.assertEqual(
             sitemap_urls,
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/guide/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/guide/",
             ],
         )
 
@@ -92,13 +92,13 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
         self.assertEqual(items[0].findtext("description"), "Homepage description.")
         self.assertEqual(
             outputs["sitemap.txt"],
-            "https://livestagix.github.io/\nhttps://livestagix.github.io/guide/\n",
+            "https://livestagix.devdas74.com/\nhttps://livestagix.devdas74.com/guide/\n",
         )
 
     def test_missing_page_title_blocks_feed_generation(self) -> None:
         page = Page(
             source="index.html",
-            url="https://livestagix.github.io/",
+            url="https://livestagix.devdas74.com/",
             title="",
             description="",
             stylesheets=(),
@@ -113,7 +113,7 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
     def test_conflicting_page_titles_block_feed_generation(self) -> None:
         page = Page(
             source="index.html",
-            url="https://livestagix.github.io/",
+            url="https://livestagix.devdas74.com/",
             title="First title",
             description="Description",
             stylesheets=(),
@@ -129,7 +129,7 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
     def test_missing_descriptions_do_not_get_invented_fallback_copy(self) -> None:
         page = Page(
             source="index.html",
-            url="https://livestagix.github.io/",
+            url="https://livestagix.devdas74.com/",
             title="Home",
             description="",
             stylesheets=(),
@@ -158,7 +158,7 @@ class SiteDiscoveryGeneratorTests(unittest.TestCase):
             )
 
     def test_write_outputs_only_changes_different_files(self) -> None:
-        outputs = {"sitemap.txt": "https://livestagix.github.io/\n"}
+        outputs = {"sitemap.txt": "https://livestagix.devdas74.com/\n"}
         self.assertEqual(write_outputs(self.root, outputs), ["sitemap.txt"])
         self.assertEqual(write_outputs(self.root, outputs), [])
 

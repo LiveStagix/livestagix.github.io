@@ -162,7 +162,7 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 - Derive URLs from source paths: root `index.html` becomes `/`; nested `index.html` becomes its directory URL; other HTML files retain their `.html` path.
 - Permit one simple static root-relative `permalink` scalar. Normalize a terminal `/index.html`. Reject URL origins, query/fragment components, traversal, Liquid expressions, duplicate declarations, and unsupported syntax.
 - Detect normalized URL collisions and report them as discovery errors.
-- Use `https://livestagix.github.io` as a single shared site-origin constant.
+- Use `https://livestagix.devdas74.com` as a single shared site-origin constant.
 - Discover independently from generated resources. Use the same page records for validation, sitemap/feed generation, and stylesheet-cache synchronization.
 - Extract document title and meta description from page HTML; do not maintain per-page title/summary maps or fabricate missing metadata.
 - For lastmod, include each page's own Git history and the histories of dependencies that affect it. Detect Liquid includes and local assets when reliable. Declare runtime/data dependencies such as `release.json` through generic per-page front matter, validate those paths, and avoid changing unrelated pages' dates.
@@ -482,3 +482,21 @@ Shared page discovery, discovery-resource generation, and the technical SEO vali
 **Not yet implemented:** Image-diff comparison against committed visual baselines. This is deliberately held until the initial screenshots have been reviewed and the baseline set is explicitly approved. Baselines will not be auto-updated.
 
 **Homepage desktop hero heading refinement:** The authored heading retains its explicit two-line break and current responsive font sizing. The wide-desktop hero grid allocates more width to the text column (`1.08fr`) and slightly reduces the illustration column (`0.92fr`, 400px minimum) so “Your screen,” can remain on one line at the 1440px review viewport. The separate layout at 1080px and below and the mobile-specific heading rules remain unchanged. A marked CSS commit triggers full-page screenshots for visual verification.
+
+
+## 10. Custom-domain SEO alignment
+
+**Implemented on Development; production promotion pending**
+
+The LiveStagix website's configured public origin is `https://livestagix.devdas74.com`. The shared `PUBLIC_ORIGIN` constant in `scripts/site_pages.py` is the single source used by page discovery, sitemap/feed generation, and the technical SEO validator.
+
+The Development candidate aligns:
+- Canonical and Open Graph URL metadata, including the homepage's structured-data URLs, across all five published pages.
+- Absolute internal navigation links in the shared header and footer.
+- `robots.txt`, `sitemap-index.xml`, the curated `llms.txt`, and the repository's public website links.
+- SEO validator and shared page-discovery test fixtures.
+- The `CNAME` file with the already-configured custom hostname.
+
+The existing sitemap/feed generator remains responsible for `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; these generated resources must be refreshed on Development after the origin change. The production `main` branch and GitHub Pages publishing settings are not changed by this Development implementation. Production promotion requires a reviewed pull request.
+
+**Verification boundary:** Repository tests and generated-resource checks can verify source consistency, not public DNS, TLS, redirects, crawler access, or Google Search Console processing. Those require live endpoint checks after production publication.

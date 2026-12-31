@@ -22,12 +22,12 @@ These `docs/` references are task-specific. Their presence in this index does no
 
 ## Public website
 
-- **Website:** https://livestagix.github.io/
-- **User Guide:** https://livestagix.github.io/user-guide/
+- **Website:** https://livestagix.devdas74.com/
+- **User Guide:** https://livestagix.devdas74.com/user-guide/
 - **Google Play listing:** https://play.google.com/store/apps/details?id=com.livewp.app
 - **Latest official APK release:** https://github.com/LiveStagix/LiveWP-Releases/releases/latest
 - **All APK releases and release notes:** https://github.com/LiveStagix/LiveWP-Releases/releases
-- **Privacy Policy:** https://livestagix.github.io/privacy-policy/
+- **Privacy Policy:** https://livestagix.devdas74.com/privacy-policy/
 
 ## Distribution and maintenance
 
