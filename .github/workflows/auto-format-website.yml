@@ -49,7 +49,6 @@ jobs:
             security/index.html
             _includes/header.html
             _includes/footer.html
-            _includes/clarity.html
           )
           ASSET_FILES=(styles.css script.js)
           FILES_TO_FORMAT=("${HTML_FILES[@]}" "${ASSET_FILES[@]}")
