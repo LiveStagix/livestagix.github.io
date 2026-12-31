@@ -50,8 +50,7 @@ jobs:
             privacy-policy/index.html \
             security/index.html \
             _includes/header.html \
-            _includes/footer.html \
-            _includes/clarity.html
+            _includes/footer.html
 
       - name: Verify website source formatting
         id: verify_formatting
@@ -68,8 +67,7 @@ jobs:
             privacy-policy/index.html \
             security/index.html \
             _includes/header.html \
-            _includes/footer.html \
-            _includes/clarity.html
+            _includes/footer.html
 
           ./node_modules/.bin/prettier --check \
             --config .prettierrc.json \
