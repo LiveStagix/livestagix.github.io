@@ -112,7 +112,7 @@ The sitemap, stylesheet-cache, and IndexNow URL-selection logic now share page r
 
 ## 10. Publishing
 
-GitHub Pages publishes the site from `main`. Jekyll processes the page front matter and shared includes. The repository's public site is `https://livestagix.github.io/`.
+GitHub Pages publishes the site from `main`. Jekyll processes the page front matter and shared includes. The repository's public site is `https://livestagix.devdas74.com/`.
 
 The website source repository and the APK release repository have separate responsibilities. Do not treat the release repository as the website source repository or assume APK binaries belong in this repository.
 
