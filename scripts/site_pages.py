@@ -15,7 +15,7 @@ import posixpath
 import re
 
 
-PUBLIC_ORIGIN = "https://livestagix.github.io"
+PUBLIC_ORIGIN = "https://livestagix.devdas74.com"
 FRONT_MATTER_DELIMITER = "---"
 EXCLUDED_DIRS = {"vendor", "node_modules"}
 ASSET_ATTRIBUTES = {
