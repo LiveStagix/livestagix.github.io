@@ -162,7 +162,7 @@ The exact rules are recorded in [DECISIONS.md](DECISIONS.md#10-automatic-publish
 - Derive URLs from source paths: root `index.html` becomes `/`; nested `index.html` becomes its directory URL; other HTML files retain their `.html` path.
 - Permit one simple static root-relative `permalink` scalar. Normalize a terminal `/index.html`. Reject URL origins, query/fragment components, traversal, Liquid expressions, duplicate declarations, and unsupported syntax.
 - Detect normalized URL collisions and report them as discovery errors.
-- Use `https://livestagix.github.io` as a single shared site-origin constant.
+- Use `https://livestagix.devdas74.com` as a single shared site-origin constant.
 - Discover independently from generated resources. Use the same page records for validation, sitemap/feed generation, and stylesheet-cache synchronization.
 - Extract document title and meta description from page HTML; do not maintain per-page title/summary maps or fabricate missing metadata.
 - For lastmod, include each page's own Git history and the histories of dependencies that affect it. Detect Liquid includes and local assets when reliable. Declare runtime/data dependencies such as `release.json` through generic per-page front matter, validate those paths, and avoid changing unrelated pages' dates.
