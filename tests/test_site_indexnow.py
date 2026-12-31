@@ -49,28 +49,28 @@ class SiteIndexNowTests(unittest.TestCase):
     def test_page_source_change_selects_only_that_page(self) -> None:
         self.assertEqual(
             affected_page_urls(self.root, {"guide/index.html"}),
-            ["https://livestagix.github.io/guide/"],
+            ["https://livestagix.devdas74.com/guide/"],
         )
 
     def test_shared_stylesheet_selects_all_pages_that_reference_it(self) -> None:
         self.assertEqual(
             affected_page_urls(self.root, {"styles.css"}),
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/guide/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/guide/",
             ],
         )
 
     def test_shared_include_selects_only_pages_that_include_it(self) -> None:
         self.assertEqual(
             affected_page_urls(self.root, {"_includes/header.html"}),
-            ["https://livestagix.github.io/"],
+            ["https://livestagix.devdas74.com/"],
         )
 
     def test_explicit_runtime_dependency_selects_its_page(self) -> None:
         self.assertEqual(
             affected_page_urls(self.root, {"release.json"}),
-            ["https://livestagix.github.io/"],
+            ["https://livestagix.devdas74.com/"],
         )
 
     def test_unrelated_and_deleted_page_paths_select_no_current_url(self) -> None:
@@ -83,8 +83,8 @@ class SiteIndexNowTests(unittest.TestCase):
         self.assertEqual(
             affected_page_urls(self.root, set(), all_pages=True),
             [
-                "https://livestagix.github.io/",
-                "https://livestagix.github.io/guide/",
+                "https://livestagix.devdas74.com/",
+                "https://livestagix.devdas74.com/guide/",
             ],
         )
 
