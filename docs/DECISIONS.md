@@ -507,3 +507,23 @@ No public page content, publishing configuration, formatter allowlist, or `main`
 A passing automated audit establishes only the checks it actually runs in its configured Chromium environment and controlled test data. It does not prove rendering on every browser/device, verify live release-service health, or replace manual visual review. Visual regression remains a separately documented phase.
 
 **Affected files:** `tests/ui/`, `.github/workflows/ui-audit.yml`, `docs/STRUCTURE.md`, and `docs/IMPLEMENTATION.md`. No website runtime source or production publishing configuration is changed.
+
+
+## 17. Use the configured LiveStagix custom domain as the canonical site origin
+
+**Decision date:** 2026-12-31
+
+**Decision:** Use `https://livestagix.devdas74.com` as the single public origin for LiveStagix page discovery, canonical metadata, social metadata, generated sitemap/feed URLs, and site navigation.
+
+**Problem addressed:** The repository's configured custom domain was already `livestagix.devdas74.com`, but its shared discovery origin, canonical metadata, generated discovery resources, and absolute internal links still identified `livestagix.github.io`. This could split canonical identity and cause future sitemap/feed maintenance to regenerate the old hostname.
+
+**Implementation constraints:**
+- Keep the origin in `scripts/site_pages.py`; the generator and validator must consume that shared constant.
+- Keep every published page's canonical URL equal to its discovered public URL.
+- Keep sitemap, feeds, robots, social metadata, shared navigation, and curated discovery guidance aligned to the same host.
+- Preserve the existing GitHub Pages publishing branch and custom-domain DNS configuration.
+- Develop and verify on `Development`; promote through a reviewed pull request to `main`. Do not merge or deploy without separate approval.
+
+**Historical context:** Sections 10 and 11 record the earlier discovery design using the GitHub Pages hostname. Those records describe the origin selected at that time; this section supersedes that origin choice without rewriting the historical implementation rationale.
+
+**Affected files:** `CNAME`, five public HTML pages, shared header/footer, `scripts/site_pages.py`, sitemap/feed resources, `robots.txt`, `sitemap-index.xml`, `llms.txt`, SEO/discovery tests, README, and current implementation/structure documentation.
