@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>https://livestagix.devdas74.com/feed.xml</id>
   <title>LiveStagix Website</title>
-  <updated>2026-12-31T17:57:58Z</updated>
+  <updated>2027-01-01T01:21:27Z</updated>
   <author>
     <name>LiveStagix</name>
     <uri>https://livestagix.devdas74.com/</uri>
@@ -13,7 +13,7 @@
   <entry>
     <id>https://livestagix.devdas74.com/</id>
     <title>LiveStagix – Android Live Wallpapers</title>
-    <updated>2026-12-31T17:57:44Z</updated>
+    <updated>2027-01-01T01:10:18Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.devdas74.com/" />
     <summary>LiveStagix brings your photos and videos to life as Android live wallpapers, with motion effects, playback controls and tools to prepare them for your screen.</summary>
   </entry>
@@ -27,7 +27,7 @@
   <entry>
     <id>https://livestagix.devdas74.com/privacy-policy/</id>
     <title>Privacy Policy — LiveStagix</title>
-    <updated>2026-12-31T17:57:54Z</updated>
+    <updated>2027-01-01T01:21:27Z</updated>
     <link rel="alternate" type="text/html" href="https://livestagix.devdas74.com/privacy-policy/" />
     <summary>Learn how LiveStagix handles app media, settings, local backups, diagnostics and third-party services.</summary>
   </entry>
