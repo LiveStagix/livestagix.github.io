@@ -500,3 +500,23 @@ The Development candidate aligns:
 The existing sitemap/feed generator remains responsible for `sitemap.xml`, `feed.xml`, `rss.xml`, and `sitemap.txt`; these generated resources must be refreshed on Development after the origin change. The production `main` branch and GitHub Pages publishing settings are not changed by this Development implementation. Production promotion requires a reviewed pull request.
 
 **Verification boundary:** Repository tests and generated-resource checks can verify source consistency, not public DNS, TLS, redirects, crawler access, or Google Search Console processing. Those require live endpoint checks after production publication.
+
+
+## 11. Production privacy reconciliation on Development
+
+**Implemented and browser-audited on Development; production remains unchanged.**
+
+On 2027-01-01, pull request [#6](https://github.com/LiveStagix/livestagix.github.io/pull/6) merged the 13 production-only commits from `main` into `Development`. The merge preserved the three Development-only commits and their custom-domain/social-preview work. The merge commit is `75dcffcfab36c5cd03e854ce3db0c6ea9e8cb907`; `main` remains at `5b5b9b570acecdc1bacbc0c826131ac92bac4803`.
+
+The reconciled Development source now:
+- Removes the Microsoft Clarity include from all five published pages and deletes `_includes/clarity.html`.
+- Removes the deleted include from the source-format, auto-format, and repository-verification workflow allowlists.
+- Carries the updated Privacy Policy and the no-behavioral-analytics decision into the implementation and structure documentation.
+- Preserves the existing custom-domain metadata and the Development social-preview image reference at `https://livestagix.devdas74.com/social-preview.png`.
+- Includes the production Atom and RSS feed updates.
+
+**Source inspection:** All five published pages were checked for Clarity runtime URLs/scripts and references to the deleted include; none remain. The remaining Clarity mentions in documentation describe the historical removal decision. The deleted include returns HTTP 404 from the Development repository contents API. The Privacy Policy explicitly states that the website does not currently use a dedicated visitor analytics, session-recording, or heatmap service.
+
+**Browser verification:** GitHub Actions run [53067177837](https://github.com/LiveStagix/livestagix.github.io/actions/runs/53067177837) completed successfully on the merge commit. The Jekyll build and Chromium UI audit passed: 53 tests passed, zero failed, and one screenshot-capture test was intentionally skipped because this was a standard run without the visual-capture marker. All five page accessibility scans passed their configured WCAG 2.1 A/AA axe checks.
+
+**Remaining verification:** This standard UI run did not capture the ten visual-review screenshots. A separate marked Development documentation commit requests that capture. The read-only repository verification and source-format workflows are manual-only or otherwise not triggered by a Development push; they still require their own run before production promotion. No production merge or deployment is authorized by this reconciliation.
