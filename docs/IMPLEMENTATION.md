@@ -8,7 +8,7 @@ This document describes functionality observed in the repository source. It is a
 
 - Static website published through GitHub Pages from `main`.
 - Five authored public pages: Home, User Guide, About, Privacy Policy, and Security & Integrity.
-- Shared Jekyll/Liquid header, footer, and Clarity includes.
+- Shared Jekyll/Liquid header and footer includes; no website analytics or session-recording script.
 - Shared stylesheet and vanilla JavaScript.
 - Responsive page layouts and navigation.
 - Repository formatting configuration and automated source-format checks.
@@ -60,7 +60,7 @@ The guide is a user-facing product document. It is separate from this repository
 **Implemented**
 
 - Published privacy information covering the app and website.
-- Sections describing information handled by the app, local backup and diagnostics, third-party services and analytics, retention/deletion, permissions/security, and policy/contact information.
+- Sections describing information handled by the app, local backup and diagnostics, third-party services, retention/deletion, permissions/security, and policy/contact information.
 
 The policy page itself is the authoritative source for its current wording. This summary does not replace it.
 
@@ -415,7 +415,7 @@ The confirmed operating setup is:
 
 - **Google Search Console:** Ownership is verified. Google has not successfully fetched the submitted sitemap; the user has been submitting individual URLs for indexing manually. This is a known external-platform issue and is not part of this documentation task.
 - **Bing Webmaster Tools:** Ownership is verified, the sitemap has been fetched, and IndexNow is implemented in the repository.
-- **Microsoft Clarity:** Installed on the website through the shared Clarity include. It provides visitor-behaviour observations, not search-ranking measurements.
+- **Website analytics:** No visitor-behaviour analytics, session recording, or heatmap service is currently installed. Microsoft Clarity was removed from the production website on December 31, 2026.
 
 The remaining audience-research work is operational rather than architectural:
 
@@ -425,7 +425,7 @@ The remaining audience-research work is operational rather than architectural:
 4. Define a practical, free/manual sampling procedure for relevant AI-powered search and answer surfaces.
 5. Compare findings across research runs when useful, without requiring a permanent database or public-repository archive.
 
-No new GitHub Actions workflow, repository-side research runner, scheduled research, paid service, or website tracking change is approved. Detailed research outputs should remain outside the public repository by default.
+No new GitHub Actions workflow, repository-side research runner, scheduled research, or paid service is part of this research architecture. Website behavioral tracking remains disabled by the separate site privacy decision. Detailed research outputs should remain outside the public repository by default.
 
 ## 10. Current SEO work status
 

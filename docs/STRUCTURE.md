@@ -22,7 +22,7 @@ Each published page has its own directory entry point:
 | `privacy-policy/index.html` | `/privacy-policy/` | Published privacy policy for the app and website. |
 | `security/index.html` | `/security/` | Package selection and release-verification information, including package metadata, SHA-256, signing-certificate checks, and VirusTotal report status. |
 
-The page sources use shared header, footer, and Clarity includes. Page-specific content and page-specific behavior remain in their respective page files.
+The page sources use the shared header and footer includes. Page-specific content and page-specific behavior remain in their respective page files.
 
 ## 3. Shared includes
 
@@ -30,7 +30,6 @@ The `_includes/` directory contains:
 
 - `header.html` — site identity, primary navigation, mobile navigation control, and the main call to action.
 - `footer.html` — shared footer identity, navigation groups, distribution links, and project/trust links.
-- `clarity.html` — Microsoft Clarity tracking snippet included by the pages.
 
 These files are shared sources. A change to an include can affect multiple published pages.
 

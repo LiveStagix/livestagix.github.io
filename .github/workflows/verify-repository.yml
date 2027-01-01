@@ -119,8 +119,7 @@ jobs:
             privacy-policy/index.html \
             security/index.html \
             _includes/header.html \
-            _includes/footer.html \
-            _includes/clarity.html
+            _includes/footer.html
 
       - name: Check CSS and JavaScript formatting
         id: code_format

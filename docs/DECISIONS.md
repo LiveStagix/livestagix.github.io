@@ -22,9 +22,9 @@ This document records current repository conventions and constraints that contri
 
 ## 3. Shared site elements have one source
 
-**Current decision:** Shared navigation, footer, and Clarity code are maintained through the Jekyll includes in `_includes/`.
+**Current decision:** Shared navigation and footer are maintained through the Jekyll includes in `_includes/`. The public pages do not load a behavioral analytics or session-recording include.
 
-**Evidence:** The five page sources include the shared header, footer, and Clarity snippets.
+**Evidence:** The five page sources include the shared header and footer. The former Microsoft Clarity include has been removed.
 
 **Constraint:** When changing a shared include, inspect all affected pages and verify the result across page contexts. Avoid copying shared markup into individual pages without a clear, approved reason.
 
@@ -527,3 +527,22 @@ A passing automated audit establishes only the checks it actually runs in its co
 **Historical context:** Sections 10 and 11 record the earlier discovery design using the GitHub Pages hostname. Those records describe the origin selected at that time; this section supersedes that origin choice without rewriting the historical implementation rationale.
 
 **Affected files:** `CNAME`, five public HTML pages, shared header/footer, `scripts/site_pages.py`, sitemap/feed resources, `robots.txt`, `sitemap-index.xml`, `llms.txt`, SEO/discovery tests, README, and current implementation/structure documentation.
+
+## 18. Keep the public website free of behavioral analytics
+
+**Decision date:** 2026-12-31
+
+**Status:** Approved and implemented on `main`.
+
+**Decision:** Do not load Microsoft Clarity or another visitor-behavior analytics, session-recording, or heatmap service on the public LiveStagix website. Keep the website lightweight and avoid collecting behavioral browsing data without a concrete, approved measurement need.
+
+**Implementation:**
+- Remove the Clarity include from all five published pages and delete `_includes/clarity.html`.
+- Remove Clarity from the HTML/Liquid formatting allowlists used by the source-format, auto-format, and repository-verification workflows.
+- Update the Privacy Policy to state that the website does not currently use a dedicated visitor analytics, session-recording, or heatmap service. Preserve disclosures for Bing, Google Play, GitHub, and other app-related third-party interactions.
+- Regenerate sitemap/feed metadata through the existing maintenance workflow; do not hand-edit generated discovery resources.
+- Keep search performance research separate from on-site behavioral tracking. Google Search Console and Bing Webmaster Tools remain the selected first-party webmaster sources.
+
+**Reassessment:** Reconsider behavioral analytics only if a specific research question cannot be answered adequately with existing webmaster data or manual research, and only after a separate explicit decision. Removing the website tracker does not delete historical data retained in the Microsoft Clarity account.
+
+**Affected files:** Five public page sources, `_includes/clarity.html`, formatting/verification workflow allowlists, Privacy Policy, and website implementation/structure documentation. No Android app source, app diagnostics, release repository, sitemap index, or IndexNow configuration is changed.
